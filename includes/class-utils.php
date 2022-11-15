@@ -505,3 +505,182 @@ function ssa_cache_set( $key, $data, $group = '', $expire = 0 ) {
 function ssa_cache_delete( $key, $group = '' ) {
 	return SSA_Cache::object_cache_delete( $key, $group );
 }
+
+
+/**
+ * SSA custom class_exists function
+ *
+ * @since   6.0.3
+ * 
+ * @param string $class
+ * @return bool
+ */
+function ssa_class_exists( $class = '' ) {
+	if ( ! class_exists( $class ) ) {
+		$var = 'Class "' . $class . '" not found!';
+		$debug_level = 10;
+		ssa_debug_log($var, $debug_level );
+		return false;
+	}
+	return true;
+}
+
+/**
+ * SSA custom function_exists function
+ *
+ * @since   6.0.3
+ * 
+ * @param string $function
+ * @return bool
+ */
+function ssa_function_exists( $function = '' ) {
+	if ( ! function_exists( $function ) ) {
+		$var = 'Function "' . $function . '" not found!';
+		$debug_level = 10;
+		ssa_debug_log($var, $debug_level );
+		return false;
+	}
+	return true;
+}
+
+/**
+ * SSA custom as_has_scheduled_action that does all the checking needed
+ * 
+ * @since   6.0.3
+ *
+ * @param string $hook  Required
+ * @return bool|null
+ */
+function ssa_has_scheduled_action( $hook = '' ) {
+
+	if ( empty( $hook ) ) {
+		return;
+	}
+
+	if ( ! ssa_class_exists( 'ActionScheduler' ) ) {
+		return;
+	}
+
+	if ( ! ssa_function_exists( 'as_has_scheduled_action' ) ) {
+		return;
+	}
+
+	try {
+		return as_has_scheduled_action( $hook );
+
+	} catch( \Exception $e ) {
+		$var = $e->getMessage();
+		$debug_level = 10;
+		$label = 'Action Scheduler';
+		ssa_debug_log( $var, $debug_level, $label );
+	}
+}
+
+/**
+ * SSA custom as_schedule_recurring_action that does all the checking needed
+ * 
+ * @since   6.0.3
+ *
+ * @param integer $timestamp            Required
+ * @param integer $interval_in_seconds	Required
+ * @param string $hook                  Required
+ * @param array $args                   Optional
+ * @param string $group                 Optional
+ * @return integer|null                 The action ID or void
+ */
+function ssa_schedule_recurring_action( $timestamp, $interval_in_seconds, $hook='', $args = array(), $group = '' ) {
+
+	if ( empty( $timestamp ) ||  empty( $interval_in_seconds ) || empty( $hook ) ) {
+		return;
+	}
+
+	if ( ! ssa_class_exists( 'ActionScheduler' ) ) {
+		return;
+	}
+
+	if ( ! ssa_function_exists( 'as_schedule_recurring_action' ) ) {
+		return;
+	}
+
+	try {
+		// return the ID of the scheduled action
+		return as_schedule_recurring_action( $timestamp, $interval_in_seconds, $hook, $args, $group );
+
+	} catch( \Exception $e ) {
+		$var = $e->getMessage();
+		$debug_level = 10;
+		$label = 'Action Scheduler';
+		ssa_debug_log( $var, $debug_level, $label );
+	}
+}
+
+/**
+ * SSA custom as_unschedule_action that does all the checking needed
+ * 
+ * @since   6.0.3
+ *
+ * @param string $hook      Required
+ * @param array $args       Optional
+ * @param string $group     Optional
+ * @return integer|null.    The scheduled action ID if a scheduled action was found, or null if no matching action found.
+ */
+function ssa_unschedule_action( $hook='', $args = array(), $group = '' ) {
+
+	if ( empty( $hook ) ) {
+		return;
+	}
+
+	if ( ! ssa_class_exists( 'ActionScheduler' ) ) {
+		return;
+	}
+
+	if ( ! ssa_function_exists( 'as_unschedule_action' ) ) {
+		return;
+	}
+
+	try {
+		return as_unschedule_action( $hook, $args, $group );
+
+	} catch( \Exception $e ) {
+		$var = $e->getMessage();
+		$debug_level = 10;
+		$label = 'Action Scheduler';
+		ssa_debug_log( $var, $debug_level, $label );
+	}
+}
+
+/**
+ * SSA custom as_schedule_single_action that does all the checking needed
+ * 
+ * @since   6.0.3
+ *
+ * @param integer $timestamp	Required
+ * @param string $hook          Required
+ * @param array $args           Optional
+ * @param string $group         Optional
+ * @return integer|null.        The scheduled action ID if a scheduled action was found, or null if no matching action found.
+ */
+function ssa_schedule_single_action( $timestamp, $hook='', $args = array(), $group = '' ) {
+
+	if ( empty( $timestamp ) || empty( $hook ) ) {
+		return;
+	}
+
+	if ( ! ssa_class_exists( 'ActionScheduler' ) ) {
+		return;
+	}
+
+	if ( ! ssa_function_exists( 'as_schedule_single_action' ) ) {
+		return;
+	}
+
+	try {
+		return as_schedule_single_action( $timestamp, $hook, $args, $group );
+
+	} catch( \Exception $e ) {
+		$var = $e->getMessage();
+		$debug_level = 10;
+		$label = 'Action Scheduler';
+		ssa_debug_log( $var, $debug_level, $label );
+	}
+}

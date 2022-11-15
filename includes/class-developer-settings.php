@@ -41,7 +41,7 @@ class SSA_Developer_Settings extends SSA_Settings_Schema {
 	 */
 	public function hooks() {
 		// add_filter( 'update_'.$this->slug.'_settings', array( $this, 'auto_validate_api_key' ), 10, 2 );
-		add_action( 'ssa/settings/developer/updated', array( $this, 'update_debug_mode' ), 10, 2 );
+		add_action( 'ssa/settings/developer/updated', array( $this, 'maybe_update_debug_mode' ), 10, 2 );
 		add_action( 'ssa/settings/developer/updated', array( $this, 'maybe_invalidate_cache' ), 10, 2 );
 		add_action( 'ssa/settings/developer/updated', array( $this, 'maybe_invalidate_cache_for_separate_availability' ), 10, 2 );
 	}
@@ -131,8 +131,13 @@ class SSA_Developer_Settings extends SSA_Settings_Schema {
 		return $this->schema;
 	}
 
-	public function update_debug_mode( $settings, $old_settings ) {
+	public function maybe_update_debug_mode( $settings, $old_settings ) {
 		if( ! isset( $settings['debug_mode'] ) ) {
+			return;
+		}
+
+		if ( empty( $settings['debug_mode'] ) === empty( $old_settings['debug_mode'] ) ) {
+			// The debug mode has not been changed
 			return;
 		}
 

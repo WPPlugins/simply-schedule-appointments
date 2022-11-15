@@ -68,6 +68,9 @@
     'noPermission' => __( 'What the fox?', 'simply-schedule-appointments' ),
     'noPermissionDesc' => __( 'It looks like you\'re not allowed to see this screen. Please check with your site administrator if you think this message is an error.', 'simply-schedule-appointments' ),
     'licenseNotFound' => __( 'License not found. Add your license key to enable automatic updates.', 'simply-schedule-appointments' ),
+    'invalidLicense' => __( 'License is invalid. Add your license key to enable automatic updates.', 'simply-schedule-appointments' ),
+    'renewLicense' => __( ' Renew your license key to enable automatic updates.', 'simply-schedule-appointments' ),
+    'licenseRefunded' => __( 'License disabled due to refund. Purchase a new license key to enable automatic updates.', 'simply-schedule-appointments' ),
   ),
   'hello' => 
   array (
@@ -543,6 +546,8 @@
       'validate' => __( 'Validate', 'simply-schedule-appointments' ),
       'validating' => __( 'Validating...', 'simply-schedule-appointments' ),
       'addLicense' => __( 'Add your license key', 'simply-schedule-appointments' ),
+      'renewLicense' => __( 'Renew Your License Key', 'simply-schedule-appointments' ),
+      'purchaseLicense' => __( 'Purchase New License Key', 'simply-schedule-appointments' ),
       'needHelp' => __( 'Need help?', 'simply-schedule-appointments' ),
       'collectLicense' => __( 'Login to your account to collect your license key', 'simply-schedule-appointments' ),
       'contactSupport' => __( 'Or, contact our support team and we can help you find your license key.', 'simply-schedule-appointments' ),
@@ -1374,6 +1379,8 @@
   'appointments' => 
   array (
     'cancel' => __( 'Cancel this appointment', 'simply-schedule-appointments' ),
+    'abandon' => __( 'Mark as abandoned', 'simply-schedule-appointments' ),
+    'book' => __( 'Mark as booked', 'simply-schedule-appointments' ),
     'past' => __( 'Past Appointments', 'simply-schedule-appointments' ),
     'rescheduled' => __( 'Rescheduled', 'simply-schedule-appointments' ),
     'upcoming' => __( 'Upcoming Appointments', 'simply-schedule-appointments' ),
@@ -1391,6 +1398,12 @@
     'cancelConfirm' => __( 'Cancel this appointment?', 'simply-schedule-appointments' ),
     'cancelConfirmOk' => __( 'Cancel appointment', 'simply-schedule-appointments' ),
     'cancelConfirmCancel' => __( 'Keep appointment', 'simply-schedule-appointments' ),
+    'markAsAbandonConfirm' => __( 'Abandon this appointment?', 'simply-schedule-appointments' ),
+    'markAsAbandonconfirmOK' => __( 'Abandon appointment', 'simply-schedule-appointments' ),
+    'markAsBookedConfirm' => __( 'Mark this appointment as booked?', 'simply-schedule-appointments' ),
+    'markAsBookedConfirmOK' => __( 'Book appointment', 'simply-schedule-appointments' ),
+    'bypassPaymentWarning' => __( 'This booking is still waiting on payment confirmation. If the payment fails after manually overriding the pending status, you\'re responsible for canceling this scheduled time or following up with the user to collect payment.', 'simply-schedule-appointments' ),
+    'learnMorePending' => __( ' Learn more about appointment status.', 'simply-schedule-appointments' ),
     'deleteConfirm' => __( 'Delete this appointment?', 'simply-schedule-appointments' ),
     'cancelDeleteCancel' => __( 'Keep appointment', 'simply-schedule-appointments' ),
     'cancelDeleteOk' => __( 'Delete appointment', 'simply-schedule-appointments' ),
@@ -1427,6 +1440,11 @@
     'paymentLoading' => __( 'Checking for payments', 'simply-schedule-appointments' ),
     'paymentReceived' => __( 'Payment received', 'simply-schedule-appointments' ),
     'paymentInformation' => __( 'Payment Information', 'simply-schedule-appointments' ),
+    'apptReserved' => __( 'This time slot is reserved while the payment is pending', 'simply-schedule-appointments' ),
+    'noAvailableInformation' => __( 'Information not available until form is submitted', 'simply-schedule-appointments' ),
+    'waiting' => __( 'Waiting for response from', 'simply-schedule-appointments' ),
+    'abandonedIn' => __( 'This will be marked abandoned', 'simply-schedule-appointments' ),
+    'abandonedOn' => __( 'This appointment has been abandonded on', 'simply-schedule-appointments' ),
     'payments' => 
     array (
       'statuses' => 
@@ -1586,6 +1604,7 @@
         'not_available' => __( 'Not available', 'simply-schedule-appointments' ),
       ),
     ),
+    'appointmentStartDate' => __( 'Appointment start date', 'simply-schedule-appointments' ),
     'dotorg_communication' => __( 'WordPress.org communication', 'simply-schedule-appointments' ),
     'https_status' => __( 'HTTPS status', 'simply-schedule-appointments' ),
     'json_extension' => __( 'JSON extension', 'simply-schedule-appointments' ),
@@ -1622,8 +1641,10 @@
     'sendingMessage' => __( 'Sending your message', 'simply-schedule-appointments' ),
     'successTitle' => __( 'Success!', 'simply-schedule-appointments' ),
     'exportCopied' => __( 'Export code copied to your clipboard.', 'simply-schedule-appointments' ),
-    'successMessage' => __( 'Your message was sent. We\'ll be in touch as soon as possible.', 'simply-schedule-appointments' ),
-    'successMessageDetails' => __( 'Our support hours are 9am-5pm Monday through Friday, Pacific, USA. We reply to support messages within one business day. Please add support@ssaplugin.com to your address book to ensure you receive our messages. If you do not receive a reply within one business day, please check your spam folder.', 'simply-schedule-appointments' ),
+    'successMessage' => __( 'Your message was sent!', 'simply-schedule-appointments' ),
+    'hearBack' => __( 'You should hear back from us by:', 'simply-schedule-appointments' ),
+    'checkSpam' => __( 'Please check your spam folder if you haven\'t heard from us by then.', 'simply-schedule-appointments' ),
+    'successMessageDetails' => __( 'Our support hours are 9am-5pm Monday through Friday (Pacific time)', 'simply-schedule-appointments' ),
     'messageFailedDescription' => __( 'Something stopped us from being able to send your message, but never fear. You can simply email us at support@ssaplugin.com for assistance. Include the debugging information on this page to help us help you as quickly as possible.', 'simply-schedule-appointments' ),
     'messageFailedDetails' => __( 'Error details:', 'simply-schedule-appointments' ),
     'showDebugging' => __( 'Show debugging info', 'simply-schedule-appointments' ),

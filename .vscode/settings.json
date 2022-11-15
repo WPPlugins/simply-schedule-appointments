@@ -19,6 +19,5 @@
     "phpcs.ruleset.xml",
     "ruleset.xml"
   ],
-  "files.autoSave": "off",
   "beautify.config": ""
 }

@@ -14,7 +14,7 @@ use League\Period\Period;
  */
 class SSA_Appointment_Model extends SSA_Db_Model {
 	protected $slug = 'appointment';
-	protected $version = '2.5.0';
+	protected $version = '2.7.0';
 
 	/**
 	 * Parent plugin class.
@@ -384,8 +384,8 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 			'label' => 'Web Meeting Password',
 			'default_value' => false,
 			'format' => '%s',
-			'mysql_type' => 'VARCHAR',
-			'mysql_length' => '36',
+			'mysql_type' => 'TINYTEXT',
+			'mysql_length' => false,
 			'mysql_unsigned' => false,
 			'mysql_allow_null' => false,
 			'mysql_extra' => '',
@@ -396,8 +396,8 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 			'label' => 'Web Meeting ID',
 			'default_value' => false,
 			'format' => '%s',
-			'mysql_type' => 'VARCHAR',
-			'mysql_length' => '36',
+			'mysql_type' => 'TINYTEXT',
+			'mysql_length' => false,
 			'mysql_unsigned' => false,
 			'mysql_allow_null' => false,
 			'mysql_extra' => '',
@@ -421,7 +421,7 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 			'default_value' => false,
 			'format' => '%s',
 			'mysql_type' => 'VARCHAR',
-			'mysql_length' => '6',
+			'mysql_length' => '1',
 			'mysql_unsigned' => false,
 			'mysql_allow_null' => false,
 			'mysql_extra' => '',
@@ -478,7 +478,6 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 	);
 
 	public $indexes = array(
-		'customer_id' => [ 'customer_id' ],
 		'start_date' => [ 'start_date' ],
 		'end_date' => [ 'end_date' ],
 		'status' => [ 'status' ],

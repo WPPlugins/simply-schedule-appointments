@@ -66,8 +66,10 @@ class SSA_Support_Status {
 			@fwrite($handle, '');
 			@fclose($handle);
 		}
-
-		$filename .= '-' . substr(sha1(AUTH_KEY), 0, 10);
+		
+		if ( defined('AUTH_KEY') ) {
+			$filename .= '-' . substr(sha1(AUTH_KEY), 0, 10);
+		}
 
 		return $path . '/' . sanitize_title($filename) . '.log';
 	}
@@ -82,7 +84,6 @@ class SSA_Support_Status {
 		$site_status = new TD_Health_Check_Site_Status();
 
 		$status = array(
-			'ssa_license'          => $this->test_site_license(),
 			'plugin_version'       => $site_status->test_ssa_plugin_version(),
 			'php_version'          => $site_status->test_php_version(),
 			'wordpress_version'    => $site_status->test_wordpress_version(),
@@ -96,9 +97,9 @@ class SSA_Support_Status {
 			'php_timezone'         => $site_status->test_php_default_timezone()
 		);
 
-		// If plugin is the Free edition, hide SSA license check.
-		if ( ! $this->plugin->settings_installed->is_installed( 'license' ) ) {
-			unset( $status['ssa_license'] );
+		// If Paid edition, test site license
+		if ( $this->plugin->settings_installed->is_installed( 'license' ) ) {
+			$status = array_merge( array( 'ssa_license' => $this->test_site_license() ), $status );
 		}
 
 		return $status;

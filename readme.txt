@@ -4,7 +4,7 @@ Donate link:       https://simplyscheduleappointments.com
 Tags:              appointments, booking, scheduling, booking calendar, appointment booking, schedule, calendar, coaching, booking system, booking plugin, zoom, google calendar
 Requires at least: 5.1
 Tested up to:      6.1
-Stable tag:        1.6.0.2
+Stable tag:        1.6.0.4
 Requires PHP:      7.0
 License:           GPLv2
 License URI:       http://www.gnu.org/licenses/gpl-2.0.html
@@ -207,6 +207,16 @@ The Plus, Professional, and Business Editions are paid versions of the Simply Sc
 10. Final Confirmation on the Booking Form.
 
 == Changelog ==
+###1.6.0.4 ###
+* Added: Formidable Forms support for upload field
+* Improved: Canceling appointments will remove associated webex meeting
+* Improved: Display of appointments in pending status
+* Fixed: Live preview of notification changes in admin app
+
+###1.6.0.3 ###
+* Fixed: Error on databases with limits of 8126 bytes per row
+* Fixed: Error on servers that don't support Action Scheduler
+
 ###1.6.0.2 ###
 * Fixed: Error preventing new appointment bookings in some environments
 

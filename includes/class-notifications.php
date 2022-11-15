@@ -541,11 +541,23 @@ class SSA_Notifications {
 		if ( empty( $to ) ) {
 			return;
 		}
+
+		$args = array (
+			'to' => $to,
+			'subject' => $subject,
+			'message' => $message,
+			'headers' => $headers,
+			'attachments' => $attachments,
+			'from_email' => $from_email,
+			'from_name' => $from_name
+		);
 		
-		$this->set_ssa_from_name( $from_name );
+		$args = apply_filters( 'ssa/email/args', $args );
+
+		$this->set_ssa_from_name( $args['from_name'] );
 
 		add_filter( 'wp_mail_from_name', array( $this, 'get_ssa_from_name' ), 5 );
-		wp_mail( $to, $subject, $message, $headers, $attachments );
+		wp_mail( $args['to'], $args['subject'], $args['message'], $args['headers'], $args['attachments'] );
 		remove_filter( 'wp_mail_from_name', array( $this, 'get_ssa_from_name' ), 5 );
 
 		$this->reset_ssa_from_name();
