@@ -207,12 +207,8 @@ class SSA_Bootstrap {
 	 * @return array
 	 */
 	public function get_guides_edition_support( $use_slug = false ) {
-		$version_num = (int) substr( $this->plugin->version, 0, 1 );
+		$version_num = (int) $this->plugin->get_current_edition();
 
-		// if $version_num is bigger than 4, then it means that it's a local version of the plugin. Default to business edition.
-		if ( $version_num > 4 ) {
-			$version_num = 4;
-		}
 		$version_index = $version_num - 1;
 		$version_map   = array(
 			'free'     => 186,

@@ -72,8 +72,7 @@ class SSA_Upgrade {
 	public function check_version_change() {
 		$current_version = $this->plugin->get_current_version();
 		$stored_version  = get_option( 'ssa_plugin_version' );
-		$current_version_num = mb_substr( $current_version, 0, 1 );
-
+		$current_version_num = $this->plugin->get_current_edition();
 
 		// Reset/Disable beta option
 		if ( $current_version_num > 1 && ! empty( $stored_version ) ) {
@@ -738,7 +737,7 @@ class SSA_Upgrade {
 			)
 		);
 		// if we have a list of appointments, we need to sync them with Google Calendar.
-		$this->plugin->action_scheduler->bulk_schedule_google_calendar_sync($appointments);
+		$this->plugin->google_calendar->bulk_schedule_google_calendar_sync($appointments);
 
 		$this->record_version( '5.4.4' );
 	}

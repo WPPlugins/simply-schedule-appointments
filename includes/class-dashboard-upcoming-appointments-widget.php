@@ -45,13 +45,15 @@ class SSA_Dashboard_Upcoming_Appointments_Widget {
 	 * Hook to wp_dashboard_setup to add the widget.
 	 */
 	public static function init() {
-
-		// Register the widget...
-		wp_add_dashboard_widget(
-			self::WID, // A unique slug/ID.
-			__( 'Your Upcoming Appointments', 'simply-schedule-appointments' ), // Visible name for the widget.
-			array( 'SSA_Dashboard_Upcoming_Appointments_Widget', 'widget' ) // Callback for the main widget content.
-		);
+		$current_staff_id = ssa()->staff_model->get_staff_id_for_user_id( get_current_user_id() );
+		if ( current_user_can( 'ssa_manage_others_appointments' ) || ( current_user_can( 'ssa_manage_appointments' )  && $current_staff_id !== null ) ) {
+			// Register the widget...
+			wp_add_dashboard_widget(
+				self::WID, // A unique slug/ID.
+				__( 'Your Upcoming Appointments', 'simply-schedule-appointments' ), // Visible name for the widget.
+				array( 'SSA_Dashboard_Upcoming_Appointments_Widget', 'widget' ) // Callback for the main widget content.
+			);
+		}
 	}
 
 	/**

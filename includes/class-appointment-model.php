@@ -105,7 +105,7 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 			return $data;
 		}
 
-		foreach( $data['customer_information'] as &$info ) {
+		foreach ( $data['customer_information'] as &$info ) {
 			if ( is_string( $info ) ) {
 				$info = trim( $info );
 			}
@@ -116,7 +116,7 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 
 	public function default_appointment_status( $data ) {
 		// We want to allow "pending_form" status if it's provided
-		if ( !empty( $data['status'] ) && $data['status'] === 'pending_form' ) {
+		if ( ! empty( $data['status'] ) && $data['status'] === 'pending_form' ) {
 			return $data;
 		}
 
@@ -130,11 +130,11 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 	public function belongs_to() {
 		return array(
 			// 'Author' => array(
-			// 	'model' => 'WP_User_Model',
-			// 	'foreign_key' => 'author_id',
+			// 'model' => 'WP_User_Model',
+			// 'foreign_key' => 'author_id',
 			// ),
 			'AppointmentType' => array(
-				'model' => $this->plugin->appointment_type_model,
+				'model'       => $this->plugin->appointment_type_model,
 				'foreign_key' => 'appointment_type_id',
 			),
 		);
@@ -143,377 +143,379 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 	public function has_many() {
 		return array(
 			'Payment' => array(
-				'model' => $this->plugin->payment_model,
+				'model'       => $this->plugin->payment_model,
 				'foreign_key' => 'appointment_id',
 			),
 		);
 	}
 
 	protected $schema = array(
-		'appointment_type_id' => array(
-			'field' => 'appointment_type_id',
-			'label' => 'Appointment Type ID',
-			'default_value' => 0,
-			'format' => '%d',
-			'mysql_type' => 'BIGINT',
-			'mysql_length' => 20,
-			'mysql_unsigned' => true,
+		'appointment_type_id'             => array(
+			'field'            => 'appointment_type_id',
+			'label'            => 'Appointment Type ID',
+			'default_value'    => 0,
+			'format'           => '%d',
+			'mysql_type'       => 'BIGINT',
+			'mysql_length'     => 20,
+			'mysql_unsigned'   => true,
 			'mysql_allow_null' => false,
-			'mysql_extra' => '',
-			'cache_key' => false,
+			'mysql_extra'      => '',
+			'cache_key'        => false,
 		),
 		'rescheduled_from_appointment_id' => array(
-			'field' => 'rescheduled_from_appointment_id',
-			'label' => 'Rescheduled from Appointment ID',
-			'default_value' => 0,
-			'format' => '%d',
-			'mysql_type' => 'BIGINT',
-			'mysql_length' => 20,
-			'mysql_unsigned' => true,
+			'field'            => 'rescheduled_from_appointment_id',
+			'label'            => 'Rescheduled from Appointment ID',
+			'default_value'    => 0,
+			'format'           => '%d',
+			'mysql_type'       => 'BIGINT',
+			'mysql_length'     => 20,
+			'mysql_unsigned'   => true,
 			'mysql_allow_null' => false,
-			'mysql_extra' => '',
-			'cache_key' => false,
+			'mysql_extra'      => '',
+			'cache_key'        => false,
 		),
-		'rescheduled_to_appointment_id' => array(
-			'field' => 'rescheduled_to_appointment_id',
-			'label' => 'Rescheduled to Appointment ID',
-			'default_value' => 0,
-			'format' => '%d',
-			'mysql_type' => 'BIGINT',
-			'mysql_length' => 20,
-			'mysql_unsigned' => true,
+		'rescheduled_to_appointment_id'   => array(
+			'field'            => 'rescheduled_to_appointment_id',
+			'label'            => 'Rescheduled to Appointment ID',
+			'default_value'    => 0,
+			'format'           => '%d',
+			'mysql_type'       => 'BIGINT',
+			'mysql_length'     => 20,
+			'mysql_unsigned'   => true,
 			'mysql_allow_null' => false,
-			'mysql_extra' => '',
-			'cache_key' => false,
+			'mysql_extra'      => '',
+			'cache_key'        => false,
 		),
-		'group_id' => array(
-			'field' => 'group_id',
-			'label' => 'Group ID',
-			'default_value' => 0,
-			'format' => '%d',
-			'mysql_type' => 'BIGINT',
-			'mysql_length' => 20,
-			'mysql_unsigned' => true,
+		'group_id'                        => array(
+			'field'            => 'group_id',
+			'label'            => 'Group ID',
+			'default_value'    => 0,
+			'format'           => '%d',
+			'mysql_type'       => 'BIGINT',
+			'mysql_length'     => 20,
+			'mysql_unsigned'   => true,
 			'mysql_allow_null' => false,
-			'mysql_extra' => '',
-			'cache_key' => false,
+			'mysql_extra'      => '',
+			'cache_key'        => false,
 		),
-		'author_id' => array(
-			'field' => 'author_id',
-			'label' => 'Author ID',
-			'default_value' => 0,
-			'format' => '%d',
-			'mysql_type' => 'BIGINT',
-			'mysql_length' => 20,
-			'mysql_unsigned' => true,
+		'author_id'                       => array(
+			'field'            => 'author_id',
+			'label'            => 'Author ID',
+			'default_value'    => 0,
+			'format'           => '%d',
+			'mysql_type'       => 'BIGINT',
+			'mysql_length'     => 20,
+			'mysql_unsigned'   => true,
 			'mysql_allow_null' => false,
-			'mysql_extra' => '',
-			'cache_key' => false,
+			'mysql_extra'      => '',
+			'cache_key'        => false,
 		),
-		'customer_id' => array(
-			'field' => 'customer_id',
-			'label' => 'Customer ID',
-			'default_value' => 0,
-			'format' => '%d',
-			'mysql_type' => 'BIGINT',
-			'mysql_length' => 20,
-			'mysql_unsigned' => true,
+		'customer_id'                     => array(
+			'field'            => 'customer_id',
+			'label'            => 'Customer ID',
+			'default_value'    => 0,
+			'format'           => '%d',
+			'mysql_type'       => 'BIGINT',
+			'mysql_length'     => 20,
+			'mysql_unsigned'   => true,
 			'mysql_allow_null' => false,
-			'mysql_extra' => '',
-			'cache_key' => false,
+			'mysql_extra'      => '',
+			'cache_key'        => false,
 		),
-		'customer_information' => array(
-			'field' => 'customer_information',
-			'label' => 'Customer Information',
-			'default_value' => false,
-			'format' => '%s',
-			'mysql_type' => 'TEXT',
-			'mysql_length' => false,
-			'mysql_unsigned' => false,
+		'customer_information'            => array(
+			'field'            => 'customer_information',
+			'label'            => 'Customer Information',
+			'default_value'    => false,
+			'format'           => '%s',
+			'mysql_type'       => 'TEXT',
+			'mysql_length'     => false,
+			'mysql_unsigned'   => false,
 			'mysql_allow_null' => false,
-			'mysql_extra' => '',
-			'cache_key' => false,
-			'encoder' => 'json',
+			'mysql_extra'      => '',
+			'cache_key'        => false,
+			'encoder'          => 'json',
 		),
-		'customer_timezone' => array(
-			'field' => 'customer_timezone',
-			'label' => 'Customer Timezone',
-			'default_value' => false,
-			'format' => '%s',
-			'mysql_type' => 'TINYTEXT',
-			'mysql_length' => false,
-			'mysql_unsigned' => false,
+		'customer_timezone'               => array(
+			'field'            => 'customer_timezone',
+			'label'            => 'Customer Timezone',
+			'default_value'    => false,
+			'format'           => '%s',
+			'mysql_type'       => 'TINYTEXT',
+			'mysql_length'     => false,
+			'mysql_unsigned'   => false,
 			'mysql_allow_null' => false,
-			'mysql_extra' => '',
-			'cache_key' => false,
+			'mysql_extra'      => '',
+			'cache_key'        => false,
 		),
-		'customer_locale' => array(
-			'field' => 'customer_locale',
-			'label' => 'Customer Locale',
-			'default_value' => false,
-			'format' => '%s',
-			'mysql_type' => 'TINYTEXT',
-			'mysql_length' => false,
-			'mysql_unsigned' => false,
+		'customer_locale'                 => array(
+			'field'            => 'customer_locale',
+			'label'            => 'Customer Locale',
+			'default_value'    => false,
+			'format'           => '%s',
+			'mysql_type'       => 'TINYTEXT',
+			'mysql_length'     => false,
+			'mysql_unsigned'   => false,
 			'mysql_allow_null' => false,
-			'mysql_extra' => '',
-			'cache_key' => false,
+			'mysql_extra'      => '',
+			'cache_key'        => false,
 		),
-		'start_date' => array(
-			'field' => 'start_date',
-			'label' => 'Start Date',
-			'default_value' => false,
-			'format' => '%s',
-			'mysql_type' => 'datetime',
-			'mysql_length' => '',
-			'mysql_unsigned' => false,
+		'start_date'                      => array(
+			'field'            => 'start_date',
+			'label'            => 'Start Date',
+			'default_value'    => false,
+			'format'           => '%s',
+			'mysql_type'       => 'datetime',
+			'mysql_length'     => '',
+			'mysql_unsigned'   => false,
 			'mysql_allow_null' => true,
-			'mysql_extra' => '',
-			'cache_key' => false,
+			'mysql_extra'      => '',
+			'cache_key'        => false,
 		),
-		'end_date' => array(
-			'field' => 'end_date',
-			'label' => 'End Date',
-			'default_value' => false,
-			'format' => '%s',
-			'mysql_type' => 'datetime',
-			'mysql_length' => '',
-			'mysql_unsigned' => false,
+		'end_date'                        => array(
+			'field'            => 'end_date',
+			'label'            => 'End Date',
+			'default_value'    => false,
+			'format'           => '%s',
+			'mysql_type'       => 'datetime',
+			'mysql_length'     => '',
+			'mysql_unsigned'   => false,
 			'mysql_allow_null' => true,
-			'mysql_extra' => '',
-			'cache_key' => false,
+			'mysql_extra'      => '',
+			'cache_key'        => false,
 		),
-		'title' => array(
-			'field' => 'title',
-			'label' => 'Title',
-			'default_value' => false,
-			'format' => '%s',
-			'mysql_type' => 'TINYTEXT',
-			'mysql_length' => false,
-			'mysql_unsigned' => false,
+		'title'                           => array(
+			'field'            => 'title',
+			'label'            => 'Title',
+			'default_value'    => false,
+			'format'           => '%s',
+			'mysql_type'       => 'TINYTEXT',
+			'mysql_length'     => false,
+			'mysql_unsigned'   => false,
 			'mysql_allow_null' => false,
-			'mysql_extra' => '',
-			'cache_key' => false,
+			'mysql_extra'      => '',
+			'cache_key'        => false,
 		),
-		'description' => array(
-			'field' => 'description',
-			'label' => 'Description',
-			'default_value' => false,
-			'format' => '%s',
-			'mysql_type' => 'TEXT',
-			'mysql_length' => '',
-			'mysql_unsigned' => false,
+		'description'                     => array(
+			'field'            => 'description',
+			'label'            => 'Description',
+			'default_value'    => false,
+			'format'           => '%s',
+			'mysql_type'       => 'TEXT',
+			'mysql_length'     => '',
+			'mysql_unsigned'   => false,
 			'mysql_allow_null' => false,
-			'mysql_extra' => '',
-			'cache_key' => false,
+			'mysql_extra'      => '',
+			'cache_key'        => false,
 		),
-		'price_full' => array(
-			'field' => 'price_full',
-			'label' => 'Price Full',
-			'default_value' => false,
-			'format' => '%s',
-			'mysql_type' => 'DECIMAL(9,2)',
-			'mysql_length' => '',
-			'mysql_unsigned' => false,
+		'price_full'                      => array(
+			'field'            => 'price_full',
+			'label'            => 'Price Full',
+			'default_value'    => false,
+			'format'           => '%s',
+			'mysql_type'       => 'DECIMAL(9,2)',
+			'mysql_length'     => '',
+			'mysql_unsigned'   => false,
 			'mysql_allow_null' => false,
-			'mysql_extra' => '',
-			'cache_key' => false,
+			'mysql_extra'      => '',
+			'cache_key'        => false,
 		),
-		'payment_method' => array(
-			'field' => 'payment_method',
-			'label' => 'Payment Method',
-			'default_value' => '',
-			'format' => '%s',
-			'mysql_type' => 'TINYTEXT',
-			'mysql_length' => false,
-			'mysql_unsigned' => false,
+		'payment_method'                  => array(
+			'field'            => 'payment_method',
+			'label'            => 'Payment Method',
+			'default_value'    => '',
+			'format'           => '%s',
+			'mysql_type'       => 'TINYTEXT',
+			'mysql_length'     => false,
+			'mysql_unsigned'   => false,
 			'mysql_allow_null' => false,
-			'mysql_extra' => '',
-			'cache_key' => false,
+			'mysql_extra'      => '',
+			'cache_key'        => false,
 		),
-		'payment_received' => array(
-			'field' => 'payment_received',
-			'label' => 'Payment Received',
-			'default_value' => false,
-			'format' => '%s',
-			'mysql_type' => 'DECIMAL(9,2)',
-			'mysql_length' => '',
-			'mysql_unsigned' => false,
+		'payment_received'                => array(
+			'field'            => 'payment_received',
+			'label'            => 'Payment Received',
+			'default_value'    => false,
+			'format'           => '%s',
+			'mysql_type'       => 'DECIMAL(9,2)',
+			'mysql_length'     => '',
+			'mysql_unsigned'   => false,
 			'mysql_allow_null' => false,
-			'mysql_extra' => '',
-			'cache_key' => false,
+			'mysql_extra'      => '',
+			'cache_key'        => false,
 		),
-		'mailchimp_list_id' => array(
-			'field' => 'mailchimp_list_id',
-			'label' => 'MailChimp List ID',
-			'default_value' => false,
-			'format' => '%s',
-			'mysql_type' => 'TINYTEXT',
-			'mysql_length' => false,
-			'mysql_unsigned' => false,
+		'mailchimp_list_id'               => array(
+			'field'            => 'mailchimp_list_id',
+			'label'            => 'MailChimp List ID',
+			'default_value'    => false,
+			'format'           => '%s',
+			'mysql_type'       => 'TINYTEXT',
+			'mysql_length'     => false,
+			'mysql_unsigned'   => false,
 			'mysql_allow_null' => false,
-			'mysql_extra' => '',
-			'cache_key' => false,
+			'mysql_extra'      => '',
+			'cache_key'        => false,
 		),
-		'google_calendar_id' => array(
-			'field' => 'google_calendar_id',
-			'label' => 'Google Calendar ID',
-			'default_value' => false,
-			'format' => '%s',
-			'mysql_type' => 'TINYTEXT',
-			'mysql_length' => false,
-			'mysql_unsigned' => false,
+		'google_calendar_id'              => array(
+			'field'            => 'google_calendar_id',
+			'label'            => 'Google Calendar ID',
+			'default_value'    => false,
+			'format'           => '%s',
+			'mysql_type'       => 'TINYTEXT',
+			'mysql_length'     => false,
+			'mysql_unsigned'   => false,
 			'mysql_allow_null' => false,
-			'mysql_extra' => '',
-			'cache_key' => false,
+			'mysql_extra'      => '',
+			'cache_key'        => false,
 		),
-		'google_calendar_event_id' => array(
-			'field' => 'google_calendar_event_id',
-			'label' => 'Google Calendar Event ID',
-			'default_value' => false,
-			'format' => '%s',
-			'mysql_type' => 'TINYTEXT',
-			'mysql_length' => false,
-			'mysql_unsigned' => false,
+		'google_calendar_event_id'        => array(
+			'field'            => 'google_calendar_event_id',
+			'label'            => 'Google Calendar Event ID',
+			'default_value'    => false,
+			'format'           => '%s',
+			'mysql_type'       => 'TINYTEXT',
+			'mysql_length'     => false,
+			'mysql_unsigned'   => false,
 			'mysql_allow_null' => false,
-			'mysql_extra' => '',
-			'cache_key' => false,
-		),		
-		'web_meeting_password' => array(
-			'field' => 'web_meeting_password',
-			'label' => 'Web Meeting Password',
-			'default_value' => false,
-			'format' => '%s',
-			'mysql_type' => 'TINYTEXT',
-			'mysql_length' => false,
-			'mysql_unsigned' => false,
-			'mysql_allow_null' => false,
-			'mysql_extra' => '',
-			'cache_key' => false,
+			'mysql_extra'      => '',
+			'cache_key'        => false,
 		),
-		'web_meeting_id' => array(
-			'field' => 'web_meeting_id',
-			'label' => 'Web Meeting ID',
-			'default_value' => false,
-			'format' => '%s',
-			'mysql_type' => 'TINYTEXT',
-			'mysql_length' => false,
-			'mysql_unsigned' => false,
+		'web_meeting_password'            => array(
+			'field'            => 'web_meeting_password',
+			'label'            => 'Web Meeting Password',
+			'default_value'    => false,
+			'format'           => '%s',
+			'mysql_type'       => 'TINYTEXT',
+			'mysql_length'     => false,
+			'mysql_unsigned'   => false,
 			'mysql_allow_null' => false,
-			'mysql_extra' => '',
-			'cache_key' => false,
+			'mysql_extra'      => '',
+			'cache_key'        => false,
 		),
-		'web_meeting_url' => array(
-			'field' => 'web_meeting_url',
-			'label' => 'Web Meeting Url',
-			'default_value' => false,
-			'format' => '%s',
-			'mysql_type' => 'TINYTEXT',
-			'mysql_length' => false,
-			'mysql_unsigned' => false,
+		'web_meeting_id'                  => array(
+			'field'            => 'web_meeting_id',
+			'label'            => 'Web Meeting ID',
+			'default_value'    => false,
+			'format'           => '%s',
+			'mysql_type'       => 'TINYTEXT',
+			'mysql_length'     => false,
+			'mysql_unsigned'   => false,
 			'mysql_allow_null' => false,
-			'mysql_extra' => '',
-			'cache_key' => false,
+			'mysql_extra'      => '',
+			'cache_key'        => false,
 		),
-		'allow_sms' => array(
-			'field' => 'allow_sms',
-			'label' => 'Allow SMS',
-			'default_value' => false,
-			'format' => '%s',
-			'mysql_type' => 'VARCHAR',
-			'mysql_length' => '1',
-			'mysql_unsigned' => false,
+		'web_meeting_url'                 => array(
+			'field'            => 'web_meeting_url',
+			'label'            => 'Web Meeting Url',
+			'default_value'    => false,
+			'format'           => '%s',
+			'mysql_type'       => 'TINYTEXT',
+			'mysql_length'     => false,
+			'mysql_unsigned'   => false,
 			'mysql_allow_null' => false,
-			'mysql_extra' => '',
-			'cache_key' => false,
+			'mysql_extra'      => '',
+			'cache_key'        => false,
 		),
-		'status' => array(
-			'field' => 'status',
-			'label' => 'Status',
-			'default_value' => 'booked',
-			'format' => '%s',
-			'mysql_type' => 'VARCHAR',
-			'mysql_length' => '16',
-			'mysql_unsigned' => false,
+
+		'allow_sms'          => array(
+			'field'            => 'allow_sms',
+			'label'            => 'Allow SMS',
+			'default_value'    => false,
+			'format'           => '%s',
+			'mysql_type'       => 'VARCHAR',
+			'mysql_length'     => '1',
+			'mysql_unsigned'   => false,
 			'mysql_allow_null' => false,
-			'mysql_extra' => '',
-			'cache_key' => false,
+			'mysql_extra'      => '',
+			'cache_key'        => false,
 		),
-		'date_created' => array(
-			'field' => 'date_created',
-			'label' => 'Date Created',
-			'default_value' => false,
-			'format' => '%s',
-			'mysql_type' => 'datetime',
-			'mysql_length' => '',
-			'mysql_unsigned' => false,
+		'status'                          => array(
+			'field'            => 'status',
+			'label'            => 'Status',
+			'default_value'    => 'booked',
+			'format'           => '%s',
+			'mysql_type'       => 'VARCHAR',
+			'mysql_length'     => '16',
+			'mysql_unsigned'   => false,
+			'mysql_allow_null' => false,
+			'mysql_extra'      => '',
+			'cache_key'        => false,
+		),
+		'date_created'                    => array(
+			'field'            => 'date_created',
+			'label'            => 'Date Created',
+			'default_value'    => false,
+			'format'           => '%s',
+			'mysql_type'       => 'datetime',
+			'mysql_length'     => '',
+			'mysql_unsigned'   => false,
 			'mysql_allow_null' => true,
-			'mysql_extra' => '',
-			'cache_key' => false,
+			'mysql_extra'      => '',
+			'cache_key'        => false,
 		),
-		'date_modified' => array(
-			'field' => 'date_modified',
-			'label' => 'Date Modified',
-			'default_value' => false,
-			'format' => '%s',
-			'mysql_type' => 'datetime',
-			'mysql_length' => '',
-			'mysql_unsigned' => false,
+		'date_modified'                   => array(
+			'field'            => 'date_modified',
+			'label'            => 'Date Modified',
+			'default_value'    => false,
+			'format'           => '%s',
+			'mysql_type'       => 'datetime',
+			'mysql_length'     => '',
+			'mysql_unsigned'   => false,
 			'mysql_allow_null' => true,
-			'mysql_extra' => '',
-			'cache_key' => false,
+			'mysql_extra'      => '',
+			'cache_key'        => false,
 		),
-		'expiration_date' => array(
-			'field' => 'expiration_date',
-			'label' => 'Expiration Date',
-			'default_value' => false,
-			'format' => '%s',
-			'mysql_type' => 'datetime',
-			'mysql_length' => '',
-			'mysql_unsigned' => false,
+		'expiration_date'                 => array(
+			'field'            => 'expiration_date',
+			'label'            => 'Expiration Date',
+			'default_value'    => false,
+			'format'           => '%s',
+			'mysql_type'       => 'datetime',
+			'mysql_length'     => '',
+			'mysql_unsigned'   => false,
 			'mysql_allow_null' => true,
-			'mysql_extra' => '',
-			'cache_key' => false,
+			'mysql_extra'      => '',
+			'cache_key'        => false,
 		),
 	);
 
 	public $indexes = array(
-		'start_date' => [ 'start_date' ],
-		'end_date' => [ 'end_date' ],
-		'status' => [ 'status' ],
-		'date_created' => [ 'date_created' ],
+		'customer_id'  => array( 'customer_id' ),
+		'start_date'   => array( 'start_date' ),
+		'end_date'     => array( 'end_date' ),
+		'status'       => array( 'status' ),
+		'date_created' => array( 'date_created' ),
 	);
 
 	public function filter_where_conditions( $where, $args ) {
-		if ( !empty( $args['customer_id'] ) ) {
-			$where .= ' AND customer_id="'.sanitize_text_field( $args['customer_id'] ).'"';
+		if ( ! empty( $args['customer_id'] ) ) {
+			$where .= ' AND customer_id="' . sanitize_text_field( $args['customer_id'] ) . '"';
 		}
 
-		if ( !empty( $args['group_id'] ) ) {
-			$where .= ' AND group_id="'.sanitize_text_field( $args['group_id'] ).'"';
+		if ( ! empty( $args['group_id'] ) ) {
+			$where .= ' AND group_id="' . sanitize_text_field( $args['group_id'] ) . '"';
 		}
 
 		global $wpdb;
 
-		if( ! empty( $args['appointment_type_id'] ) ) {
+		if ( ! empty( $args['appointment_type_id'] ) ) {
 			if ( is_array( $args['appointment_type_id'] ) ) {
 				$where .= ' AND (';
-					foreach ($args['appointment_type_id'] as $key => $appointment_type_id) {
-						$where .= $wpdb->prepare( "`appointment_type_id` = '" . '%s' . "' ", $appointment_type_id );
-						if ( $key + 1 < count( $args['appointment_type_id'] ) ) {
-							$where .= 'OR ';
-						}
+				foreach ( $args['appointment_type_id'] as $key => $appointment_type_id ) {
+					$where .= $wpdb->prepare( "`appointment_type_id` = '" . '%s' . "' ", $appointment_type_id );
+					if ( $key + 1 < count( $args['appointment_type_id'] ) ) {
+						$where .= 'OR ';
 					}
+				}
 				$where .= ') ';
 			} else {
 				$where .= $wpdb->prepare( " AND `appointment_type_id` = '" . '%s' . "' ", sanitize_text_field( $args['appointment_type_id'] ) );
 			}
 		}
 
-		if( ! empty( $args['exclude_ids'] ) ) {
+		if ( ! empty( $args['exclude_ids'] ) ) {
 			if ( is_array( $args['exclude_ids'] ) ) {
 				$where .= ' AND (';
-				$where .= $wpdb->prepare( "`id` NOT IN (".implode(', ', array_fill(0, count($args['exclude_ids']), '%d') ).")", $args['exclude_ids'] );
+				$where .= $wpdb->prepare( '`id` NOT IN (' . implode( ', ', array_fill( 0, count( $args['exclude_ids'] ), '%d' ) ) . ')', $args['exclude_ids'] );
 				$where .= ') ';
 			} else {
 				$where .= $wpdb->prepare( " AND `id` != '" . '%d' . "' ", sanitize_text_field( $args['exclude_ids'] ) );
@@ -523,10 +525,10 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 		if ( isset( $args['intersects_period'] ) ) {
 			if ( $args['intersects_period'] instanceof Period ) {
 				$start_date_string = $args['intersects_period']->getStartDate()->format( 'Y-m-d H:i:s' );
-				$end_date_string = $args['intersects_period']->getEndDate()->format( 'Y-m-d H:i:s' );
+				$end_date_string   = $args['intersects_period']->getEndDate()->format( 'Y-m-d H:i:s' );
 
 				// it should END in the queried period
-				// OR 
+				// OR
 				// it should START in the queried period
 				// OR
 				// it should CONTAIN the queried period
@@ -539,9 +541,13 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 				)";
 			}
 		}
-		// specific rows by google_calendar_event_id	
-		if( isset( $args['google_calendar_event_id'] ) ) {
+		// specific rows by google_calendar_event_id
+		if ( isset( $args['google_calendar_event_id'] ) ) {
 			$where .= $wpdb->prepare( " AND `google_calendar_event_id` = '" . '%s' . "' ", $args['google_calendar_event_id'] );
+		}
+
+		if ( isset( $args['search'] ) ) {
+			$where .= $wpdb->prepare( " AND `customer_information` LIKE '" . '%s' . "' ", "%" . $args['search'] . "%" );
 		}
 
 		return $where;
@@ -572,19 +578,24 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 			return;
 		}
 
-		$appointment_arrays = $this->query( array(
-			'number' => -1,
-			'group_id' => $params['id'],
-		) );
+		$appointment_arrays = $this->query(
+			array(
+				'number'   => -1,
+				'group_id' => $params['id'],
+			)
+		);
 
-		foreach ($appointment_arrays as $appointment_array) {
+		foreach ( $appointment_arrays as $appointment_array ) {
 			if ( 'canceled' === $appointment_array['status'] ) {
 				continue;
 			}
 
-			$this->update( $appointment_array['id'], array(
-				'status' => 'canceled',
-			) );
+			$this->update(
+				$appointment_array['id'],
+				array(
+					'status' => 'canceled',
+				)
+			);
 		}
 
 		return true;
@@ -596,12 +607,14 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 			return;
 		}
 
-		$appointment_arrays = $this->query( array(
-			'number' => -1,
-			'group_id' => $params['id'],
-		) );
+		$appointment_arrays = $this->query(
+			array(
+				'number'   => -1,
+				'group_id' => $params['id'],
+			)
+		);
 
-		foreach ($appointment_arrays as $appointment_array) {
+		foreach ( $appointment_arrays as $appointment_array ) {
 			$this->delete( $appointment_array['id'] );
 		}
 
@@ -618,50 +631,59 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 				$appointment_type,
 				$period,
 				array(
-					'cache_level_read' => false, // check the database, bypass cache
+					'cache_level_read'  => false, // check the database, bypass cache
 					'cache_level_write' => false, // don't cache the narrow-range query
 				)
 			);
 
-			$prospective_appointment = SSA_Appointment_Factory::create( $appointment_type, array(
-				'id' => 0,
-				'start_date' => $start_date->format( 'Y-m-d H:i:s' ),
-			) );
-			$is_period_available = $availability_query->is_prospective_appointment_bookable( $prospective_appointment );
-			
+			$prospective_appointment = SSA_Appointment_Factory::create(
+				$appointment_type,
+				array(
+					'id'         => 0,
+					'start_date' => $start_date->format( 'Y-m-d H:i:s' ),
+				)
+			);
+			$is_period_available     = $availability_query->is_prospective_appointment_bookable( $prospective_appointment );
+
 			return $is_period_available;
 	}
 
 	public function create_item( $request ) {
 		$params = $request->get_params();
-		$params = shortcode_atts( array_merge( $this->get_field_defaults(), array(
-			'appointment_type_id' => '',
-			'rescheduled_to_appointment_id' => '',
-			'start_date' => '',
-			'customer_information' => array(),
-			'post_information' => array(),
-			'customer_id' => 0,
-			'fetch' => array(),
-		) ), $params );
+		$params = shortcode_atts(
+			array_merge(
+				$this->get_field_defaults(),
+				array(
+					'appointment_type_id'           => '',
+					'rescheduled_to_appointment_id' => '',
+					'start_date'                    => '',
+					'customer_information'          => array(),
+					'post_information'              => array(),
+					'customer_id'                   => 0,
+					'fetch'                         => array(),
+				)
+			),
+			$params
+		);
 
 		if ( empty( $params['appointment_type_id'] ) ) {
 			return array(
 				'error' => array(
-					'code' => 'appointment_type_required',
+					'code'    => 'appointment_type_required',
 					'message' => __( 'An error ocurred, please choose an appointment type before booking.', 'simply-schedule-appointments' ),
-					'data' => array(),
+					'data'    => array(),
 				),
 			);
 		}
 
-		$appointment_type = SSA_Appointment_Type_Object::instance( $params['appointment_type_id'] );
+		$appointment_type          = SSA_Appointment_Type_Object::instance( $params['appointment_type_id'] );
 		$appointment_type_duration = $appointment_type->duration;
 		if ( empty( $appointment_type_duration ) ) {
 			return array(
 				'error' => array(
-					'code' => 'appointment_type_not_found',
+					'code'    => 'appointment_type_not_found',
 					'message' => __( 'An error ocurred, that appointment type was not found.', 'simply-schedule-appointments' ),
-					'data' => array(),
+					'data'    => array(),
 				),
 			);
 		}
@@ -682,27 +704,29 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 		$request->set_body_params( $params );
 
 		// Double check availability before we insert
-		$appointment_type = SSA_Appointment_Type_Object::instance( $params['appointment_type_id'] );
-		$start_date = new DateTimeImmutable( $params['start_date'] );
+		$appointment_type    = SSA_Appointment_Type_Object::instance( $params['appointment_type_id'] );
+		$start_date          = new DateTimeImmutable( $params['start_date'] );
 		$is_period_available = $this->is_prospective_appointment_available( $appointment_type, $start_date );
-
 
 		if ( empty( $is_period_available ) ) {
 			return array(
 				'error' => array(
-					'code' => 'appointment_unavailable',
+					'code'    => 'appointment_unavailable',
 					'message' => __( 'Sorry, that time was just booked and is no longer available', 'simply-schedule-appointments' ),
-					'data' => array(),
+					'data'    => array(),
 				),
 			);
 		}
-		$prospective_appointment = SSA_Appointment_Factory::create( $appointment_type, array(
-			'id' => 0,
-			'start_date' => $start_date->format( 'Y-m-d H:i:s' ),
-		) );
-		$params['end_date'] = $prospective_appointment->end_date;
+		$prospective_appointment = SSA_Appointment_Factory::create(
+			$appointment_type,
+			array(
+				'id'         => 0,
+				'start_date' => $start_date->format( 'Y-m-d H:i:s' ),
+			)
+		);
+		$params['end_date']      = $prospective_appointment->end_date;
 		// if ( apply_filters( 'ssa/scalability/preemptively_clear_cache', false ) ) {
-		// 	$this->plugin->availability_cache_invalidation->invalidate_prospective_appointment( $prospective_appointment );
+		// $this->plugin->availability_cache_invalidation->invalidate_prospective_appointment( $prospective_appointment );
 		// }
 
 		// we've duplicated the code from class-td-api-model.php  so we use explicit (modified) $params, rather than the original $request object passed into the API so we can update the end date
@@ -711,26 +735,26 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 		if ( empty( $insert_id ) ) {
 			$response = array(
 				'response_code' => '500',
-				'error' => 'Not created',
-				'data' => array(),
+				'error'         => 'Not created',
+				'data'          => array(),
 			);
-		} elseif( is_wp_error( $insert_id ) ) {
+		} elseif ( is_wp_error( $insert_id ) ) {
 			$response = array(
 				'response_code' => '500',
-				'error' => true,
-				'data' => $insert_id,
+				'error'         => true,
+				'data'          => $insert_id,
 			);
-		} elseif( is_array( $insert_id ) && ! empty( $insert_id['error']['code'] ) ) {
+		} elseif ( is_array( $insert_id ) && ! empty( $insert_id['error']['code'] ) ) {
 			$response = array(
 				'response_code' => $insert_id['error']['code'],
-				'error' => $insert_id['error']['message'],
-				'data' => $insert_id['error']['data'],
+				'error'         => $insert_id['error']['message'],
+				'data'          => $insert_id['error']['data'],
 			);
 		} else {
 			$response = array(
 				'response_code' => 200,
-				'error' => '',
-				'data' => $this->get( $insert_id ),
+				'error'         => '',
+				'data'          => $this->get( $insert_id ),
 			);
 		}
 
@@ -750,24 +774,24 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 			return $response;
 		}
 
-		$appointment_object = new SSA_Appointment_Object( $response->data['data']['id'] );
+		$appointment_object     = new SSA_Appointment_Object( $response->data['data']['id'] );
 		$response->data['data'] = $appointment_object->get_data( 0, $params['fetch'] );
 
-		//Store booking page information
-		if( isset( $params['post_information'] ) ) {
+		// Store booking page information
+		if ( isset( $params['post_information'] ) ) {
 			$appointment_meta = array();
 
-			if( isset( $params['post_information']['booking_url'] ) && ! empty( $params['post_information']['booking_url'] ) ) {
+			if ( isset( $params['post_information']['booking_url'] ) && ! empty( $params['post_information']['booking_url'] ) ) {
 				$appointment_meta['booking_url'] = esc_url( $params['post_information']['booking_url'] );
 			}
-			if( isset( $params['post_information']['booking_post_id'] ) && ! empty( $params['post_information']['booking_post_id'] ) ) {
+			if ( isset( $params['post_information']['booking_post_id'] ) && ! empty( $params['post_information']['booking_post_id'] ) ) {
 				$appointment_meta['booking_post_id'] = intval( $params['post_information']['booking_post_id'] );
 			}
-			if( isset( $params['post_information']['booking_title'] ) && ! empty( $params['post_information']['booking_title'] ) ) {
+			if ( isset( $params['post_information']['booking_title'] ) && ! empty( $params['post_information']['booking_title'] ) ) {
 				$appointment_meta['booking_title'] = html_entity_decode( urldecode( esc_attr( $params['post_information']['booking_title'] ) ) );
 			}
 
-			if( ! empty( $appointment_meta ) ) {
+			if ( ! empty( $appointment_meta ) ) {
 				$this->update_metas( $response->data['data']['id'], $appointment_meta );
 			}
 		}
@@ -775,7 +799,7 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 		// $response->data['data']['ics']['customer'] = $appointment_object->get_ics( 'customer' )['file_url'];
 
 		// if ( current_user_can( 'ssa_manage_site_settings' ) ) {
-		// 	$response->data['data']['ics']['staff'] = $appointment_object->get_ics( 'staff' )['file_url'];
+		// $response->data['data']['ics']['staff'] = $appointment_object->get_ics( 'staff' )['file_url'];
 		// }
 
 		// $response->data['data']['gcal']['customer'] = $appointment_object->get_gcal_add_link( 'customer' );
@@ -785,7 +809,7 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 
 	public function update_item( $request ) {
 		$item_id = $request['id'];
-		$params = $request->get_params();
+		$params  = $request->get_params();
 		if ( empty( $params['fetch'] ) ) {
 			$params['fetch'] = array();
 			$request->set_param( 'fetch', $params['fetch'] );
@@ -793,9 +817,9 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 
 		// TODO: allow staff_id to be specified by booking app
 		// if ( isset( $params['staff_ids'] ) ) {
-		// 	if ( ! current_user_can( 'ssa_manage_others_appointments' ) ) {
-		// 		$params['staff_ids'] = false;
-		// 	}
+		// if ( ! current_user_can( 'ssa_manage_others_appointments' ) ) {
+		// $params['staff_ids'] = false;
+		// }
 		// }
 
 		if ( empty( $params['start_date'] ) || '0000-00-00 00:00:00' == $params['start_date'] ) {
@@ -807,11 +831,11 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 			}
 		}
 
-		if ( ! empty( $params['start_date'] ) ) {	
+		if ( ! empty( $params['start_date'] ) ) {
 			if ( ! empty( $params['appointment_type_id'] ) ) {
 				$appointment_type = new SSA_Appointment_Type_Object( $params['appointment_type_id'] );
 			} else {
-				$appointment = new SSA_Appointment_Object( $item_id );
+				$appointment      = new SSA_Appointment_Object( $item_id );
 				$appointment_type = $appointment->get_appointment_type();
 			}
 
@@ -820,11 +844,11 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 				if ( empty( $start_date ) ) {
 					return 'invalid_start_date';
 				}
-			} catch (Exception $e) {
+			} catch ( Exception $e ) {
 				return 'invalid_start_date';
 			}
 
-			$bookable_period = Period::createFromDuration( $start_date, $appointment_type->get_duration_interval() );
+			$bookable_period    = Period::createFromDuration( $start_date, $appointment_type->get_duration_interval() );
 			$params['end_date'] = $bookable_period->getEndDate()->format( 'Y-m-d H:i:s' );
 		}
 		$item_id = $request['id'];
@@ -832,13 +856,13 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 
 		$response_array = array(
 			'response_code' => 200,
-			'error' => '',
-			'data' => $this->get( $item_id ),
+			'error'         => '',
+			'data'          => $this->get( $item_id ),
 		);
 
 		$response = new WP_REST_Response( $response_array, 200 );
 
-		$appointment_object = new SSA_Appointment_Object( $item_id );
+		$appointment_object     = new SSA_Appointment_Object( $item_id );
 		$response->data['data'] = $appointment_object->get_data( 0, $params['fetch'] );
 
 		if ( is_a( $response->data['data'], 'WP_Error' ) ) {
@@ -998,7 +1022,7 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 
 
 	public function get_id_token( $appointment ) {
-		if ( ! is_array( $appointment ) && ! is_a( $appointment, 'WP_REST_Request' ) && (int)$appointment == $appointment && $appointment > 0 ) {
+		if ( ! is_array( $appointment ) && ! is_a( $appointment, 'WP_REST_Request' ) && (int) $appointment == $appointment && $appointment > 0 ) {
 			$appointment = array( 'id' => $appointment );
 		}
 
@@ -1006,15 +1030,15 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 			return false;
 		}
 
-		$appointment_id = sanitize_text_field( $appointment['id'] );
+		$appointment_id     = sanitize_text_field( $appointment['id'] );
 		$string_to_tokenize = $appointment_id;
 
 		if ( empty( $appointment['appointment_type_id'] ) ) {
 			$appointment = $this->get( $appointment['id'], -1 );
 		}
 
-		if ( !empty( $appointment['id'] ) && !empty( $appointment['appointment_type_id'] ) ) {
-			$string_to_tokenize .=  $appointment['appointment_type_id'];
+		if ( ! empty( $appointment['id'] ) && ! empty( $appointment['appointment_type_id'] ) ) {
+			$string_to_tokenize .= $appointment['appointment_type_id'];
 		}
 
 		return SSA_Utils::hash( $string_to_tokenize );
@@ -1074,8 +1098,8 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 
 			$response = array(
 				'response_code' => 200,
-				'error' => '',
-				'data' => $data,
+				'error'         => '',
+				'data'          => $data,
 			);
 
 			return new WP_REST_Response( $response, 200 );
@@ -1230,13 +1254,13 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 			}
 		}
 
-		if ( !empty( $wp_error->errors ) ) {
+		if ( ! empty( $wp_error->errors ) ) {
 			return $wp_error;
 		}
 
 		ssa_defensive_timezone_fix();
 		$data['appointment_type_id'] = sanitize_text_field( $data['appointment_type_id'] );
-		$data['start_date'] = sanitize_text_field( $data['start_date'] );
+		$data['start_date']          = sanitize_text_field( $data['start_date'] );
 		if ( empty( $data['start_date'] ) ) {
 			return 'invalid_start_date';
 		}
@@ -1245,12 +1269,12 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 			if ( empty( $start_date ) ) {
 				return 'invalid_start_date';
 			}
-		} catch (Exception $e) {
+		} catch ( Exception $e ) {
 			return 'invalid_start_date';
 		}
 
 		$appointment_type = $this->plugin->appointment_type_model->get( $data['appointment_type_id'] );
-		$bookable_period = Period::createFromDuration( $start_date, new DateInterval('PT'.$appointment_type['duration'].'M'));
+		$bookable_period  = Period::createFromDuration( $start_date, new DateInterval( 'PT' . $appointment_type['duration'] . 'M' ) );
 		$data['end_date'] = $bookable_period->getEndDate()->format( 'Y-m-d H:i:s' );
 		if ( false !== strpos( $data['customer_timezone'], 'Etc/' ) ) {
 			$data['customer_timezone'] = '';
@@ -1262,13 +1286,13 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 		return $appointment_id;
 	}
 
-	public function get_staff_ids( $appointment_id, $appointment=array() ) {
+	public function get_staff_ids( $appointment_id, $appointment = array() ) {
 		if ( ! $this->plugin->settings_installed->is_enabled( 'staff' ) ) {
 			return array();
 		}
 
-		$cache_key = 'appointment/'.$appointment_id.'/staff_ids';
-		$cached = ssa_cache_get( $cache_key );
+		$cache_key = 'appointment/' . $appointment_id . '/staff_ids';
+		$cached    = ssa_cache_get( $cache_key );
 		if ( $cached !== false ) {
 			return $cached;
 		}
@@ -1284,84 +1308,89 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 		return $data;
 	}
 
-	public function get_public_edit_url( $appointment_id, $appointment=array() ) {
+	public function get_public_edit_url( $appointment_id, $appointment = array() ) {
 		$appointment['id'] = $appointment_id;
-		$token = $this->get_id_token( $appointment );
-		$url = untrailingslashit( add_query_arg( array(
-			'appointment_action' => 'edit',
-			'appointment_token' => $token . $appointment_id,
-		), home_url() ) );
+		$token             = $this->get_id_token( $appointment );
+		$url               = untrailingslashit(
+			add_query_arg(
+				array(
+					'appointment_action' => 'edit',
+					'appointment_token'  => $token . $appointment_id,
+				),
+				home_url()
+			)
+		);
 		return $url;
 	}
 
-	public function deprecated_get_public_edit_url( $appointment_id, $appointment=array() ) {
+	public function deprecated_get_public_edit_url( $appointment_id, $appointment = array() ) {
 		$appointment['id'] = $appointment_id;
-		$token = $this->get_id_token( $appointment );
-		$url = home_url( trailingslashit( $this->plugin->shortcodes->get_appointment_edit_permalink() ) . $token . $appointment_id );
+		$token             = $this->get_id_token( $appointment );
+		$url               = home_url( trailingslashit( $this->plugin->shortcodes->get_appointment_edit_permalink() ) . $token . $appointment_id );
 		return $url;
 	}
 
-	public function get_admin_edit_url( $appointment_id, $appointment=array() ) {
+	public function get_admin_edit_url( $appointment_id, $appointment = array() ) {
 		$url = $this->plugin->wp_admin->url( 'ssa/appointment/' . $appointment_id );
 		return $url;
 	}
 
-	public function prepare_item_for_response( $item, $recursive=0 ) {
+	public function prepare_item_for_response( $item, $recursive = 0 ) {
 		$item = parent::prepare_item_for_response( $item, $recursive );
 
 		if ( $recursive >= 0 ) {
 			$item['public_edit_url'] = $this->get_public_edit_url( $item['id'], $item );
-			$item['public_token'] = $this->get_id_token( $item['id'] );
-			$item['staff_ids'] = $this->get_staff_ids( $item['id'] );
+			$item['public_token']    = $this->get_id_token( $item['id'] );
+			$item['staff_ids']       = $this->get_staff_ids( $item['id'] );
 		}
 
 		return $item;
 	}
 
 	public function get_item_meta( $request ) {
-		$params = $request->get_params();
+		$params         = $request->get_params();
 		$appointment_id = esc_attr( $params['id'] );
 
 		$data = array();
 		if ( empty( $params['keys'] ) ) {
 			$data = $this->get_metas( $appointment_id );
-		} else if ( is_string( $params['keys'] ) ) {
+		} elseif ( is_string( $params['keys'] ) ) {
 			$data = array(
-				$params['keys'] => $this->get_meta( $appointment_id, $params['keys'] )
+				$params['keys'] => $this->get_meta( $appointment_id, $params['keys'] ),
 			);
-		} else if ( is_array( $params['keys'] ) ) {
+		} elseif ( is_array( $params['keys'] ) ) {
 			$data = $this->get_metas( $appointment_id, $params['keys'] );
 		}
 
 		$response = array(
 			'response_code' => 200,
-			'error' => '',
-			'data' => $data,
+			'error'         => '',
+			'data'          => $data,
 		);
 
 		return new WP_REST_Response( $response, 200 );
 	}
 
 	public function update_item_meta( $request ) {
-		$params = $request->get_params();
+		$params         = $request->get_params();
 		$appointment_id = esc_attr( $params['id'] );
 
 		$meta_keys_and_values = array();
-		$excluded_keys = array( 'id', 'context' );
-		foreach ($params as $key => $value) {
+		$excluded_keys        = array( 'id', 'context' );
+		foreach ( $params as $key => $value ) {
 			if ( in_array( $key, $excluded_keys ) ) {
 				continue;
 			}
 
-			$meta_keys_and_values[$key] = esc_attr( $value );
+			$meta_keys_and_values[ $key ] = esc_attr( $value );
 		}
 
 		$this->update_metas( $appointment_id, $meta_keys_and_values );
 
 		$response = array(
 			'response_code' => 200,
-			'error' => '',
-			'data' => $meta_keys_and_values,
+			'error'         => '',
+			'data'          => $meta_keys_and_values,
 		);
 
 		return new WP_REST_Response( $response, 200 );
@@ -1372,42 +1401,46 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 
 		if ( empty( $meta_keys ) ) {
 			// return all keys and values
-			$rows = $this->plugin->appointment_meta_model->query( array(
-				'appointment_id' => $appointment_id,
-			) );
-			foreach ($rows as $key => $row) {
-				$data[$row['meta_key']] = $row['meta_value'];
+			$rows = $this->plugin->appointment_meta_model->query(
+				array(
+					'appointment_id' => $appointment_id,
+				)
+			);
+			foreach ( $rows as $key => $row ) {
+				$data[ $row['meta_key'] ] = $row['meta_value'];
 			}
 		}
 
 		if ( count( $meta_keys ) > 3 ) {
 			// For performance, perform single SQL query and filter in PHP
 			// instead of running lots of individual queries against meta table
-			$rows = $this->plugin->appointment_meta_model->query( array(
-				'appointment_id' => $appointment_id,
-			) );
+			$rows = $this->plugin->appointment_meta_model->query(
+				array(
+					'appointment_id' => $appointment_id,
+				)
+			);
 
-			foreach ($rows as $key => $row) {
+			foreach ( $rows as $key => $row ) {
 				if ( ! empty( $meta_keys ) && ! in_array( $row['meta_key'], $meta_keys ) ) {
 					continue; // request only asked for certain keys and this isn't one of them
 				}
 
-				$data[$row['meta_key']] = $row['meta_value'];
+				$data[ $row['meta_key'] ] = $row['meta_value'];
 			}
 
-			foreach ($meta_keys as $key) {
-				if ( ! isset( $data[$key] ) ) {
-					$data[$key] = null;
+			foreach ( $meta_keys as $key ) {
+				if ( ! isset( $data[ $key ] ) ) {
+					$data[ $key ] = null;
 				}
 			}
-			foreach ($data as $key => $value) {
+			foreach ( $data as $key => $value ) {
 				if ( ! in_array( $key, $meta_keys ) ) {
-					unset( $data[$key] );
+					unset( $data[ $key ] );
 				}
 			}
 		} else {
-			foreach ($meta_keys as $meta_key) {
-				$data[$meta_key] = $this->get_meta( $appointment_id, $meta_key );
+			foreach ( $meta_keys as $meta_key ) {
+				$data[ $meta_key ] = $this->get_meta( $appointment_id, $meta_key );
 			}
 		}
 
@@ -1415,13 +1448,15 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 	}
 
 	public function get_meta( $appointment_id, $meta_key ) {
-		$data = $this->plugin->appointment_meta_model->query( array(
-			'appointment_id' => $appointment_id,
-			'meta_key' => $meta_key,
-			'order_by' => 'id',
-			'order' => 'DESC',
-			'limit' => 1,
-		) );
+		$data = $this->plugin->appointment_meta_model->query(
+			array(
+				'appointment_id' => $appointment_id,
+				'meta_key'       => $meta_key,
+				'order_by'       => 'id',
+				'order'          => 'DESC',
+				'limit'          => 1,
+			)
+		);
 
 		if ( empty( $data['0'] ) ) {
 			return null;
@@ -1431,17 +1466,19 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 	}
 
 	public function add_meta( $appointment_id, $meta_key, $meta_value ) {
-		$this->plugin->appointment_meta_model->insert( array(
-			'appointment_id' => $appointment_id,
-			'meta_key' => $meta_key,
-			'meta_value' => $meta_value,
-		) );
+		$this->plugin->appointment_meta_model->insert(
+			array(
+				'appointment_id' => $appointment_id,
+				'meta_key'       => $meta_key,
+				'meta_value'     => $meta_value,
+			)
+		);
 	}
 
 	public function update_metas( $appointment_id, array $meta_keys_and_values ) {
 		// TODO: bulk delete in single SQL statement
 		// TODO: bulk insert in single SQL statement
-		foreach ($meta_keys_and_values as $meta_key => $meta_value) {
+		foreach ( $meta_keys_and_values as $meta_key => $meta_value ) {
 			$this->update_meta( $appointment_id, $meta_key, $meta_value );
 		}
 	}
@@ -1452,10 +1489,12 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 	}
 
 	public function delete_meta( $appointment_id, $meta_key ) {
-		$this->plugin->appointment_meta_model->bulk_delete( array(
-			'appointment_id' => $appointment_id,
-			'meta_key' => $meta_key,
-		) );
+		$this->plugin->appointment_meta_model->bulk_delete(
+			array(
+				'appointment_id' => $appointment_id,
+				'meta_key'       => $meta_key,
+			)
+		);
 	}
 
 	public function delete_abandoned( DateTimeImmutable $date_modified_max = null ) {
@@ -1464,7 +1503,7 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 			$date_modified_max = ssa_datetime( '-1 day' );
 		}
 
-		$sql = 'DELETE FROM '.$this->get_table_name().' WHERE status = "abandoned" AND date_modified < %s';
+		$sql = 'DELETE FROM ' . $this->get_table_name() . ' WHERE status = "abandoned" AND date_modified < %s';
 		$sql = $wpdb->prepare(
 			$sql,
 			$date_modified_max->format( 'Y-m-d H:i:s' )
@@ -1476,23 +1515,26 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 	public function update_rescheduled_to_appointment_id( $appointment_id, $data, $data_before = array() ) {
 		$rescheduled_from = $data['rescheduled_from_appointment_id'];
 
-		if( $rescheduled_from ) {
-			$this->update( $rescheduled_from, array(
-				'rescheduled_to_appointment_id' => $appointment_id
-			) );
+		if ( $rescheduled_from ) {
+			$this->update(
+				$rescheduled_from,
+				array(
+					'rescheduled_to_appointment_id' => $appointment_id,
+				)
+			);
 		}
 	}
 
 	/**
 	 * Purge past and / or deleted appointments. Also generates a .csv backup file and returns it's url.
-	 * 
+	 *
 	 * @since 4.8.9
 	 *
 	 * @param WP_REST_Request $request the Request object.
 	 * @return WP_REST_Response
 	 */
 	public function purge_appointments( WP_REST_Request $request ) {
-		$params = $request->get_params();		
+		$params = $request->get_params();
 
 		global $wpdb;
 		$date_modified_max = ssa_datetime();
@@ -1503,7 +1545,7 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 		}
 
 		if ( isset( $params['purge_past_appointments'] ) && 'true' === $params['purge_past_appointments'] ) {
-			$conditions[] = $wpdb->prepare( 'end_date < %s', $date_modified_max->format('Y-m-d') );
+			$conditions[] = $wpdb->prepare( 'end_date < %s', $date_modified_max->format( 'Y-m-d' ) );
 		}
 
 		if ( empty( $conditions ) ) {
@@ -1511,18 +1553,18 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 		}
 
 		// first, let's get a list of all appointments that will be deleted.
-		$sql = 'SELECT * FROM ' . $this->get_table_name() . ' WHERE ' . implode( ' OR ', $conditions );
+		$sql  = 'SELECT * FROM ' . $this->get_table_name() . ' WHERE ' . implode( ' OR ', $conditions );
 		$list = $wpdb->get_results( $sql, ARRAY_A );
 
-		if( empty( $list ) ) {
+		if ( empty( $list ) ) {
 			return new WP_REST_Response( __( 'No appointments found to be deleted.', 'simply-schedule-appointments' ), 404 );
 		}
 
 		// before we delete the appointments, we need to generate a .csv file containing a backup.
-		$csv = $this->generate_appointments_backup( $list ); 
+		$csv = $this->generate_appointments_backup( $list );
 
 		// if something went wrong, bail.
-		if( is_wp_error( $csv ) ) {
+		if ( is_wp_error( $csv ) ) {
 			return new WP_REST_Response( $csv->get_error_message(), 500 );
 		}
 
@@ -1532,10 +1574,10 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 			$sql,
 			$date_modified_max->format( 'Y-m-d' )
 		);
-		
+
 		$results = $wpdb->query( $sql );
 
-		if( false === $results ) {
+		if ( false === $results ) {
 			return new WP_REST_Response( __( 'Something went wrong while deleting the appointments. Please try again.', 'simply-schedule-appointments' ), 500 );
 		}
 
@@ -1544,7 +1586,7 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 
 	/**
 	 * Given some search conditions, generate and store a .csv file of appointments.
-	 * 
+	 *
 	 * @since 4.8.9
 	 *
 	 * @param array $list An array of appointments.

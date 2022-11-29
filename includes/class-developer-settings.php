@@ -52,10 +52,10 @@ class SSA_Developer_Settings extends SSA_Settings_Schema {
 		if ( !empty( $this->schema ) ) {
 			return $this->schema;
 		}
-
+		// Caution: When schema modified, please modify usage in ssa_uninstall function in simply-schedule-appointments.php
 		$this->schema = array(
-			'version' => '2022-05-13',
-			'fields' => array(
+			'version' => '2022-11-02',
+			'fields' => array(				
 				'enabled' => array(
 					'name' => 'enabled',
 					'default_value' => true,
@@ -125,6 +125,10 @@ class SSA_Developer_Settings extends SSA_Settings_Schema {
 					'default_value' => false
 				),
 
+				'remove_data_on_uninstall' => array(
+					'name' => 'remove_data_on_uninstall',
+					'default_value' => false,
+				),
 			),
 		);
 

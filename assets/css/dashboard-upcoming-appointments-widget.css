@@ -39,6 +39,9 @@
 	border-left: 2px solid lightgray;
 	padding-left: 4px;
 }
+#ssa-dashboard-upcoming-appointments-widget a .md-list-text-container:last-of-type {
+	margin: auto;
+}
 
 
 #ssa-dashboard-upcoming-appointments-widget i.md-theme-red {

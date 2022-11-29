@@ -42,19 +42,413 @@ class SSA_Notices {
 
 	}
 
+
+	/**
+	 * First function to call that will invoke the chain of filters to run
+	 * This function return one notice, the one to display for the current site
+	 *
+	 * @return array
+	 */
+	public function get_the_one_notice_to_display() {
+
+		// TODO check for pinned notices if any? return early
+
+		$valid_notices 		= $this->get_appropriate_notices_for_this_site();
+
+		$notice_to_display 	= $this->filter_by_priority( $valid_notices );
+
+		return $notice_to_display;
+
+	}
+
+	/**
+	 * Get the max priority from a list of notices then return the first that matches
+	 * If two notices have their priority set to 1 (most important)
+	 * We would return the first one found and discard all other notices
+	 * 
+	 * @param array $input
+	 * @return array
+	 */
+	public function filter_by_priority( $input = array() ) {
+
+		if ( empty( $input ) ) { return []; }
+
+		$min_priority = min(array_column($input, 'priority'));
+
+		foreach( $input as $notice ) {
+			if ( $min_priority === $notice['priority'] ) {
+				$output = $notice;
+				break;
+			}
+		}
+		return $output;
+	}
+
+	/**
+	 * Get all notices, then filter out all inapproriate for the current site
+	 * Returns an array of all valid notices to display
+	 *
+	 * @return array
+	 */
+	public function get_appropriate_notices_for_this_site() {
+
+		$all_notices_list = $this->get_all_notices();
+
+		$filtered_by_active_state = $this->filter_by_active_status( $all_notices_list );
+
+		$filtered_by_dissmissed_notices = $this->filter_by_dismissed_notices( $filtered_by_active_state );
+
+		$filtered_by_edition  = $this->filter_by_edition( $filtered_by_dissmissed_notices );
+
+		$filtered_by_installed_features = $this->filter_by_installed_feature_any( $filtered_by_edition );
+
+		$filtered_by_enabled_features = $this->filter_by_enabled_feature_any( $filtered_by_installed_features );
+
+		$filtered_by_activated_features = $this->filter_by_activated_feature_any( $filtered_by_enabled_features );
+
+		$filtered_by_not_installed_features = $this->filter_by_not_installed_feature_any( $filtered_by_activated_features );
+
+		$filtered_by_not_enabled_features = $this->filter_by_not_enabled_feature_any( $filtered_by_not_installed_features );
+
+		$filtered_by_not_activated_features = $this->filter_by_not_activated_feature_any( $filtered_by_not_enabled_features );
+
+		return $filtered_by_not_activated_features;
+	}
+
+	/**
+	 * Get ALL_NOTICES_LIST
+	 *
+	 * @return array
+	 */
+	public function get_all_notices() {
+		return SSA_Notices_Data::get_notices_list();
+	}
+
+	/**
+	 * Each notice has and active property set to true by default
+	 * In case set to false, will allow us to eliminate this notice early
+	 * Without the need to remove it from the list entirely
+	 *
+	 * @return array
+	 */
+	public function filter_by_active_status( $input = array() ) {
+
+		if ( empty( $input ) ) { return []; }
+
+		$output = array_filter( $input, function( $notice ) {
+			return $notice['active'] === true;
+		});
+
+		return $output;
+	}
+
+	/**
+	 * Filter out notices that got dissmissed by the user
+	 *
+	 * @param array $input
+	 * @return array
+	 */
+	public function filter_by_dismissed_notices( $input = array() ) {
+
+		$dismissed_notices = $this->get_dismissed_notices();
+
+		if ( empty( $dismissed_notices ) || empty( $input ) ){
+			return $input;
+		}
+
+		$output = array_filter( $input, function( $notice ) use ( $dismissed_notices ) {
+
+			return !in_array( $notice['id'], $dismissed_notices);
+		});
+
+		return $output;
+	}
+
+	/**
+	 * Get dismissed notices stored in the database if any
+	 * An empty option dissmissed notices is stored: a:0:{}
+	 *
+	 * @return array
+	 */
 	public function get_dismissed_notices() {
 		$dismissed_notices = get_option( 'ssa_dismissed_notices', array() );
 
-		/* is this dismissed for the current user? */
-		if ( is_user_logged_in() ) {
-			$user_dismissed_notices = get_user_meta( get_current_user_id(), 'ssa_dismissed_notices', true );
-			if ( empty( $user_dismissed_notices ) ) {
-				$user_dismissed_notices = array();
-			}
-
-			$dismissed_notices = array_merge( $dismissed_notices, $user_dismissed_notices );
-		}
-
 		return $dismissed_notices;
 	}
+
+	/**
+	 * Check if the user's edition matches with the required edition for the notices
+	 *
+	 * @param array $input
+	 * @return array
+	 */
+	public function filter_by_edition( $input = array() ) {
+
+		if ( empty( $input ) ) { return []; }
+
+		$edition_detected = $this->plugin->get_current_edition();
+
+		$output = array_filter( $input, function( $notice ) use ( $edition_detected ) {
+
+			$required_editions = $notice['requires']['current_edition_any'];
+
+			if ( empty( $required_editions ) ) {
+				// No specific edition required for this notice -> keep it
+				return true;
+
+			} else {
+				// If the notice requires specific edition(s); check if the user's edition matches
+				return in_array( $edition_detected, $required_editions );
+			}
+		});
+		return $output;
+	}
+
+
+	/**
+	 * Check if any notice requires a specific installed feature
+	 * By checking the ['installed_feature_any'] field
+	 *
+	 * @param array $input
+	 * @return array
+	 */
+	public function filter_by_installed_feature_any( $input = array() ) {
+
+		if ( empty( $input ) ) { return []; }
+
+		$output = array_filter( $input, function( $notice ) {
+
+			// For every notice in the array check the field below
+			$features = $notice['requires']['installed_feature_any'];
+
+			if ( empty( $features ) ) {
+				// No feature required to be installed for this notice -> Nothing to check -> keep it
+				return true;
+
+			} else {
+				// Else a feature is required to be installed, so we need to check
+				foreach( $features as $feature) {
+					if ( $this->check_if_feature_installed( $feature ) ) {
+						return true;
+					}
+				}
+				return false;
+			}
+		});
+
+		return $output;
+	}
+
+	/**
+	 * Check if any notice requires a NOT installed feature
+	 *
+	 * @param array $input
+	 * @return array
+	 */
+	public function filter_by_not_installed_feature_any( $input = array() ) {
+
+		if ( empty( $input ) ) { return []; }
+
+		$output = array_filter( $input, function( $notice ) {
+
+			// For every notice check if it requires a NOT installed feature
+			$features = $notice['requires']['not_installed_feature_any'];
+
+			if ( empty( $features ) ) {
+				// No feature required to be NOT installed for this notice -> Nothing to check -> keep it
+				return true;
+
+			} else {
+				// Else a feature is required to be NOT installed, so we need to check
+				foreach( $features as $feature) {
+					if ( ! $this->check_if_feature_installed( $feature ) ) {
+						return true;
+					}
+				}
+				return false;
+			}
+		});
+
+		return $output;
+	}
+
+	/**
+	 * Custom function to call out the is_installed built in method
+	 * Return true if installed, false otherwise
+	 *
+	 * @param string $feature
+	 * @return boolean
+	 */
+	public function check_if_feature_installed( $feature = '' ) {
+		
+		if ( empty( $feature ) ){ return false; }
+		
+		return $this->plugin->settings_installed->is_installed( $feature );
+	}
+
+
+
+	/**
+	 * Check if any notice requires an enabled feature
+	 * If no enabled feature is required then let it pass; keep the notice
+	 * Otherwise check for the feature:
+	 * If it is enabled; keep the notice
+	 * If it is not then filter the notice out
+	 *
+	 * @param array $input
+	 * @return array
+	 */
+	public function filter_by_enabled_feature_any( $input = array() ) {
+
+		if ( empty( $input ) ) { return []; }
+
+		$output = array_filter( $input, function( $notice ) {
+
+			// For every notice in the array check the field below
+			$features = $notice['requires']['enabled_feature_any'];
+
+			if ( empty( $features ) ) {
+				// No feature required to be enabled for this notice -> Nothing to check -> keep it
+				return true;
+
+			} else {
+				// Else a feature is required to be enabled, so we need to check
+				foreach( $features as $feature) {
+					if ( $this->check_if_feature_enabled( $feature ) ) {
+						return true;
+					}
+				}
+				return false;
+			}
+		});
+
+		return $output;
+	}
+
+	/**
+	 * Check if any notice requires an NOT enabled feature
+	 *
+	 * @param array $input
+	 * @return array
+	 */
+	public function filter_by_not_enabled_feature_any( $input = array() ) {
+
+		if ( empty( $input ) ) { return []; }
+
+		$output = array_filter( $input, function( $notice ) {
+
+			// For every notice check for required feature to be NOT enabled
+			$features = $notice['requires']['not_enabled_feature_any'];
+
+			if ( empty( $features ) ) {
+				// No feature required to be NOT enabled for this notice -> Nothing to check -> keep it
+				return true;
+
+			} else {
+				// Else a feature is required to be NOT enabled, so we need to check
+				foreach( $features as $feature) {
+					if ( ! $this->check_if_feature_enabled( $feature ) ) {
+						return true;
+					}
+				}
+				return false;
+			}
+		});
+
+		return $output;
+	}
+
+	/**
+	 * Custom function to call out the is_enabled built in method
+	 * Return true if enabled, false otherwise
+	 *
+	 * @param string $feature
+	 * @return boolean
+	 */
+	public function check_if_feature_enabled( $feature = '' ) {
+
+		if ( empty( $feature ) ){ return false; }
+		
+		return $this->plugin->settings_installed->is_enabled( $feature );
+	}
+
+	/**
+	 * Check if any notice requires an activated feature 
+	 * If any has been found call out the check_if_feature_activated
+	 *
+	 * @param array $input
+	 * @return array
+	 */
+	public function filter_by_activated_feature_any( $input = array() ) {
+
+		if ( empty( $input ) ) { return []; }
+
+		$output = array_filter( $input, function( $notice ) {
+
+			$features = $notice['requires']['activated_feature_any'];
+
+			if ( empty( $features ) ) {
+				// No feature required to be activated for this notice -> keep it
+				return true;
+
+			} else {
+				foreach( $features as $feature) {
+					if ( $this->check_if_feature_activated( $feature ) ) {
+						return true;
+					}
+				}
+				return false;
+			}
+		});
+
+		return $output;
+	}
+
+
+	/**
+	 * Check if any notice requires a NOT activated feature 
+	 * If any has been found call out the check_if_feature_activated
+	 *
+	 * @param array $input
+	 * @return array
+	 */
+	public function filter_by_not_activated_feature_any( $input = array() ) {
+
+		if ( empty( $input ) ) { return []; }
+
+		$output = array_filter( $input, function( $notice ) {
+
+			$features = $notice['requires']['not_activated_feature_any'];
+
+			if ( empty( $features ) ) {
+				// No feature required to be not activated for this notice -> keep it
+				return true;
+
+			} else {
+				// the `!` is needed since it requires the feature to be NOT activated
+				foreach( $features as $feature) {
+					if ( ! $this->check_if_feature_activated( $feature ) ) {
+						return true;
+					}
+				}
+				return false;
+			}
+		});
+
+		return $output;
+	}
+
+	/**
+	 * Custom function to call out the is_activated built in method
+	 *
+	 * @param string $feature
+	 * @return boolean
+	 */
+	public function check_if_feature_activated( $feature = '' ) {
+		
+		if ( empty( $feature ) ){ return false; }
+		
+		return $this->plugin->settings_installed->is_activated( $feature );
+	}
+
 }

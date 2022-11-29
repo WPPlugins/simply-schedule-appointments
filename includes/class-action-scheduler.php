@@ -65,6 +65,21 @@ class SSA_Action_Scheduler {
 		if ( ! function_exists( 'as_schedule_recurring_action' ) ) {
 			return;
 		}
+		
+		if ( ! function_exists( 'as_unschedule_action' ) ) {
+			return;
+		}
+
+		// This is the old action; no longer in use since OCT, 2022
+		// To be removed later from the code
+		// For now check if it's scheduled then unschedule
+		try {
+			if ( true === as_has_scheduled_action( 'ssa/google_calendar/resync_appointments_with_missing_event_ids' ) ) {
+				as_unschedule_action( 'ssa/google_calendar/resync_appointments_with_missing_event_ids', array(), '' );
+			}
+		} catch ( Exception $e ) {
+			// Do nothing
+		}
 
 		try {
 			if ( false === as_has_scheduled_action( 'ssa/async/ics_cleanup' ) ) {
@@ -77,18 +92,6 @@ class SSA_Action_Scheduler {
 		try {
 			if ( false === as_has_scheduled_action( 'ssa/async/csv_cleanup' ) ) {
 				as_schedule_recurring_action( strtotime( 'now' ), DAY_IN_SECONDS, 'ssa/async/csv_cleanup' );
-			}
-		} catch ( Exception $e ) {
-			return;
-		}
-		
-		try {
-			
-			if ( true === as_has_scheduled_action( 'ssa/google_calendar/resync_appointments_with_missing_event_ids' ) ) {
-				as_unschedule_action( 'ssa/google_calendar/resync_appointments_with_missing_event_ids', array(), '' );
-			}
-			if ( false === as_has_scheduled_action( 'ssa/google_calendar/resync_appointments_with_missing_event_id' ) ) {
-				as_schedule_recurring_action( strtotime( 'now' ), 43200, 'ssa/google_calendar/resync_appointments_with_missing_event_id' );
 			}
 		} catch ( Exception $e ) {
 			return;
@@ -192,53 +195,7 @@ class SSA_Action_Scheduler {
 		);
 	}
 
-	/**
-	 * Checks which appointments don't have a Google Calendar Event and schedules an async action to create it for the respective appointment.
-	 *
-	 * @since 4.9.1
-	 *
-	 * @param array $appointments and array of appointment objects.
-	 * @return void
-	 */
-	public function bulk_schedule_google_calendar_sync( $appointments = array() ) {
-		if ( empty( $appointments ) ) {
-			return;
-		}
-		$time_interval_in_seconds = 15;
 
-		foreach ( $appointments as $index => $appointment ) {
-			// adds 15 seconds to the current time interval.
-			$interval  = $index * $time_interval_in_seconds;
-			$timestamp = time() + $interval;
-
-			$this->schedule_google_calendar_sync( $timestamp, $appointment['id'] );
-		}
-	}
-
-	/**
-	 * Schedules an async action to create a Google Calendar Event for the given appointment.
-	 *
-	 * @since 4.9.1
-	 *
-	 * @param int $timestamp timestamp to schedule the action.
-	 * @param int $appointment_id appointment id.
-	 * @return void
-	 */
-	public function schedule_google_calendar_sync( $timestamp, $appointment_id ) {
-		if ( ! class_exists( 'ActionScheduler' ) ) {
-			return;
-		}
-
-		if ( ! function_exists( 'as_schedule_single_action' ) ) {
-			return;
-		}
-
-		try {
-			as_schedule_single_action( $timestamp, 'ssa/async/google_calendar_sync', array( $appointment_id ), 'ssa_google_calendar_sync' );
-		} catch ( Exception $e ) {
-			return;
-		}
-	}
 
 	/**
 	 * Abstraction method to handle asynchronous actions.

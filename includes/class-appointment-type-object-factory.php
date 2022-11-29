@@ -139,7 +139,6 @@ class SSA_Appointment_Type_Object_Factory extends SSA_Appointment_Type_Object {
 		  'google_calendar_booking' => '',
 		  'mailchimp' => '',
 		  'status' => 'publish',
-		  'visibility' => 'public',
 		  'display_order' => '1',
 		  'date_created' => '2020-03-31 23:35:05',
 		  'date_modified' => '2020-03-31 23:35:14',

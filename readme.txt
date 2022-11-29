@@ -1,10 +1,10 @@
 === WordPress Booking Plugin: Simply Schedule Appointments ===
 Contributors:      croixhaug, nataliemac, simplyscheduleappointments
 Donate link:       https://simplyscheduleappointments.com
-Tags:              appointments, booking, scheduling, booking calendar, appointment booking, schedule, calendar, coaching, booking system, booking plugin, zoom, google calendar
+Tags:              appointments, booking, scheduling, booking calendar, appointment booking, schedule, coaching, booking system, booking plugin, consultations, time slots, calendly
 Requires at least: 5.1
 Tested up to:      6.1
-Stable tag:        1.6.0.4
+Stable tag:        1.6.1.2
 Requires PHP:      7.0
 License:           GPLv2
 License URI:       http://www.gnu.org/licenses/gpl-2.0.html
@@ -22,37 +22,36 @@ The Simply Schedule Appointments booking calendars are easy and fast to set up. 
 Features included with the Simply Schedule Appointments Free Basic Edition for booking appointments:
 
 * Unlimited Booking Calendars and Customizable Notifications
-* Block editor, [Beaver Builder modules](https://simplyscheduleappointments.com/beaver-builder-appointment-scheduling/?utm_source=website&utm_medium=promo-link&utm_campaign=wordpress-org&utm_content=beaver-builder), [Elementor widgets](https://simplyscheduleappointments.com/elementor-appointment-booking/?utm_source=website&utm_medium=promo-link&utm_campaign=wordpress-org&utm_content=elementor), and [Divi modules](https://simplyscheduleappointments.com/integrations/divi-booking-widgets/?utm_source=website&utm_medium=promo-link&utm_campaign=wordpress-org&utm_content=divi)
-* Style and Customize the Booking Calendars
+* Use Advanced Scheduling Options and Blackout Dates to highly tailor your schedule
+* Embed the appointment booking calendars using the Block editor, [Elementor widgets](https://simplyscheduleappointments.com/elementor-appointment-booking/?utm_source=website&utm_medium=promo-link&utm_campaign=wordpress-org&utm_content=elementor), [Beaver Builder modules](https://simplyscheduleappointments.com/beaver-builder-appointment-scheduling/?utm_source=website&utm_medium=promo-link&utm_campaign=wordpress-org&utm_content=beaver-builder), and [Divi modules](https://simplyscheduleappointments.com/integrations/divi-booking-widgets/?utm_source=website&utm_medium=promo-link&utm_campaign=wordpress-org&utm_content=divi)
+* Style and Customize the Booking Calendars to match your brand and website
 * Translation-ready - including Spanish, German, French, and more!
-* The Events Calendar Integration
+* Deeply connected with WordPress including integrations for the The Events Calendar plugin, WP Fusion, and more!
 
 Features included with the Simply Schedule Appointments Paid Premium Editions for booking appointments:
 
-* Group event booking
-* Google Calendar Sync
-* Mailchimp
-* Stripe and PayPal for Payments
+* Group or class event booking - Book time slots up to a certain capacity
+* Google Calendar Sync - Allow your site's booking system to check your personal calendar for conflicts
+* Mailchimp - Automatically add users as new contacts to your audience from the booking form
+* Stripe and PayPal for Payments - Instantly get paid for your time and expertise
 * Twilio for SMS notifications and reminders
-* Gravity Forms Integration
-* Formidable Forms Integration
+* Gravity Forms and Formidable Forms Integration - Create complex booking forms
 * Zoom and Google Meet for virtual meetings
-* Google Analytics or Facebook Pixel
-* Webhooks for Zapier and Automate.io
-* Team booking
-* WP Fusion Integration
+* Google Analytics and Tag Manager tracking enabled to count booking form conversions
+* Trigger Webhooks for appointment actions and connect to Zapier
+* Team booking - Allow your staff to receive bookings and customize their own schedules
 
-Simply Schedule Appointments is perfect if you want to let your customers schedule phone calls, in-person or virtual video meetings, or coaching appointments.
+Simply Schedule Appointments is perfect if you want to let your customers schedule phone calls, in-person or virtual video meetings, or coaching appointments. The perfect tool for business consultations, interviews, or scheduling services.
 
-You can tame your schedule and easily manage when you're available for bookings. And block off dates when you don't want to be disturbed for bookings — no more phone calls or back-and-forth emails to find a meeting time that works.
+You can tame your schedule and easily manage when you're available for appointments. And block off dates when you don't want to be disturbed for bookings — no more phone calls or back-and-forth emails to find a meeting time that works. Simply let your WordPress booking system take care of it!
 
-Easily limit how many daily appointments you schedule and set the minimum time between bookings. Take control of your booking calendars and meetings.
+Easily limit how many daily appointments you schedule and set the minimum time between bookings. Automate your schedule while still maintaining control of your availability — manage your booking calendars, time slots, and appointments all in one place.
 
-Offer different types of appointment calendars for your services. For example, you could allow new clients to schedule on an intro call calendar or let established customers schedule a longer booking with a separate calendar.
+Offer different types of appointment calendars for your services. For example, you could allow new clients to schedule on an introduction call calendar or let established customers schedule a longer time slot with a separate calendar. And, forget about double-bookings, Simply Schedule Appointments is capable of preventing unexpected scheduling problems!
 
-Are you looking to offer tutoring or remote teaching classes? Let your students quickly book times with you. Localized time zones make meetings for distance learning and remote office hours simple to schedule.
+Are you looking to offer tutoring or remote teaching classes? Let your students quickly book times with you for lessons, reviews, or simple consultations. Localized time zones make meetings for distance learning and remote office hours a breeze to schedule.
 
-Simply Schedule Appointments contains all your data about your appointments and customers on your WordPress site. Again, you'll be able to own your data since we don't connect out to a third-party appointments service.
+Simply Schedule Appointments contains all the data from your appointments and customers within your WordPress site. Own your data to avoid GDPR complications and make it easier for your booking system to achieve HIPAA compliance.
 
 [Complete documentation to start booking appointments today is available on our website.](https://simplyscheduleappointments.com/help-center/?utm_source=website&utm_medium=promo-link&utm_campaign=wordpress-org&utm_content=help-center)
 
@@ -60,19 +59,19 @@ Simply Schedule Appointments contains all your data about your appointments and 
 
 Use the built-in Setup Wizard to create your first Appointment Type in under 5 minutes. Next, just embed the booking calendar on your site using our general booking shortcode `[ssa_booking]` or our native WordPress editor block:
 
-[youtube https://www.youtube.com/watch?v=c-hswKvi8WU]
+[youtube https://youtu.be/ytF-O2Dkt1o]
 
 = Who This Booking System is For =
 
 Simply Schedule Appointments is ideal for anyone who needs to book appointments with clients and customers, including booking for:
 
-* **Client Meeting Booking** — Entrepreneurs, Web developers, Consultants, Personal and Business Coaches, Lawyers, Car Dealers
+* **Client Meeting Booking** — Entrepreneurs, Web developers, Consultants, Personal and Business Coaches, Lawyers, Car Dealers, Real Estate, Agencies
 * **Event Booking** — Wedding coordinators, Dress Shops, Boutiques, Workshop Teachers, Food Truck Lots
-Class, Lesson or Tutor Scheduling — Personal trainers, Yoga studios, Exercise Studios, Language / ESL Tutors, Dance Studios, Fitness Professionals, Music Teacher, Instructors, Professors
+* **Class Lessons or Tutor Scheduling** — Personal trainers, Yoga studios, Exercise Studios, Language / ESL Tutors, Dance Studios, Fitness Professionals, Music Teacher, Instructors, Professors
 * **Service Booking** — Handyman Services, Contractors, Hair Salons, Barbershops, Photographers, Tattoo Shops, Notaries, Tax Preparations, Home Inspections
 * **Visitor Booking** — Bakeries, Restaurants, Museums, Retirement Homes, Curbside Pickup
-* **Patient Booking** — Nutritionists, COVID Vaccination Appointments, Chiropractors, Physical Therapists, Pharmacy Prescription Pickups
-* **Rental and Resource Booking** — Vacation Rentals, Room Reservations, Table Reservations for Restaurants, Office Reservations
+* **Patient Booking** — Nutritionists, Vaccination Appointments, Chiropractors, Physical Therapists, Pharmacy Prescription Pickups
+* **Simple Reservations** — Equipment Rentals, Room Reservations, Table Reservations for Restaurants, Office Reservations
 
 Simply Schedule Appointments offers an excellent experience for your customers who need to book appointments. Our WordPress booking plugin has just the features you need without all the extra bloat and needless settings found in other appointment booking plugins. And our UI is snappy, highly responsive, and a joy to use.
 
@@ -80,7 +79,7 @@ Simply Schedule Appointments offers an excellent experience for your customers w
 
 Other appointment scheduling plugins are either too simple or too complicated. They lack the basic features you need and want to start booking, or, if they do have those features, as you grow and add services, staff, and locations, they become complex and confusing to use for booking.
 
-Simply Schedule Appointments is ready to grow with your business' booking needs — without all the confusion and clutter of settings that don't apply to you.
+Simply Schedule Appointments is ready to grow with your business' booking needs — without all the confusion and clutter of settings that don't apply to you. It's also highly compatible with WordPress and can be added to any theme and page layout on your site.
 
 Simply Schedule Appointments offers fully responsive booking calendars and works efficiently on any device – even touch screens. Our WordPress booking plugin will work dependably and reliably, whether you're managing your appointment availability from your tablet or your customer is booking an appointment from their smartphone.
 
@@ -98,28 +97,30 @@ Everyone deserves access to everything the web offers, so we built our WordPress
 
 Integrations included with the Simply Schedule Appointments Free Basic Edition for booking appointments:
 
-* Logged in WordPress users
-* [Beaver Builder modules](https://simplyscheduleappointments.com/beaver-builder-appointment-scheduling/?utm_source=website&utm_medium=promo-link&utm_campaign=wordpress-org&utm_content=beaver-builder)
+* Logged in WordPress users can see their appointments and benefit from auto-filling Name and Email fields.
 * [Elementor widgets](https://simplyscheduleappointments.com/elementor-appointment-booking/?utm_source=website&utm_medium=promo-link&utm_campaign=wordpress-org&utm_content=elementor)
+* [Beaver Builder modules](https://simplyscheduleappointments.com/beaver-builder-appointment-scheduling/?utm_source=website&utm_medium=promo-link&utm_campaign=wordpress-org&utm_content=beaver-builder)
 * [Divi modules](https://simplyscheduleappointments.com/integrations/divi-booking-widgets/?utm_source=website&utm_medium=promo-link&utm_campaign=wordpress-org&utm_content=divi)
+* WP Fusion
+* The Events Calendar
 
-Features included with the Simply Schedule Appointments Paid Premium Editions for booking appointments:
+Integrations included with the Simply Schedule Appointments Paid Premium Editions for booking appointments:
 
 * Google Calendar
 * Mailchimp
 * Stripe and PayPal for Payments
-* Webhooks for Zapier and Automate.io
+* Webhooks for Zapier
 * Twilio for SMS notifications
 * Gravity Forms
 * Formidable Forms
 * Google Analytics and Google Tag Manager
-* Google Meet web meetings and Invites
-* Facebook pixel
-* Segment
+* MemberPress
 * Zoom and Google Meet for virtual meetings
 * The Events Calendar
-* WP Fusion
 * Project Panorama
+* LifterLMS
+* Webex
+* Facebook pixel
 
 = Useful Links to Help You Start Booking Appointments Today =
 
@@ -153,7 +154,7 @@ For more details, please see our [detailed documentation](https://simplyschedule
 
 = How do I show the booking form? =
 
-To embed the Simply Schedule Appointments booking calendars on your WordPress pages or posts you can use a shortcode or a page builder module (ex. Elementor booking block). You can paste the booking shortcode below using a text box to display all of your appointment types:
+To embed the Simply Schedule Appointments booking calendars on your WordPress pages or posts you can use a shortcode or a page builder module (ex. Elementor Appointment Booking module). You can paste the booking shortcode below using a text box to display all of your appointment types:
 
 `[ssa_booking]`
 
@@ -192,6 +193,23 @@ Yes, we have a [variety of booking demos](https://simplyscheduleappointments.com
 
 The Plus, Professional, and Business Editions are paid versions of the Simply Schedule Appointments booking plugin. [Purchase and download the Premium Booking Editions.](https://simplyscheduleappointments.com/pricing/?utm_source=website&utm_medium=promo-link&utm_campaign=wordpress-org&utm_content=pricing)
 
+= How does Simply Schedule Appointments compare to Calendly? =
+
+We bring all of the great features that people are familiar with in the Calendly scheduling tool. But with the versatility and freedom that WordPress offers.
+
+Compared to Calendly, customers who use Simply Schedule Appointments find that this plugin offers:
+* A better range of styling options to match your website
+* More ways to mesh the booking calendars into the website workflow through integrations, for example Gravity Forms and MemberPress.
+* And, the package tiers are much less complicated — we don't charge by number of team members or number of calendars, it's all unlimited!
+
+= I'm not a developer, can I still set this up? =
+
+Yes of course! The majority of our customers are not developers — setup is really as simple as:
+1. Activating the plugin on the site
+2. Going through our setup wizard to create your first booking calendar
+3. Embedding the calendar on any page or post of your choosing
+
+See our guide on [how to get started](https://simplyscheduleappointments.com/guides/after-the-setup-wizard/?utm_source=website&utm_medium=promo-link&utm_campaign=wordpress-org&utm_content=after-the-setup-wizard).
 
 == Screenshots ==
 
@@ -207,6 +225,23 @@ The Plus, Professional, and Business Editions are paid versions of the Simply Sc
 10. Final Confirmation on the Booking Form.
 
 == Changelog ==
+###1.6.1.2 ###
+* Improved: Gravity Forms integration supports conditional logic when an appointment time is selected
+* Improved: Abandoned appointments can no longer be marked as canceled
+* Improved: Translations and support for formal German
+* Fixed: Conflict with Thrive Themes and URL for editing appointments
+
+###1.6.1.1 ###
+* Fixed: Dashboard widget showing appointment details to subscriber-level users
+* Fixed: Large action scheduler database size
+* Fixed: Rescheduled Paypal bookings marked as pending_payment
+
+###1.6.1.0 ###
+* Added: Developer setting to delete SSA data after plugin is deleted
+* Added: Ability to search appointments by customer information
+* Fixed: Undefined index PHP warning
+* Fixed: Sidebar layout/overlap in notification settings screen
+
 ###1.6.0.4 ###
 * Added: Formidable Forms support for upload field
 * Improved: Canceling appointments will remove associated webex meeting

@@ -379,6 +379,13 @@
         'help' => __( 'Enable each appointment type to have its own availability. Can book appointments of different types at the same time.', 'simply-schedule-appointments' ),
         'help_link' => __( 'Learn more about independent availability.', 'simply-schedule-appointments' ),
       ),
+      'pluginSettings' => 
+      array (
+        'title' => __( 'Plugin Settings', 'simply-schedule-appointments' ),
+        'label' => __( 'Remove data on uninstall', 'simply-schedule-appointments' ),
+        'help' => __( 'Check this box if you would like SSA to completely remove all of its data when the plugin is deleted.', 'simply-schedule-appointments' ),
+        'warning' => __( 'Your data will be deleted when the plugin is uninstalled and this action cannot be undone', 'simply-schedule-appointments' ),
+      ),
     ),
     'jobs' => 
     array (
@@ -1102,12 +1109,6 @@
       'week' => __( 'Weekly', 'simply-schedule-appointments' ),
       'month' => __( 'Monthly', 'simply-schedule-appointments' ),
     ),
-    'visibility' => __( 'Visibility', 'simply-schedule-appointments' ),
-    'visibilityOptions' => 
-    array (
-      'public' => __( 'Public', 'simply-schedule-appointments' ),
-      'private' => __( 'Private', 'simply-schedule-appointments' ),
-    ),
     'capacity' => 
     array (
       'fields' => 
@@ -1474,6 +1475,7 @@
     ),
     'filter' => 
     array (
+      'search' => __( 'Search', 'simply-schedule-appointments' ),
       'filter' => __( 'Filter', 'simply-schedule-appointments' ),
       'filterClose' => __( 'Close filters', 'simply-schedule-appointments' ),
       'export' => __( 'Export', 'simply-schedule-appointments' ),

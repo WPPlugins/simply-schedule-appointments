@@ -15,17 +15,8 @@ $date_format           = SSA_Utils::localize_default_date_strings( 'F j, Y g:i a
 			<?php echo $atts['no_results_message']; ?>
 		<?php else : ?>
 			<?php
-			$counter=0;
-			// filter to show only meetings assigned to the currently signed in team member.
 			foreach ( $upcoming_appointments as $upcoming_appointment ) :
 				$upcoming_appointment_type = new SSA_Appointment_Type_Object( $upcoming_appointment['appointment_type_id'] );
-				// filter appointments for team members.
-				$staff_array = ssa()->appointment_model->get_staff_ids( $upcoming_appointment['id'] );
-				if ( ! empty( $staff_array ) && ! in_array( ssa_get_current_staff_id(), $staff_array ) ) {
-					continue;
-				}
-				$counter++; // display up to 5 only
-				if( $counter > 5 ){ break; }
 				$label= $upcoming_appointment_type->data['label'];
 				?>
 				<li class="ssa-upcoming-appointment">
@@ -82,7 +73,12 @@ $date_format           = SSA_Utils::localize_default_date_strings( 'F j, Y g:i a
 						</p>
 					</div>
 				</li>
-			<?php endforeach; ?>
+				<?php endforeach; ?>
+				<?php 
+					if ( ! empty( $upcoming_appointments ) ) {
+							echo '<a href=' . ssa()->wp_admin->url( '/ssa/appointments' ) . '><li class="ssa-upcoming-appointment"><div class="md-list-text-container">View all upcoming appointments</div></li></a>';
+					}
+				?>
 		<?php endif; ?>
 	</ul>
 </div>

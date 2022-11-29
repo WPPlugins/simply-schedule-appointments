@@ -3,7 +3,7 @@
  * Plugin Name: Simply Schedule Appointments
  * Plugin URI:  https://simplyscheduleappointments.com
  * Description: Easy appointment scheduling
- * Version:     1.6.0.4
+ * Version:     1.6.1.2
  * Requires PHP: 7.2
  * Author:      N Squared
  * Author URI:  http://nsqua.red
@@ -15,7 +15,7 @@
  * @link    https://simplyscheduleappointments.com
  *
  * @package Simply_Schedule_Appointments
- * @version 1.6.0.4
+ * @version 1.6.1.2
  *
  * Built using generator-plugin-wp (https://github.com/WebDevStudios/generator-plugin-wp)
  */
@@ -83,7 +83,7 @@ final class Simply_Schedule_Appointments {
 	 * @var    string
 	 * @since  0.0.0
 	 */
-	const VERSION = '1.6.0.4';
+	const VERSION = '1.6.1.2';
 
 	/**
 	 * URL of plugin directory.
@@ -194,6 +194,7 @@ final class Simply_Schedule_Appointments {
 			'appointment_meta_model'                 => 'SSA_Appointment_Meta_Model',
 			'appointment_type_model'                 => 'SSA_Appointment_Type_Model',
 			'availability_model'                     => 'SSA_Availability_Model',
+			'appointment_type_label_model'           => 'SSA_Appointment_Type_Label_Model',
 			'availability_external_model'            => 'SSA_Availability_External_Model',
 			'availability_functions'                 => 'SSA_Availability_Functions',
 			'availability_default'                   => 'SSA_Availability_Default',
@@ -399,6 +400,31 @@ final class Simply_Schedule_Appointments {
 		// Add deactivation cleanup functionality here.
 	}
 
+	public static function _uninstall(){
+		global $wpdb;
+	
+		// Get Developer Settings
+		$wpdb->query("SELECT option_value FROM $wpdb->options WHERE option_name = 'ssa_settings_json'");
+		$settings = json_decode($wpdb->last_result[0]->option_value);
+	
+		if ( ! empty( $settings->developer->remove_data_on_uninstall) ) {
+			// Finds and delete all rows from the wp_options table that contains "ssa_" in the option_name column.
+			$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE 'ssa\_%'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		
+			// Truncate all ssa database tables.
+			$wpdb->query("TRUNCATE TABLE wp_ssa_appointments");
+			$wpdb->query("TRUNCATE TABLE wp_ssa_appointment_meta");
+			$wpdb->query("TRUNCATE TABLE wp_ssa_appointment_types");
+			$wpdb->query("TRUNCATE TABLE wp_ssa_availability");
+			$wpdb->query("TRUNCATE TABLE wp_ssa_availability_external");
+			$wpdb->query("TRUNCATE TABLE wp_ssa_async_actions");
+			$wpdb->query("TRUNCATE TABLE wp_ssa_payments");
+			$wpdb->query("TRUNCATE TABLE wp_ssa_staff");
+			$wpdb->query("TRUNCATE TABLE wp_ssa_staff_appointments");
+			$wpdb->query("TRUNCATE TABLE wp_ssa_staff_appointment_types");
+		}
+	}
+
 	public function plugins_loaded() {
 		// Bail early if requirements aren't met.
 		if ( ! $this->check_requirements() ) {
@@ -563,6 +589,7 @@ final class Simply_Schedule_Appointments {
 			case 'appointment_model':
 			case 'appointment_meta_model':
 			case 'appointment_type_model':
+            case 'appointment_type_label_model':
 			case 'wp_admin':
 			case 'availability_model':
 			case 'availability_external_model':
@@ -731,6 +758,23 @@ final class Simply_Schedule_Appointments {
 	}
 
 	/**
+	 * The current user's edition.
+	 *
+	 * @since 6.0.4
+	 *
+	 * @return string
+	 */
+	public function get_current_edition() {
+		$current_edition = substr( $this->get_current_version(), 0, 1 );
+
+		// Handle case when there is no prefix added yet, assume it's development environment
+		if ( ! in_array( $current_edition, array('1', '2', '3', '4') ) ) {
+			return '4';
+		}
+		return $current_edition;
+	}
+
+	/**
 	 * Update current plugin's version on the database.
 	 *
 	 * @since 4.4.9
@@ -760,6 +804,9 @@ add_action( 'plugins_loaded', array( ssa(), 'hooks' ) );
 // Activation and deactivation.
 register_activation_hook( __FILE__, array( ssa(), '_activate' ) );
 register_deactivation_hook( __FILE__, array( ssa(), '_deactivate' ) );
+
+// Uninstall
+register_uninstall_hook( __FILE__, array( 'Simply_Schedule_Appointments', '_uninstall' ) );
 
 function ssa_is_debug() {
 	if ( defined( 'SSA_DEBUG' ) && SSA_DEBUG ) {

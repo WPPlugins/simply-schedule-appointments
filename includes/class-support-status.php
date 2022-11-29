@@ -350,6 +350,8 @@ class SSA_Support_Status {
 
 
 		$login_url = 'https://simplyscheduleappointments.com/your-account/';
+		$pricing_url = 'https://simplyscheduleappointments.com/pricing/';
+
 
 		if ( ! $this->plugin->settings_installed->is_installed( 'license' ) || 'empty' === $license['license_status'] || 'inactive' === $license['license_status'] ) {
 			return array(
@@ -363,7 +365,7 @@ class SSA_Support_Status {
 		if ( 'disabled' === $license['license_status'] ) {
 			return array(
 				// translators: %s is the URL to the login page.
-				'notices' => array( sprintf( __( 'Your license is disabled. <a href="%s" target="_blank">Log in to your account</a> for more details.', 'simply-schedule-appointments' ), $login_url ) ),
+				'notices' => array( sprintf( __( 'Your license is disabled. <a href="%s" target="_blank">Purchase</a> a new license key to enable automatic updates and support.', 'simply-schedule-appointments' ), $pricing_url ) ),
 				'status'  => 'warning',
 				'value'   => false,
 			);
@@ -374,9 +376,9 @@ class SSA_Support_Status {
 				// translators: %s is the URL to the login page.
 				'notices' => array(
 					sprintf(
-						__( 'Your license expired on %1$s. <a href="%2$s" target="_blank">Log in to your account</a> and renew your access to plugin updates and bug fixes.', 'simply-schedule-appointments' ),
+						__( 'Your license expired on %1$s. <a href="%2$s" target="_blank">Renew your license</a> to enable automatic updates, bug fixes and support.', 'simply-schedule-appointments' ),
 						$expiration_date,
-						$login_url
+						$license['license_renewal_link']
 					),
 				),
 				'status'  => 'warning',

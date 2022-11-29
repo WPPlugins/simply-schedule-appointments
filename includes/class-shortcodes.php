@@ -70,9 +70,19 @@ class SSA_Shortcodes {
 		add_filter( 'template_include', array( $this, 'hijack_embedded_page' ), 9999999 );
 		add_filter( 'template_include', array( $this, 'hijack_appointment_edit_page' ), 9999999 );
 		add_filter( 'template_include', array( $this, 'hijack_appointment_edit_url' ), 9999999 );
+		add_action( 'template_redirect', array( $this, 'prevent_thrive_themes_conflict_with_appointment_edit_url' ), 8 );
 
 		// REST API Endpoint to pull generate output from shortcode
 		add_action( 'rest_api_init', array( $this, 'register_rest_routes' ) );
+
+	}
+
+	public function prevent_thrive_themes_conflict_with_appointment_edit_url() {
+		if ( empty( $_GET['appointment_action'] ) || 'edit' !== $_GET['appointment_action'] || empty( $_GET['appointment_token'] ) ) {
+			return;
+		}
+
+		remove_action( 'template_redirect', 'tcb_custom_editable_content', 9 ); // this is ThriveTheme's nuclear function that removes *all* template_include filters
 	}
 
 	public function custom_rewrite_basic() {
@@ -530,10 +540,11 @@ class SSA_Shortcodes {
 		$atts = shortcode_atts(
 			array(
 				'status'                     => 'booked',
-				'number'                     => -1,
+				'number'                     => 5,
 				'orderby'                    => 'start_date',
 				'order'                      => 'ASC',
 				'customer_id'                => '',
+				'staff_ids_any'               => current_user_can( 'ssa_manage_others_appointments' ) ? []: [ $this->plugin->staff_model->get_staff_id_for_user_id( get_current_user_id() ) ],
 
 				'no_results_message'         => __( 'No upcoming appointments', 'simply-schedule-appointments' ),
 				'logged_out_message'         => '',

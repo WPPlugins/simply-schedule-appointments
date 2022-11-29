@@ -2294,10 +2294,10 @@ class SSA_Locales {
 	}
 
 	public static function &instance() {
-		if ( ! isset( $GLOBALS['gp_locales'] ) )
-			$GLOBALS['gp_locales'] = new SSA_Locales;
+		if ( ! isset( $GLOBALS['ssa_gp_locales'] ) )
+			$GLOBALS['ssa_gp_locales'] = new SSA_Locales;
 
-		return $GLOBALS['gp_locales'];
+		return $GLOBALS['ssa_gp_locales'];
 	}
 
 	public static function locales() {

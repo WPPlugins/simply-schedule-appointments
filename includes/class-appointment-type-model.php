@@ -15,7 +15,7 @@ use League\Period\Period;
  */
 class SSA_Appointment_Type_Model extends SSA_Db_Model {
 	protected $slug = 'appointment_type';
-	protected $version = '2.6.1';
+	protected $version = '2.6.2'; //
 
 	/**
 	 * Parent plugin class.
@@ -62,6 +62,10 @@ class SSA_Appointment_Type_Model extends SSA_Db_Model {
 			'Author' => array(
 				'model' => 'WP_User_Model',
 				'foreign_key' => 'author_id',
+			),
+			'AppointmentTypeLabel' => array(
+				'model' => $this->plugin->appointment_type_label_model,
+				'foreign_key' => 'label_id',
 			),
 		);
 	}
@@ -156,6 +160,18 @@ class SSA_Appointment_Type_Model extends SSA_Db_Model {
 			'mysql_type' => 'VARCHAR',
 			'mysql_length' => '16',
 			'mysql_unsigned' => false,
+			'mysql_allow_null' => false,
+			'mysql_extra' => '',
+			'cache_key' => false,
+		),
+		'label_id' => array(
+			'field' => 'label_id',
+			'label' => 'Label ID',
+			'default_value' => 0,
+			'format' => '%d',
+			'mysql_type' => 'BIGINT',
+			'mysql_length' => 20,
+			'mysql_unsigned' => true,
 			'mysql_allow_null' => false,
 			'mysql_extra' => '',
 			'cache_key' => false,
@@ -553,18 +569,6 @@ class SSA_Appointment_Type_Model extends SSA_Db_Model {
 			'supports' => array(
 				'soft_delete' => true,
 			),
-		),
-		'visibility' => array(
-			'field' => 'visibility',
-			'label' => 'Visibility',
-			'default_value' => 'public', // public, private; todo: add `password`, callable `function` and `capability` (with extra field to store password or current_user_can() cap)
-			'format' => '%s',
-			'mysql_type' => 'VARCHAR',
-			'mysql_length' => '16',
-			'mysql_unsigned' => false,
-			'mysql_allow_null' => false,
-			'mysql_extra' => '',
-			'cache_key' => false,
 		),
 		'display_order' => array(
 			'field' => 'display_order',
