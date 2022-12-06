@@ -11,6 +11,7 @@
 		if(!appointmentId) appointmentId='';
 		
 		input.setAttribute("value", appointmentId);
+		input.dispatchEvent(new Event('change', { bubbles: true } ));
 		gf_apply_rules(input.dataset.formId, JSON.parse(input.dataset.fields))
 	};
 

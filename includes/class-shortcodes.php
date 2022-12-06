@@ -52,6 +52,7 @@ class SSA_Shortcodes {
 		add_shortcode( 'ssa_upcoming_appointments', array( $this, 'ssa_upcoming_appointments' ) );
 		add_shortcode( 'ssa_admin_upcoming_appointments', array( $this, 'ssa_admin_upcoming_appointments' ) );
 		add_shortcode( 'ssa_admin', array( $this, 'ssa_admin' ) );
+		add_shortcode( 'ssa_confirmation', array( $this, 'ssa_confirmation' ) );
 
 		add_action( 'init', array( $this, 'store_enqueued_styles_scripts' ), 1 );
 
@@ -357,6 +358,7 @@ class SSA_Shortcodes {
 			'booking_post_id'         => urlencode( get_the_ID() ),
 			'booking_title'           => urlencode( get_the_title() ),
 			'_wpnonce'                => wp_create_nonce( 'wp_rest' ),
+			'redirect_post_id'        => '',
 		);
 	}
 
@@ -367,6 +369,31 @@ class SSA_Shortcodes {
 		);
 
 		return $passed_args;
+	}
+
+	public function ssa_confirmation() {
+		$appointment_token = isset($_GET['appointment_token']) ? esc_attr($_GET['appointment_token']): '';
+		$error_message = '';
+
+		if(empty($appointment_token)) {
+			if ( current_user_can( 'ssa_manage_site_settings' ) ) {
+				$error_message = '<h3 style="text-align: center">'. __('Simply Schedule Appointments Booking Confirmation' , 'simply-schedule-appointments') . '</h3>';
+			}
+			return $error_message;
+		}
+		
+		// Validate Token and Appointment ID
+		$provided_hash = substr($appointment_token, 0, 32);
+		$appointment_id = substr($appointment_token, 32);
+
+		$correct_hash = $this->plugin->appointment_model->get_id_token( array( 'id' => $appointment_id ) );
+
+		if ( $correct_hash != $provided_hash ) {
+			$error_message = '<h3 style="text-align: center">'. __('An error occurred, please check the URL.' , 'simply-schedule-appointments' ) . '</h3>';
+			return $error_message;
+		}
+
+		return $this->ssa_booking( array( 'edit' => $appointment_id ));
 	}
 
 	public function ssa_booking( $atts, $is_embedded_page = false ) {
@@ -481,23 +508,9 @@ class SSA_Shortcodes {
 				$link = add_query_arg( array( 'token' => $appointment_id_token ), $link );
 				$link = $link . '#/load-appointment/' . $appointment_id;
 			} else {
-				$appointment_id_token = $this->plugin->appointment_model->get_id_token( array( 'id' => sanitize_text_field( $atts['edit'] ) ) );
+				$appointment_id_token = $this->plugin->appointment_model->get_id_token( array( 'id' => $appointment_id ) );
 				$link                 = $link . '#/change/' . $appointment_id_token . $appointment_id;
 			}
-		} elseif ( ! empty( $appointment_type ) ) {
-			// $link = $link . '#/type/' . $appointment_type['slug'];
-			$link = $link . '#/'; // the types array will be restricted so that this is the only type
-
-			$link = add_query_arg( $atts, $api_vars['api']['root'] . '/embed-inner' );
-		}
-
-		if ( ! empty( $atts['edit'] ) ) {
-			$appointment_id       = sanitize_text_field( $atts['edit'] );
-			$appointment_id_token = $this->plugin->appointment_model->get_id_token( array( 'id' => sanitize_text_field( $atts['edit'] ) ) );
-			$link                 = $link . '#/change/' . $appointment_id_token . $appointment_id;
-		} elseif ( ! empty( $appointment_type ) ) {
-			// $link = $link . '#/type/' . $appointment_type['slug'];
-			$link = $link . '#/'; // the types array will be restricted so that this is the only type
 		} else {
 			$link = $link . '#/';
 		}

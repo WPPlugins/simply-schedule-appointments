@@ -4,7 +4,7 @@ Donate link:       https://simplyscheduleappointments.com
 Tags:              appointments, booking, scheduling, booking calendar, appointment booking, schedule, coaching, booking system, booking plugin, consultations, time slots, calendly
 Requires at least: 5.1
 Tested up to:      6.1
-Stable tag:        1.6.1.2
+Stable tag:        1.6.2.0
 Requires PHP:      7.0
 License:           GPLv2
 License URI:       http://www.gnu.org/licenses/gpl-2.0.html
@@ -223,6 +223,13 @@ See our guide on [how to get started](https://simplyscheduleappointments.com/gui
 8. View the Booking Calendar Availability using a Monthly View.
 9. Schedule an Appointment using the built-in Booking Form.
 10. Final Confirmation on the Booking Form.
+
+== Changelog ==
+###1.6.2.0 ###
+* Added: Redirect parameter to ssa_booking shortcode
+* Improved: SSA Gravity Forms field allows multiple appointment types to be set by admin
+* Improved: SSA Gravity Forms field bubbles change event
+* Fixed: Google Calendar sync issues on some older PHP environments
 
 == Changelog ==
 ###1.6.1.2 ###
