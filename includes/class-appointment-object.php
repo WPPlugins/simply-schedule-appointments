@@ -673,10 +673,14 @@ class SSA_Appointment_Object {
 		$shared_calendar_event = $this->get_appointment_type()->shared_calendar_event;
 
 		if(!empty($shared_calendar_event)){
-			$attendees[] = array(
+			$new_attendee = array(
 				'email' => $this->get_customer_email(),
 				'name'  => $this->get_customer_name(),
 			);
+			if ( ! empty( $new_attendee['email'] ) && ! empty( $new_attendee['name'] ) ) {
+				// avoids edge cases with gravity/formidable forms that don't have a proper name/email field
+				$attendees[] = $new_attendee;
+			}
 		}
 
 		// Add team members if any is set to the appointment.

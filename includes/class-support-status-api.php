@@ -376,6 +376,13 @@ class SSA_Support_Status_Api extends WP_REST_Controller {
 					'order'  => 'ASC',
 				)
 			);
+
+			// $payload['appointment_type_labels'] = $this->plugin->appointment_type_label_model->query(
+			// 	array(
+			// 		'number' => -1,
+			// 		'order'  => 'ASC',
+			// 	)
+			// );
 		}
 
 		if ( isset( $params['appointments'] ) && 'true' === $params['appointments'] ) {

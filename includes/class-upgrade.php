@@ -27,6 +27,7 @@ class SSA_Upgrade {
 		'4.4.5', // Fix staff_capacity=100000 -> staff_capacity=1
 		'5.4.4', // Run Google Calendar sync
 		'5.4.6', // Cleanup Calendar events templates
+		// '6.1.5', // Populate the new appt type labels table
 	);
 
 	/**
@@ -805,5 +806,111 @@ class SSA_Upgrade {
 				$this->plugin->developer_settings->update($developer_settings);
 			}
 
+	}
+
+
+	/**
+	 * Populate the new appt type labels with the existing registered labels if any
+	 *
+	 * @param string $from_version
+	 * @return void
+	 */
+	public function migrate_to_version_6_1_5( $from_version ) {
+
+		$this->migrate_appointment_type_labels();
+
+		$this->record_version( '6.1.5' );
+	}
+
+	/**
+	 * Helper function to migrate to the new appt type labels setup
+	 * Needed in case to be called when importing; check class-support-status -> import_data()
+	 *
+	 * @return void
+	 */
+	public function migrate_appointment_type_labels(){
+
+		// First let's make sure we have a fresh appt type labels tabel for the IDs to be reset
+		$this->plugin->appointment_type_label_model->truncate();
+		$this->plugin->appointment_type_label_model->create_table();
+
+		// Query all appointment types that are defined
+		$appointment_types = $this->plugin->appointment_type_model->query( array( 
+			'number' => -1,
+		) );
+
+		if ( empty( $appointment_types ) ) {
+
+			// This is either a new install or has no appt types defined -> insert one row in labels table
+			$default_label['name'] = __('Default', 'simply-schedule-appointments');
+			$default_label['color'] = 'light-green';
+
+			$this->plugin->appointment_type_label_model->raw_insert( $default_label );
+
+		} else {
+			// Get all registered labels for this site
+			$labels = array();
+			foreach( $appointment_types as $appointment_type ) {
+
+				if ( empty( $appointment_type['label'] ) ){
+					continue;
+				}
+	
+				if ( ! in_array( $appointment_type['label'], $labels)){
+
+					$labels[] =  $appointment_type['label'];
+				}
+			}
+	
+			// If no labels have been detected insert the Default label into labels table
+			if( empty( $labels ) ){
+				$default_label['name'] = __('Default', 'simply-schedule-appointments');
+				$default_label['color'] = 'light-green';
+	
+				$this->plugin->appointment_type_label_model->raw_insert( $default_label );
+			}
+			elseif( count( $labels ) === 1 ){
+				// If only one label detected then add this label with its name set to Default
+				$default_label['name'] = __('Default', 'simply-schedule-appointments');
+				$default_label['color'] = $labels[0];
+	
+				$this->plugin->appointment_type_label_model->raw_insert( $default_label );
+				
+			} else {
+				// Insert all labels into new labels table
+				foreach( $labels as $label ) {
+		
+					$row['name'] = ucwords( str_replace( '-', ' ', $label ) );
+					$row['color'] = $label;
+		
+					$this->plugin->appointment_type_label_model->raw_insert( $row );
+				}
+			}
+		}
+		if ( ! empty( $appointment_types ) ) {
+
+			// Query all labels that were inserted to access their ids
+			$appointment_type_labels = $this->plugin->appointment_type_label_model->query( array( 
+				'number' => -1,
+			) );
+	
+			// Set the new label ids as foreign keys in appt types table
+			foreach( $appointment_types as $appointment_type ) {
+
+				if ( empty( $appointment_type['label'] ) ) {
+					continue;
+				}
+	
+				foreach($appointment_type_labels as $label ) {
+	
+					if ( $appointment_type['label'] === $label['color'] ) {
+	
+						$this->plugin->appointment_type_model->update( $appointment_type['id'], array(
+							'label_id' => $label['id'],
+						));
+					}
+				}
+			}
+		}
 	}
 }

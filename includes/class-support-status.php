@@ -39,6 +39,7 @@ class SSA_Support_Status {
 	 * @since  2.1.6
 	 */
 	public function hooks() {
+		add_action( 'admin_init', array( $this, 'validate_directory_name' ), 0 );
 
 	}
 
@@ -169,6 +170,25 @@ class SSA_Support_Status {
 					return $include;
 				}
 			}
+
+			// If $decoded contains 'appointment_type_labels' -> the exported site has the migration run & all was set for the labels -> just import labels
+			// if ( isset( $decoded['appointment_type_labels'] ) && ! empty( $decoded['appointment_type_labels'] ) ) {
+
+			// 	$delete = $this->plugin->appointment_type_label_model->truncate();
+			// 	$this->plugin->appointment_type_label_model->create_table();
+
+			// 	foreach ( $decoded['appointment_type_labels'] as $appointment_type_label ) {
+			// 		$include = $this->plugin->appointment_type_label_model->raw_insert( $appointment_type_label );
+	
+			// 		if ( is_wp_error( $include ) ) {
+			// 			return $include;
+			// 		}
+			// 	}
+			// } else {
+			// 	// We need to call the migration for the appt type labels to be set
+			// 	$this->plugin->upgrade->migrate_appointment_type_labels();
+			// }
+
 		}
 
 		// If appointments data is available, update.
@@ -417,6 +437,43 @@ class SSA_Support_Status {
 
 			return $formatted_date;
 		}
+	}
+
+	/**
+	 * Check if the main directory is named correctly
+	 *
+	 * @return void
+	 */
+	public function validate_directory_name() {
+		
+		global $pagenow;
+		if ( 'plugins.php' !== $pagenow ) {
+			return;
+		}
+
+		$directory = $this->plugin->dir();
+		$pattern = '/(.*)(\/|\\\)simply\-schedule\-appointments(\/|\\\)$/';
+		$matching = preg_match( $pattern, $directory );
+		
+		if( ! $matching ) {
+			add_action( 'after_plugin_row_' . $this->plugin->basename, array( $this, 'display_wrong_dir_name_error' ), 10 );
+		}
+	}
+
+	/**
+	 * Display warning message to users in plugins.php screen
+	 *
+	 * @return void
+	 */
+	public function display_wrong_dir_name_error () {
+
+		echo '<tr class="plugin-update-tr active">';
+		echo '<td colspan="4" class="plugin-update colspanchange">';
+		echo '<div class="update-message notice inline notice-error notice-alt">';
+		echo '<p>' .  __( '<strong>Error: Invalid directory name</strong>. Please rename this plugin\'s directory to simply-schedule-appointments to avoid errors when updating.', 'simply-schedule-appointments' ) . '</p>';
+		echo '</div>';
+		echo '</td>';
+		echo '</tr>';
 	}
 
 }

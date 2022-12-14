@@ -696,7 +696,7 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 		}
 
 		if ( empty( $params['customer_id'] ) ) {
-			if ( ! current_user_can( 'edit_users' ) && ! current_user_can( 'ssa_manage_staff' ) ) {
+			if ( ! current_user_can( 'ssa_manage_appointments' ) ) {
 				$params['customer_id'] = get_current_user_id();
 			}
 		}

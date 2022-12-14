@@ -556,8 +556,8 @@
       'renewLicense' => __( 'Renew Your License Key', 'simply-schedule-appointments' ),
       'purchaseLicense' => __( 'Purchase New License Key', 'simply-schedule-appointments' ),
       'needHelp' => __( 'Need help?', 'simply-schedule-appointments' ),
-      'collectLicense' => __( 'Login to your account to collect your license key', 'simply-schedule-appointments' ),
-      'contactSupport' => __( 'Or, contact our support team and we can help you find your license key.', 'simply-schedule-appointments' ),
+      'collectLicense' => __( '%1$s Login %2$s to your account to collect your license key', 'simply-schedule-appointments' ),
+      'contactSupport' => __( 'Or, %1$s contact %2$s our support team and we can help you find your license key.', 'simply-schedule-appointments' ),
     ),
     'mailchimp' => 
     array (

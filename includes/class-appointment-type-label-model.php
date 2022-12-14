@@ -13,7 +13,7 @@
  */
 class SSA_Appointment_Type_Label_Model extends SSA_Db_Model {
 	protected $slug = 'appointment_type_label';
-	protected $version = '1.1.1';
+	protected $version = '1.1.2';
 
 	/**
 	 * Parent plugin class.
@@ -81,5 +81,7 @@ class SSA_Appointment_Type_Label_Model extends SSA_Db_Model {
       )
     );
 
-	public $indexes = array();
+	public $indexes = array(
+		'name' => array( 'name' ),
+	);
 }
