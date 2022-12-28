@@ -100,9 +100,11 @@
     'noPastAppointments' => __( 'You can\'t book appointments in the past.', 'simply-schedule-appointments' ),
     'timeTaken' => __( 'Sorry, that time was just booked and is no longer available. Please choose another time.', 'simply-schedule-appointments' ),
     'pickNewTime' => __( 'Pick a new time', 'simply-schedule-appointments' ),
+    'pickNewDate' => __( 'Pick a new date', 'simply-schedule-appointments' ),
     'retry' => __( 'Retry', 'simply-schedule-appointments' ),
     'bookingFailed' => __( 'Sorry, we couldn\'t save your appointment', 'simply-schedule-appointments' ),
     'connectionError' => __( 'Connection lost. We\'re having trouble communicating', 'simply-schedule-appointments' ),
+    'noSlotsOnDate' => __( 'No available appointments for this date.', 'simply-schedule-appointments' ),
   ),
   'day' => 
   array (

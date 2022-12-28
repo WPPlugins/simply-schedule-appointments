@@ -250,6 +250,8 @@ class SSA_Wp_Admin {
 			$dismissed_notices = array();
 		}
 
+		$pinned_notices = $this->plugin->notices->get_pinned_notices();
+
 		$settings = $this->plugin->settings->get();
 		$settings = $this->plugin->settings->remove_unauthorized_settings_for_current_user( $settings );
 
@@ -258,6 +260,7 @@ class SSA_Wp_Admin {
 		wp_localize_script( 'ssa-admin-app', 'ssa',
 			$this->plugin->bootstrap->get_api_vars() );
 		wp_localize_script( 'ssa-admin-app', 'ssa_dismissed_notices', $dismissed_notices );
+		wp_localize_script( 'ssa-admin-app', 'ssa_pinned_notices', $pinned_notices );
 		wp_localize_script( 'ssa-admin-app', 'ssa_settings', $settings );
 		wp_localize_script( 'ssa-admin-app', 'ssa_appointment_types', $appointment_types );
 		wp_localize_script( 'ssa-admin-app', 'ssa_translations', $this->get_translations() );

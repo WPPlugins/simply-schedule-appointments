@@ -36,7 +36,7 @@ foreach ($ssa_appointment_types as $appointment_type_key => $appointment_type) {
   if ( ! empty( $_GET['availability_end_date'] ) ) {
     $ssa_appointment_types[$appointment_type_key]['availability_end_date'] = esc_attr( $_GET['availability_end_date'] );
   }
-  
+
   if ( ! empty( $_GET['suggest_first_available'] ) ) {
     $ssa_appointment_types[$appointment_type_key]['suggest_first_available'] = filter_var( esc_attr( $_GET['suggest_first_available'] ), FILTER_VALIDATE_BOOLEAN );
   }
@@ -316,7 +316,7 @@ function ssa_get_language_attributes( $doctype = 'html' ) {
   </script>
 
   <?php if ( $ssa->settings_installed->is_activated( 'stripe' ) ): ?>
-    <script type='text/javascript' src='https://checkout.stripe.com/checkout.js'></script>
+    <script src="https://js.stripe.com/v3/"></script>
   <?php endif ?>
 
   <script type='text/javascript' src='<?php echo $ssa->url( 'assets/js/unsupported-min.js?ver='.$ssa::VERSION ); ?>'></script>

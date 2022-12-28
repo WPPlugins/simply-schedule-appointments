@@ -529,6 +529,7 @@ abstract class TD_CPT_Model extends TD_API_Model {
 
 		foreach ($this->get_schema() as $field_key => $field) {
 			if ( empty( $field['keypath'] ) ) {
+				// phpcs:ignore
 				$item[$field_key] = $post->$field['field'];
 				continue;
 			}

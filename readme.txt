@@ -3,8 +3,8 @@ Contributors:      croixhaug, nataliemac, simplyscheduleappointments
 Donate link:       https://simplyscheduleappointments.com
 Tags:              appointments, booking, scheduling, booking calendar, appointment booking, schedule, coaching, booking system, booking plugin, consultations, time slots, calendly
 Requires at least: 5.1
-Tested up to:      6.1
-Stable tag:        1.6.2.1
+Tested up to:      6.1.9
+Stable tag:        1.6.2.2
 Requires PHP:      7.0
 License:           GPLv2
 License URI:       http://www.gnu.org/licenses/gpl-2.0.html
@@ -225,6 +225,11 @@ See our guide on [how to get started](https://simplyscheduleappointments.com/gui
 10. Final Confirmation on the Booking Form.
 
 == Changelog ==
+###1.6.2.2 ###
+* Improved: Time-triggered reminders now available in plus
+* Improved: Show warning if SSA plugin directory is renamed
+* Fixed: 3 misspelled strings of text in admin-app
+
 ###1.6.2.1 ###
 * Improved: Calendar styling on mobile Safari browser
 * Fixed: Zoom links not generating for appointments with very long customer submissions

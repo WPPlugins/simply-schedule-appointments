@@ -13,6 +13,8 @@ if ( empty( $dismissed_notices ) ) {
   $dismissed_notices = new stdClass();
 }
 
+$pinned_notices = $ssa->notices->get_pinned_notices();
+
 function ssa_get_language_attributes( $doctype = 'html' ) {
   $attributes = array();
 
@@ -92,6 +94,7 @@ function ssa_get_language_attributes( $doctype = 'html' ) {
   <script type="text/javascript">
     var ssa = <?php echo json_encode( $ssa->bootstrap->get_api_vars() ); ?>;
     var ssa_dismissed_notices = <?php echo json_encode( $dismissed_notices ); ?>;
+    var ssa_pinned_notices = <?php echo json_encode( $pinned_notices ); ?>;
     var ssa_settings = <?php echo json_encode( $ssa_settings ); ?>;
     var ssa_appointment_types = <?php echo json_encode( $ssa_appointment_types ); ?>;
     var ssa_translations = <?php echo json_encode( $ssa->wp_admin->get_translations() ); ?>;

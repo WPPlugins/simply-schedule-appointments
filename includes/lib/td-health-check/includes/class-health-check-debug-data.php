@@ -476,7 +476,7 @@ class TD_Health_Check_Debug_Data {
 				$server = mysqli_get_server_info( $wpdb->dbh );
 			} else {
 				// phpcs:ignore WordPress.DB.RestrictedFunctions.mysql_mysql_get_server_info
-				$server = mysql_get_server_info( $wpdb->dbh );
+				$server = mysql_get_server_info( $wpdb->dbh ); // phpcs:ignore
 			}
 		} else {
 			$server = null;
@@ -486,7 +486,7 @@ class TD_Health_Check_Debug_Data {
 			$client_version = $wpdb->dbh->client_info;
 		} else {
 			// phpcs:ignore WordPress.DB.RestrictedFunctions.mysql_mysql_get_client_info
-			if ( preg_match( '|[0-9]{1,2}\.[0-9]{1,2}\.[0-9]{1,2}|', mysql_get_client_info(), $matches ) ) {
+			if ( preg_match( '|[0-9]{1,2}\.[0-9]{1,2}\.[0-9]{1,2}|', mysql_get_client_info(), $matches ) ) { // phpcs:ignore
 				$client_version = $matches[0];
 			} else {
 				$client_version = null;

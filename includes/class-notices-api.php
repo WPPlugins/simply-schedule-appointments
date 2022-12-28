@@ -97,6 +97,22 @@ class SSA_Notices_Api extends WP_REST_Controller {
 			'callback'        => array( $this, 'get_public_item_schema' ),
 			'permission_callback' => '__return_true',
 		) );
+		register_rest_route( $namespace, '/' . $base . '/pinned/(?P<id>[a-zA-Z0-9_-]+)', array(
+			array(
+				'methods'         => WP_REST_Server::EDITABLE,
+				'callback'        => array( $this, 'update_item_pinned_notices' ),
+				'permission_callback' => array( $this, 'get_items_permissions_check' ),
+				'args'            => array(),
+			),
+		) );
+		register_rest_route( $namespace, '/' . $base . '/pinned/delete/(?P<id>[a-zA-Z0-9_-]+)', array(
+			array(
+				'methods'         => WP_REST_Server::EDITABLE,
+				'callback'        => array( $this, 'remove_item_pinned_notices' ),
+				'permission_callback' => array( $this, 'get_items_permissions_check' ),
+				'args'            => array(),
+			),
+		) );
 	}
 
 	/**
@@ -114,11 +130,14 @@ class SSA_Notices_Api extends WP_REST_Controller {
 			$dismissed_notices = new stdClass();
 		}
 
+		$pinned_notices = $this->plugin->notices->get_pinned_notices();
+
 		return array(
 			'response_code' => 200,
 			'error' => '',
 			'data' => array(
 				'dismissed_notices' => $dismissed_notices,
+				'pinned_notices' => $pinned_notices,
 			),
 		);
 	}
@@ -198,6 +217,61 @@ class SSA_Notices_Api extends WP_REST_Controller {
 			'data' => array(
 				'noticeName' => $notice_name,
 				'isVisible' => $is_visible,
+			),
+		);
+	}
+
+	/**
+	 * Update one item from the collection for pinned notices
+	 *
+	 * @param WP_REST_Request $request Full data about the request.
+	 * @return WP_Error|WP_REST_Request
+	 */
+	public function update_item_pinned_notices( $request ) {
+		$params = $request->get_params();
+		$notice_name = sanitize_text_field( $params['id'] );
+
+		$pinned_notices = get_option( 'ssa_pinned_notices', array() );
+
+		if ( !in_array( $notice_name, $pinned_notices ) ) {
+			$pinned_notices[] = $notice_name;
+			update_option( 'ssa_pinned_notices', $pinned_notices );
+		}
+		
+		return array(
+			'response_code' => 200,
+			'error' => '',
+			'data' => array(
+				'pinned_notice' => $notice_name,
+			),
+		);
+	}
+
+	/**
+	 * Remove one item from the collection for pinned notices
+	 *
+	 * @param WP_REST_Request $request Full data about the request.
+	 * @return WP_Error|WP_REST_Request
+	 */
+	public function remove_item_pinned_notices( $request ) {
+		$params = $request->get_params();
+		$notice_name = sanitize_text_field( $params['id'] );
+
+		$pinned_notices = get_option( 'ssa_pinned_notices', array() );
+
+		if ( in_array( $notice_name, $pinned_notices ) ) {
+			unset( $pinned_notices[ array_search( $notice_name, $pinned_notices ) ] );
+			// Reseting the indexes
+			$pinned_notices = array_values($pinned_notices);
+
+			update_option( 'ssa_pinned_notices', $pinned_notices );
+		}
+		
+		return array(
+			'response_code' => 200,
+			'error' => '',
+			'data' => array(
+				'pinned_notice' => $notice_name,
 			),
 		);
 	}

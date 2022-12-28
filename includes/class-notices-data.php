@@ -56,6 +56,7 @@ class SSA_Notices_Data {
                 'not_installed_feature_any' => array(),
                 'not_enabled_feature_any' => array(),
                 'not_activated_feature_any' => array(),
+                'current_user_can' => array(),
             )
         ),
         array(
@@ -75,6 +76,8 @@ class SSA_Notices_Data {
                 'not_installed_feature_any' => array(),
                 'not_enabled_feature_any' => array(),
                 'not_activated_feature_any' => array(),
+                'current_user_can' => array(),
+
             )
         ),
         array(
@@ -94,6 +97,8 @@ class SSA_Notices_Data {
                 'not_installed_feature_any' => array(),
                 'not_enabled_feature_any' => array(),
                 'not_activated_feature_any' => array(),
+                'current_user_can' => array(),
+
             )
         ),
         array(
@@ -113,6 +118,8 @@ class SSA_Notices_Data {
                 'not_installed_feature_any' => array(),
                 'not_enabled_feature_any' => array(),
                 'not_activated_feature_any' => array(),
+                'current_user_can' => array(),
+
             )
         ),
         array(
@@ -132,6 +139,8 @@ class SSA_Notices_Data {
                 'not_installed_feature_any' => array(),
                 'not_enabled_feature_any' => array(),
                 'not_activated_feature_any' => array( 'zoom' ),
+                'current_user_can' => array(),
+
             )
         ),
         array(
@@ -151,6 +160,8 @@ class SSA_Notices_Data {
                 'not_installed_feature_any' => array(),
                 'not_enabled_feature_any' => array(),
                 'not_activated_feature_any' => array( 'sms' ),
+                'current_user_can' => array( 'ssa_manage_site_settings' ),
+
             )
         ),
     );

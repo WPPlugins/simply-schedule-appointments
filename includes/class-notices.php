@@ -51,11 +51,11 @@ class SSA_Notices {
 	 */
 	public function get_the_one_notice_to_display() {
 
-		// TODO check for pinned notices if any? return early
+		$valid_notices = $this->get_appropriate_notices_for_this_site();
 
-		$valid_notices 		= $this->get_appropriate_notices_for_this_site();
+		$filtered_by_pinned_notices = $this->filter_by_pinned_notices( $valid_notices );
 
-		$notice_to_display 	= $this->filter_by_priority( $valid_notices );
+		$notice_to_display = $this->filter_by_priority( $filtered_by_pinned_notices );
 
 		return $notice_to_display;
 
@@ -112,7 +112,9 @@ class SSA_Notices {
 
 		$filtered_by_not_activated_features = $this->filter_by_not_activated_feature_any( $filtered_by_not_enabled_features );
 
-		return $filtered_by_not_activated_features;
+		$filtered_by_current_user_can = $this->filter_by_current_user_can( $filtered_by_not_activated_features );
+
+		return $filtered_by_current_user_can;
 	}
 
 	/**
@@ -174,6 +176,17 @@ class SSA_Notices {
 		$dismissed_notices = get_option( 'ssa_dismissed_notices', array() );
 
 		return $dismissed_notices;
+	}
+
+	/**
+	 * Get pinned notices stored in the database if any
+	 *
+	 * @return array
+	 */
+	public function get_pinned_notices() {
+		$pinned_notices = get_option( 'ssa_pinned_notices', array() );
+
+		return $pinned_notices;
 	}
 
 	/**
@@ -449,6 +462,61 @@ class SSA_Notices {
 		if ( empty( $feature ) ){ return false; }
 		
 		return $this->plugin->settings_installed->is_activated( $feature );
+	}
+
+	public function filter_by_pinned_notices( $input = array() ) {
+
+		$pinned_notices = $this->get_pinned_notices();
+
+		if ( empty( $pinned_notices ) || empty( $input ) ){
+			return $input;
+		}
+
+		// Assign a priority of 22 for every pinned notices
+		$output = array_map( function( $notice ) use ( $pinned_notices ) {
+			// Check for pinned notices
+			if ( in_array( $notice['id'], $pinned_notices ) ){
+				$notice['priority'] = '22';
+
+			}
+			return $notice;
+
+		}, $input );
+
+		return $output;
+	}
+
+	/**
+	 * Filter by ['requires']['current_user_can'] field
+	 * Example: ['requires']['current_user_can'] => array( 'ssa_manage_site_settings' ),
+	 *
+	 * @param array $input
+	 * @return array
+	 */
+	public function filter_by_current_user_can( $input = array() ) {
+
+		if ( empty( $input ) ) { return []; }
+
+		$output = array_filter( $input, function( $notice ) {
+
+			$permissions = $notice['requires']['current_user_can'];
+
+			if ( empty( $permissions ) ) {
+				return true;
+
+			} else {
+				// Loop over the permissions since it's an array
+				foreach( $permissions as $permission ) {
+					// If any evaluated to false break & return false to filter the notice out
+					if ( ! current_user_can( $permission ) ) {
+						return false;
+					}
+				}
+				return true;
+			}
+		});
+
+		return $output;
 	}
 
 }

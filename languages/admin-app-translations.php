@@ -607,7 +607,7 @@
         'ipnCopied' => __( 'Your PayPal IPN Notification URL has been copied to your clipboard', 'simply-schedule-appointments' ),
         'ipnHelpPrefix' => __( 'You must add this URL to your PayPal settings.', 'simply-schedule-appointments' ),
         'ipnHelp' => __( 'Get instructions.', 'simply-schedule-appointments' ),
-        'sslWarning' => __( 'A valid SSL certficate is required to use PayPal payments', 'simply-schedule-appointments' ),
+        'sslWarning' => __( 'A valid SSL certificate is required to use PayPal payments', 'simply-schedule-appointments' ),
       ),
       'stripe' => 
       array (
@@ -811,7 +811,7 @@
       'appointmentType' => 
       array (
         'staffEnableHeading' => __( 'Does this appointment type require a team member?', 'simply-schedule-appointments' ),
-        'staffEnableDesc' => __( 'Shoud each customer booking this appointment type be matched with a team member?', 'simply-schedule-appointments' ),
+        'staffEnableDesc' => __( 'Should each customer booking this appointment type be matched with a team member?', 'simply-schedule-appointments' ),
         'allLabel' => __( 'All:', 'simply-schedule-appointments' ),
         'allDesc' => __( 'All of the selected team members are needed for an appointment', 'simply-schedule-appointments' ),
         'anyLabel' => __( 'Any:', 'simply-schedule-appointments' ),
@@ -1445,7 +1445,7 @@
     'noAvailableInformation' => __( 'Information not available until form is submitted', 'simply-schedule-appointments' ),
     'waiting' => __( 'Waiting for response from', 'simply-schedule-appointments' ),
     'abandonedIn' => __( 'This will be marked abandoned', 'simply-schedule-appointments' ),
-    'abandonedOn' => __( 'This appointment has been abandonded on', 'simply-schedule-appointments' ),
+    'abandonedOn' => __( 'This appointment has been abandoned on', 'simply-schedule-appointments' ),
     'payments' => 
     array (
       'statuses' => 

@@ -66,6 +66,7 @@ class SSA_Period {
 		$ssa_period->raw_period = $period;
 
 		if ( ! empty( $appointment_type_object ) ) {
+			// phpcs:ignore
 			$this->set_appointment_type_object( $appointment_type_object );
 		} else {
 			$ssa_period->buffer_before_period = false;
