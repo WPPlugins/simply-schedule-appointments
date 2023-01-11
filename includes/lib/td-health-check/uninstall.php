@@ -9,7 +9,7 @@ global $wpdb;
 
 // Make sure the uninstall file can't be accessed directly.
 if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
-	die;
+	die; // phpcs:ignore
 }
 
 // Remove options introduced by the plugin.

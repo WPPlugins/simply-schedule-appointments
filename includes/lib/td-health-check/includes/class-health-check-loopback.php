@@ -142,7 +142,7 @@ class TD_Health_Check_Loopback {
 
 		if ( $needs_creds ) {
 			wp_send_json_error( $result );
-			die();
+			die(); // phpcs:ignore
 		}
 
 		$loopback_hash = md5( rand() );
@@ -198,7 +198,7 @@ class TD_Health_Check_Loopback {
 
 		wp_send_json_success( $response );
 
-		die();
+		die(); // phpcs:ignore
 	}
 
 	/**
@@ -244,7 +244,7 @@ class TD_Health_Check_Loopback {
 
 		if ( $needs_creds ) {
 			wp_send_json_error( $result );
-			die();
+			die();  // phpcs:ignore
 		}
 
 		delete_option( 'health-check-disable-plugin-hash' );
@@ -269,7 +269,7 @@ class TD_Health_Check_Loopback {
 
 		wp_send_json_success( $response );
 
-		die();
+		die(); // phpcs:ignore
 	}
 
 	static function loopback_test_default_theme() {
@@ -289,7 +289,7 @@ class TD_Health_Check_Loopback {
 
 		if ( $needs_creds ) {
 			wp_send_json_error( $result );
-			die();
+			die(); // phpcs:ignore
 		}
 
 		delete_option( 'health-check-disable-plugin-hash' );
@@ -318,6 +318,6 @@ class TD_Health_Check_Loopback {
 
 		wp_send_json_success( $response );
 
-		die();
+		die(); // phpcs:ignore
 	}
 }

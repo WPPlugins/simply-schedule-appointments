@@ -363,11 +363,6 @@
         'label' => __( 'Get the next beta (pre-release) version of SSA', 'simply-schedule-appointments' ),
         'help' => __( 'Warning: Beta releases can be unstable. Please only enable this if instructed by support.', 'simply-schedule-appointments' ),
       ),
-      'beta_calendar_events' => 
-      array (
-        'label' => __( 'Google Calendar Events Customization (Beta)', 'simply-schedule-appointments' ),
-        'help' => __( 'Customize the content of events added to Google Calendar', 'simply-schedule-appointments' ),
-      ),
       'beta_booking_app' => 
       array (
         'label' => __( 'Booking App V2 (Beta)', 'simply-schedule-appointments' ),
@@ -494,6 +489,7 @@
     ),
     'calendar_events' => 
     array (
+      'card_title' => __( 'Calendar Events', 'simply-schedule-appointments' ),
       'title' => __( 'Customize your calendar event', 'simply-schedule-appointments' ),
       'description' => __( 'Personalize how your event content will look like when an event is created.', 'simply-schedule-appointments' ),
       'switch_label' => __( 'Customize event content', 'simply-schedule-appointments' ),
@@ -502,12 +498,14 @@
       'sample_appointment_types' => __( 'Used on appointment types like', 'simply-schedule-appointments' ),
       'and' => __( 'and', 'simply-schedule-appointments' ),
       'and_more' => __( 'and more', 'simply-schedule-appointments' ),
+      'tokenDetailsTitle' => __( 'Events Template Details', 'simply-schedule-appointments' ),
+      'tokenDetails' => __( 'Events templates are created with Twig. The following tokens are available.', 'simply-schedule-appointments' ),
       'types' => 
       array (
         'customer' => 
         array (
           'title' => __( 'Customer Confirmation Screen Event', 'simply-schedule-appointments' ),
-          'helper' => __( 'What your customer will see after clicking "Add to my calendar”.', 'simply-schedule-appointments' ),
+          'helper' => __( 'What your customer will see after clicking "Add to my calendar".', 'simply-schedule-appointments' ),
           'description' => __( 'Manually added to customer\'s calendar through the booking confirmation screen.', 'simply-schedule-appointments' ),
         ),
         'individual_admin' => 

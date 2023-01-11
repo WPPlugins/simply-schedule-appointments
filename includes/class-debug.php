@@ -54,11 +54,11 @@ class SSA_Debug {
 		$settings = $this->plugin->settings->get();
 		if ( ! empty( $_GET['ssa-debug-settings'] ) ) {
 			if ( empty( $settings[esc_attr( $_GET['ssa-debug-settings'] )] ) ) {
-				die( 'setting slug not found' );
+				die( 'setting slug not found' ); // phpcs:ignore
 			}
 			$settings = $settings[esc_attr( $_GET['ssa-debug-settings'] )];
 		}
-		echo '<pre>'.print_r($settings, true).'</pre>';
+		echo '<pre>'.print_r($settings, true).'</pre>'; // phpcs:ignore
 		exit;
 	}
 }

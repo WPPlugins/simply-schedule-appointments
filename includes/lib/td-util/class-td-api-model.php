@@ -24,7 +24,7 @@ abstract class TD_API_Model extends TD_Model {
 		}
 
 		if ( empty( $this->api_namespace ) ) {
-			die( 'define $this->api_namespace in ' . get_class( $this ) );
+			die( 'define $this->api_namespace in ' . get_class( $this ) ); // phpcs:ignore
 		}
 
 		add_action( 'rest_api_init', array( $this, 'rest_api_init' ) );

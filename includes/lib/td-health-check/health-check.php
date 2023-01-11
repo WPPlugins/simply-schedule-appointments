@@ -16,7 +16,7 @@
 
 // Check that the file is nto accessed directly.
 if ( ! defined( 'ABSPATH' ) ) {
-	die( 'We\'re sorry, but you can not directly access this file.' );
+	die( 'We\'re sorry, but you can not directly access this file.' ); // phpcs:ignore
 }
 
 // Set the minimum PHP version WordPress supports.

@@ -4,7 +4,7 @@ Donate link:       https://simplyscheduleappointments.com
 Tags:              appointments, booking, scheduling, booking calendar, appointment booking, schedule, coaching, booking system, booking plugin, consultations, time slots, calendly
 Requires at least: 5.1
 Tested up to:      6.1.9
-Stable tag:        1.6.2.3
+Stable tag:        1.6.3.0
 Requires PHP:      7.0
 License:           GPLv2
 License URI:       http://www.gnu.org/licenses/gpl-2.0.html
@@ -225,7 +225,16 @@ See our guide on [how to get started](https://simplyscheduleappointments.com/gui
 10. Final Confirmation on the Booking Form.
 
 == Changelog ==
-###1.6.2.3 ###
+###1.6.3.0 ###
+* Added: Webhooks now contain web meeting details
+* Added: Calendar Event settings to customize the event that gets added to customer/admin calendars
+* Improved: Hid beta features section when none are available
+* Improved: Gravity Forms with Stripe Checkout or Paypal handle pending payments better
+* Improved: SSA's Gravity Forms field is easier to select when creating your form
+* Fixed: Preview mode broken when editing notifications for appointment types with no bookings
+* Fixed: Notifications not saving template variables inserted from the dropdown menu
+
+###1.6.2.2 ###
 * Improved: Time-triggered reminders now available in plus
 * Improved: Show warning if SSA plugin directory is renamed
 * Fixed: 3 misspelled strings of text in admin-app

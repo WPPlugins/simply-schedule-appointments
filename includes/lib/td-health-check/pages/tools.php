@@ -7,7 +7,7 @@
 
 // Make sure the file is not directly accessible.
 if ( ! defined( 'ABSPATH' ) ) {
-	die( 'We\'re sorry, but you can not directly access this file.' );
+	die( 'We\'re sorry, but you can not directly access this file.' ); // phpcs:ignore
 }
 
 ?>

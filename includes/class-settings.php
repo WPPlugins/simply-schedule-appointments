@@ -327,7 +327,7 @@ abstract class SSA_Settings_Schema {
 
 	public function __construct() {
 		if ( empty( $this->slug ) ) {
-			die( 'no slug defined for: '.get_class( $this ).' (this slug will be used as the key to save in to the settings array)' );
+			die( 'no slug defined for: '.get_class( $this ).' (this slug will be used as the key to save in to the settings array)' ); // phpcs:ignore
 		}
 
 		$this->parent_hooks();

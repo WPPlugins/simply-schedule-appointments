@@ -274,10 +274,10 @@ class SSA_External_Google_Calendar_Api extends SSA_External_Calendar_Api {
 
 	// TODO:
 	public function push_appointment( SSA_Appointment_Object $appointment ) {
-		die( 'TODO' );
+		die( 'TODO' ); // phpcs:ignore
 	}
 	public function pull_appointment( SSA_Appointment_Object $appointment ) {
-		die( 'TODO' );
+		die( 'TODO' ); // phpcs:ignore
 	}
 
 }

@@ -57,7 +57,7 @@ class TD_Health_Check_Site_Status {
 
 		echo ( has_filter( 'wp_version_check', 'wp_version_check' ) ? 'yes' : 'no' );
 
-		die();
+		die(); // phpcs:ignore
 	}
 
 	public function site_status() {
@@ -67,12 +67,12 @@ class TD_Health_Check_Site_Status {
 		);
 
 		if ( ! method_exists( $this, $function ) || ! is_callable( array( $this, $function ) ) ) {
-			die();
+			die(); // phpcs:ignore
 		}
 
 		$call = call_user_func( array( $this, $function ) );
 
-		die();
+		die(); // phpcs:ignore
 	}
 
 	public function test_wordpress_version() {

@@ -6,7 +6,7 @@
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
-	die( 'We\'re sorry, but you can not directly access this file.' );
+	die( 'We\'re sorry, but you can not directly access this file.' ); // phpcs:ignore
 }
 
 class TD_Health_Check_Troubleshooting_MU {
@@ -477,7 +477,7 @@ class TD_Health_Check_Troubleshooting_MU {
 			$this->disable_troubleshooting_mode();
 
 			wp_redirect( remove_query_arg( $this->available_query_args ) );
-			die();
+			die(); // phpcs:ignore
 		}
 
 		// Dismiss notices.
@@ -485,7 +485,7 @@ class TD_Health_Check_Troubleshooting_MU {
 			update_option( 'health-check-dashboard-notices', array() );
 
 			wp_redirect( admin_url() );
-			die();
+			die(); // phpcs:ignore
 		}
 
 		// Enable an individual plugin.
@@ -511,7 +511,7 @@ class TD_Health_Check_Troubleshooting_MU {
 			}
 
 			wp_redirect( remove_query_arg( $this->available_query_args ) );
-			die();
+			die(); // phpcs:ignore
 		}
 
 		// Disable an individual plugin.
@@ -537,7 +537,7 @@ class TD_Health_Check_Troubleshooting_MU {
 			}
 
 			wp_redirect( remove_query_arg( $this->available_query_args ) );
-			die();
+			die(); // phpcs:ignore
 		}
 
 		// Change the active theme for this session.
@@ -560,7 +560,7 @@ class TD_Health_Check_Troubleshooting_MU {
 			}
 
 			wp_redirect( remove_query_arg( $this->available_query_args ) );
-			die();
+			die(); // phpcs:ignore
 		}
 	}
 

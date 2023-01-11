@@ -114,7 +114,11 @@ class SSA_Notices {
 
 		$filtered_by_current_user_can = $this->filter_by_current_user_can( $filtered_by_not_activated_features );
 
-		return $filtered_by_current_user_can;
+		$filtered_by_min_activated_days = $this->filter_by_min_activated_days( $filtered_by_current_user_can );
+
+		$filtered_by_min_appt_count = $this->filter_by_min_appt_count( $filtered_by_min_activated_days );
+
+		return $filtered_by_min_appt_count;
 	}
 
 	/**
@@ -517,6 +521,106 @@ class SSA_Notices {
 		});
 
 		return $output;
+	}
+
+	/**
+	 * Check and filter notices by min_activated_days
+	 *
+	 * @param array $input
+	 * @return array
+	 */
+	public function filter_by_min_activated_days( $input = array() ) {
+
+		if ( empty( $input ) ) { return []; }
+
+		$output = array_filter( $input, function( $notice ) {
+			
+			$required_activated_days = $notice['requires']['min_activated_days'];
+			
+			if ( empty( $required_activated_days ) ) {
+				return true;
+				
+			} else {
+				static $ssa_activated_days;
+
+				if( empty( $ssa_activated_days ) && $ssa_activated_days !== 0 ) {
+					$ssa_activated_days = $this->ssa_activated_days();
+				}
+
+				return (int) $required_activated_days <= (int) $ssa_activated_days;
+			}
+		});
+
+		return $output;
+	}
+
+	/**
+	 * In class-upgrade.php -> record_version() stores the date of each migration running
+	 * Hence the first migration date indicates the activation date of the plugin
+	 *
+	 * @return int
+	 */
+	public function ssa_activated_days() {
+
+		$ssa_versions = get_option( 'ssa_versions', json_encode( array() ) );
+		$ssa_versions = json_decode( $ssa_versions, true );
+
+		if( empty( $ssa_versions ) ) {
+			return 0;
+		}
+
+		$activation_date	= array_keys($ssa_versions)[0];
+		$activation_date	= ssa_datetime( $activation_date );
+		$now        		= ssa_datetime();
+		$diff       		= $now->diff( $activation_date );
+
+		return $diff->days;
+	}
+  
+  	/**
+	 * Check and filter notices that require minimum booked appointment count
+	 *
+	 * @param array $input
+	 * @return array
+	 */
+	public function filter_by_min_appt_count( $input = array() ) {
+
+		if ( empty( $input ) ) { return []; }
+
+		$output = array_filter( $input, function( $notice ) {
+
+			$required_appt_count = $notice['requires']['min_appt_count'];
+
+			if ( empty( $required_appt_count ) ) {
+				return true;
+
+			} else {
+
+				static $appointments_count;
+				if( empty( $appointments_count ) && $appointments_count !== 0 ) {
+					$appointments_count = $this->get_completed_appointments_count();
+				}
+
+				return $required_appt_count <= $appointments_count;
+			}
+		});
+
+		return $output;
+	}
+
+	/**
+	 * Query COUNT of all booked appointments that have their end_date before today
+	 *
+	 * @return integer
+	 */
+	public function get_completed_appointments_count(){
+
+		$appointments_count = $this->plugin->appointment_model->count( array(
+			'status'        => array( 'booked' ),
+			'end_date_max'	=> gmdate( 'Y-m-d H:i:s' ),
+		));
+		
+		return $appointments_count;
 	}
 
 }

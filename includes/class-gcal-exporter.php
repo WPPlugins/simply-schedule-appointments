@@ -50,8 +50,6 @@ class SSA_Gcal_Exporter {
 	}
 
 	public function get_add_link_from_appointment( $appointment, $template = 'customer' ) {
-		$developer_settings = ssa()->developer_settings->get();
-
 		$link = 'https://www.google.com/calendar/event';
 		$link = add_query_arg(
 			array(
@@ -59,7 +57,7 @@ class SSA_Gcal_Exporter {
 				'text'     => urlencode( $appointment->get_title( 'customer' ) ),
 				'dates'    => date( 'Ymd', $appointment->start_date_timestamp ) . 'T' . date( 'His', $appointment->start_date_timestamp ) . 'Z' . '/' . date( 'Ymd', $appointment->end_date_timestamp ) . 'T' . date( 'His', $appointment->end_date_timestamp ) . 'Z',
 				'details'  => urlencode( $this->sanitize_string( $appointment->get_description( 'customer' ) ) ),
-				'location' => ! empty( $developer_settings['beta_calendar_events'] ) ? urlencode( $appointment->get_location( 'customer' ) ) : '',
+				'location' => urlencode( $appointment->get_location( 'customer' ) ),
 				'trp'      => false,
 				'sprop'    => 'name:',
 			),

@@ -396,50 +396,6 @@ class SSA_Appointment_Object {
 		return new DateTimeZone( $customer_timezone );
 	}
 
-	public function get_calendar_event_title( SSA_Recipient $recipient ) {
-		$developer_settings = ssa()->developer_settings->get();
-
-		// if beta_calendar_events feature is enabled, use the new function.
-		if ( ! empty( $developer_settings['beta_calendar_events'] ) ) {
-			return $this->get_calendar_event_title_beta( $recipient );
-		}
-
-		$settings               = ssa()->settings->get();
-		$sitename               = $settings['global']['company_name'];
-		$staff_name             = $settings['global']['staff_name'];
-		$appointment_type_title = $this->get_appointment_type()->title;
-
-		if ( $recipient->is_customer() && $recipient->is_business() ) {
-			if ( $this->is_group_event() ) {
-				$title = $this->get_appointment_type()->title .' (' . $sitename . ')';
-			} elseif ( $this->is_individual_appointment() ) {
-				$title = $this->get_customer_name() . ' + ' . $sitename . ': ' . $this->get_appointment_type()->title;
-			}
-		} elseif ( $recipient->is_customer() ) {
-			$settings = ssa()->settings->get();
-			$sitename = $settings['global']['company_name'];
-			$title    = $this->get_appointment_type()->title .' (' . $sitename . ')';
-		} elseif ( $recipient->is_business() ) {
-			if ( $this->is_group_event() ) {
-				$title = $this->get_appointment_type()->title;
-			} elseif ( $this->is_individual_appointment() ) {
-				$title = $this->get_customer_name() . ' - ' . $this->get_appointment_type()->title;
-			}
-		}
-
-		if ( $this->is_group_event() ) {
-			if ( $this->is_group_canceled() ) {
-				$title = __( 'Canceled', 'simply-schedule-appointments' ) . ': ' . $title;
-			}
-		} elseif ( $this->is_individual_appointment() ) {		
-			if ( $this->is_canceled() ) {
-				$title = __( 'Canceled', 'simply-schedule-appointments' ) . ': ' . $title;
-			}
-		}
-
-		return $title;
-	}
-
 	/**
 	 * Given a specific recipient type, get's the right twig template to
 	 * populate the event title, and parses the content.
@@ -449,7 +405,7 @@ class SSA_Appointment_Object {
 	 * @param SSA_Recipient $recipient The recipient object.
 	 * @return string the event title.
 	 */
-	public function get_calendar_event_title_beta( SSA_Recipient $recipient ) {
+	public function get_calendar_event_title( SSA_Recipient $recipient ) {
 		$event_type     = $this->get_calendar_event_type( $recipient );
 		$calendar_event = new SSA_Calendar_Events_Object( $event_type );
 
@@ -457,11 +413,11 @@ class SSA_Appointment_Object {
 
 		// if appointment is canceled, prefix with "Canceled: ".
 		if ( $this->is_individual_appointment() && $this->is_canceled() ) {
-			$title = 'Canceled: ' . $title;
+			$title = __('Canceled', 'simply-schedule-appointments' ) . ': ' . $title;
 		}
 
 		if ( $this->is_group_event() && $this->is_group_canceled() ) {
-			$title = 'Canceled: ' . $title;
+			$title = __('Canceled', 'simply-schedule-appointments' ) . ': ' . $title;
 		}
 
 		return $title;
@@ -485,59 +441,6 @@ class SSA_Appointment_Object {
 		return $location;
 	}
 
-	public function get_calendar_event_description( SSA_Recipient $recipient ) {
-		$developer_settings = ssa()->developer_settings->get();
-
-		// if beta_calendar_events feature is enabled, use the new function.
-		if ( ! empty( $developer_settings['beta_calendar_events'] ) ) {
-			return $this->get_calendar_event_description_beta( $recipient );
-		}
-
-		$description = '';
-		$eol         = "\r\n";
-
-		$web_meeting_url = $this->__get( 'web_meeting_url' );
-		if ( ! empty( $web_meeting_url ) ) {
-			// translators: %s is the web meeting URL.
-			$description .= sprintf( __( "This event has a web meeting:\r\n%s", 'simply-schedule-appointments' ), $web_meeting_url );
-			$description .= $eol;
-			$description .= $eol;
-		}
-
-		if ( $this->is_group_event() ) {
-			if ( $recipient->is_business() && ! $recipient->is_customer() ) {
-				$appointments = $this->query_group_appointments();
-				$description .= __( 'Attendees', 'simply-schedule-appointments' ) . ':' . $eol;
-				foreach ( $appointments as $appointment ) {
-					if ( ! $appointment->is_booked() ) {
-						continue;
-					}
-
-					$description .= htmlspecialchars( $appointment->get_customer_name() ) . $eol;
-				}
-			}
-		}
-
-		if ( $this->is_individual_appointment() ) {
-			$customer_information = $this->__get( 'customer_information' );
-
-			foreach ( $customer_information as $label => $value ) {
-				$description .= ucwords( str_replace( '_', ' ', $label ) ) . ': ';
-				if ( is_array( $value ) ) {
-					$value = implode( ', ', $value );
-				}
-
-				$value = htmlspecialchars($value);
-				$description .= $value . $eol;
-			}
-
-			$description .= $eol . __( 'Need to make changes to this event?', 'simply-schedule-appointments' );
-			$description .= $eol . $this->get_public_edit_url();
-		}
-
-		return $description;
-	}
-
 	/**
 	 * Given a specific recipient type, get's the right twig template to
 	 * populate the event description, and parses the content.
@@ -547,7 +450,7 @@ class SSA_Appointment_Object {
 	 * @param SSA_Recipient $recipient The recipient object.
 	 * @return string the event description.
 	 */
-	public function get_calendar_event_description_beta( SSA_Recipient $recipient ) {
+	public function get_calendar_event_description( SSA_Recipient $recipient ) {
 		$event_type     = $this->get_calendar_event_type( $recipient );
 		$calendar_event = new SSA_Calendar_Events_Object( $event_type );
 
@@ -606,49 +509,6 @@ class SSA_Appointment_Object {
 	}
 
 	public function get_description( $template, $eol = "\r\n" ) {
-		$developer_settings = ssa()->developer_settings->get();
-
-		// if beta_calendar_events feature is enabled, use the new function.
-		if ( ! empty( $developer_settings['beta_calendar_events'] ) ) {
-			return $this->get_description_beta( $template );
-		}
-
-		$description = '';
-		if ( $template == 'staff' ) {
-			$customer_information = $this->customer_information;
-			foreach ( $customer_information as $label => $value ) {
-				$description .= ucwords( str_replace( '_', ' ', $label ) ) . ': ';
-				$description .= $value . $eol;
-			}
-		} elseif ( $template == 'customer' ) {
-			$description  = $this->get_appointment_type()->description;
-			$instructions = $this->get_appointment_type()->instructions; 
-			if ( ! empty( $instructions ) ) {
-				$description = $instructions . $eol . $description;
-			}
-
-			$description .= $eol . __( 'Need to make changes to this event?', 'simply-schedule-appointments' ) . "\r\n";
-			$description .= $this->get_public_edit_url() . "\r\n";
-		}
-
-		$web_meeting_url = $this->__get( 'web_meeting_url' );
-		if ( ! empty( $web_meeting_url ) ) {
-			// translators: %s is the web meeting URL.
-			$description .= $eol . sprintf( __( "This event has a web meeting:\r\n%s", 'simply-schedule-appointments' ), $web_meeting_url );
-		}
-
-		return $description;
-	}
-
-	/**
-	 * Returns the event description for a specific template.
-	 *
-	 * @since 5.4.0
-	 *
-	 * @param string $template The template name.
-	 * @return string The event description.
-	 */
-	public function get_description_beta( $template ) {
 		if ( 'customer' === $template ) {
 			$recipient = SSA_Recipient_Customer::create();
 		}
@@ -932,6 +792,8 @@ class SSA_Appointment_Object {
 			'public_edit_url' => '',
 			'payment_method' => '',
 			'price_full' => '',
+			'web_meeting_url' => '',
+			'web_meeting_password' => '',
 		), $payload['appointment'] );
 
 		$dates_to_localize = array(

@@ -86,13 +86,13 @@ abstract class TD_CPT_Model extends TD_API_Model {
 		parent::__construct( $plugin );
 
 		if ( empty( $this->slug ) ) {
-			die( 'define $this->slug in ' . get_class( $this ) );
+			die( 'define $this->slug in ' . get_class( $this ) ); // phpcs:ignore
 		}
 		if ( empty( $this->primary_key ) ) {
-			die( 'define $this->primary_key in ' . get_class( $this ) );
+			die( 'define $this->primary_key in ' . get_class( $this ) ); // phpcs:ignore
 		}
 		if ( empty( $this->get_schema() ) ) {
-			die( 'define $this->get_schema() in ' . get_class( $this ) );
+			die( 'define $this->get_schema() in ' . get_class( $this ) ); // phpcs:ignore
 		}
 
 		$this->plugin = $plugin;

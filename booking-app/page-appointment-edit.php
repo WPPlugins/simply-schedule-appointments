@@ -10,7 +10,7 @@
     <?php
     global $ssa_current_appointment_id;
     if ( empty( $ssa_current_appointment_id ) ) {
-      die( 'No appointment found, please check the URL' );
+      die( 'No appointment found, please check the URL' ); // phpcs:ignore
     }
     $shortcode = '[ssa_booking edit="'.$ssa_current_appointment_id.'"';
     if ( ! empty( $_GET['paypal_success'] ) || ! empty( $_GET['paypal_cancel'] ) ) {

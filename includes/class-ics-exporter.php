@@ -167,7 +167,6 @@ class SSA_Ics_Exporter {
 	 */
 	protected function generate() {
 		$settings           = ssa()->settings->get();
-		$developer_settings = ssa()->developer_settings->get();
 		$sitename           = $settings['global']['company_name'];
 
 		// Set the ics data.
@@ -190,7 +189,7 @@ class SSA_Ics_Exporter {
 			$ics     .= 'BEGIN:VEVENT' . $this->eol;
 			$ics     .= 'UID:' . $this->uid_prefix . $appointment->id . $this->template . $this->eol;
 			$ics     .= 'DTSTAMP:' . $this->format_date( time() ) . $this->eol;
-			$location = ! empty( $developer_settings['beta_calendar_events'] ) ? $appointment->get_location( $this->template ) : $appointment->__get( 'web_meeting_url' );
+			$location = $appointment->get_location( $this->template );
 			if ( ! empty( $location ) ) {
 				$ics .= 'LOCATION:' . $location . $this->eol;
 			} else {

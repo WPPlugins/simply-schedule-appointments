@@ -192,7 +192,7 @@ class SSA_Support {
 
 			$end_date = $start_date->add( new DateInterval( 'PT' .$duration. 'M' ) );
 			if ( $end_date->format( 'Y-m-d H:i:s' ) != $appointment['end_date'] ) {
-				echo '<pre>'.print_r($appointment, true).'</pre>';
+				echo '<pre>'.print_r($appointment, true).'</pre>'; // phpcs:ignore
 				$appointment['end_date'] = $end_date->format( 'Y-m-d H:i:s' );
 
 				$this->plugin->appointment_model->update( $appointment['id'], $appointment );

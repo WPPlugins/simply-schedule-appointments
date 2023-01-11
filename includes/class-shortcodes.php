@@ -221,7 +221,7 @@ class SSA_Shortcodes {
 		$correct_hash   = $this->plugin->appointment_model->get_id_token( array( 'id' => $appointment_id ) );
 
 		if ( $correct_hash != $provided_hash ) {
-			die( 'An error occurred, please check the URL' );
+			die( 'An error occurred, please check the URL' ); // phpcs:ignore
 		}
 
 		add_filter( 'show_admin_bar', '__return_false' );
@@ -243,7 +243,7 @@ class SSA_Shortcodes {
 
 		if ( $correct_hash != $provided_hash ) {
 			;
-			die( 'An error occurred, please check the URL' );
+			die( 'An error occurred, please check the URL' ); // phpcs:ignore
 		}
 
 		add_filter( 'show_admin_bar', '__return_false' );
@@ -336,6 +336,7 @@ class SSA_Shortcodes {
 		return array(
 			'integration'             => '', // internal use only for integrations
 			'type'                    => '',
+			'label'                   => '',
 			'types'                   => '',
 			'edit'                    => '',
 			'view'                    => '',
@@ -400,6 +401,47 @@ class SSA_Shortcodes {
 		$atts = shortcode_atts( $this->get_ssa_booking_arg_defaults(), $atts, 'ssa_booking' );
 		$atts = apply_filters( 'ssa_booking_shortcode_atts', $atts );
 
+		// First validate atts['types'] if set
+		if( ! empty( $atts['types'] ) ){
+			$types = sanitize_text_field( esc_attr( $atts['types'] ) );
+
+			$is_valid = $this->is_valid_types_attribute( $types );
+
+			if( ! $is_valid ){
+
+				$error_message = '<h3>' . __('Sorry, no appointment types available, please check back later.', 'simply-schedule-appointments') . '</h3>';
+				if ( current_user_can( 'ssa_manage_site_settings' ) ) {
+					$error_message .= '<code>' . sprintf( __('The specified appointment types \'%1$s\' can\'t be found %2$s (this message is only viewable to site administrators)', 'simply-schedule-appointments'),
+														$types,
+														'</code>' );
+				}
+				return $error_message;
+			}
+		}
+
+		// Check for atts['label'] if set, and convert it to atts['types']
+		if( ! empty( $atts['label'] ) ) {
+			$label = sanitize_text_field( esc_attr( $atts['label'] ) );
+
+			$slugs = $this->convert_label_to_appt_types_slugs( $label );
+
+			if ( empty( $slugs ) ) {
+
+
+				$error_message = '<h3>' . __('Sorry, no appointment types available for this label, please check back later.', 'simply-schedule-appointments') . '</h3>';
+				if ( current_user_can( 'ssa_manage_site_settings' ) ) {
+					$error_message .= '<code>' . sprintf( __('The specified appointment type label \'%1$s\' can\'t be found, or has no appointment types available %2$s (this message only viewable to site administrators)', 'simply-schedule-appointments'),
+														$label,
+														'</code>' );
+				}
+				return $error_message;
+
+			} else {
+				$atts['types'] = $slugs;
+
+			}
+		}
+
 		$appointment_type = '';
 		if ( ! empty( $atts['type'] ) ) {
 			if ( $atts['type'] == (string) (int) $atts['type'] ) {
@@ -418,9 +460,14 @@ class SSA_Shortcodes {
 				}
 
 				if ( empty( $appointment_type_id ) ) {
-					$error_message = '<h3>Sorry this appointment type isn\'t available, please check back later</h3>';
+
+					$type = sanitize_text_field( esc_attr( $atts['type'] ) );
+
+					$error_message = '<h3>' . __('Sorry this appointment type isn\'t available, please check back later', 'simply-schedule-appointments') . '</h3>';
 					if ( current_user_can( 'ssa_manage_site_settings' ) ) {
-						$error_message .= '<code>The specified appointment type "' . $atts['type'] . '" can\'t be found</code> (this message only viewable to site administrators)';
+						$error_message .= '<code>' . sprintf( __('The specified appointment type \'%1$s\' can\'t be found %2$s (this message only viewable to site administrators)', 'simply-schedule-appointments'),
+															$type,
+															'</code>' );
 					}
 
 					return $error_message;
@@ -642,6 +689,10 @@ class SSA_Shortcodes {
 	}
 
 	public function ssa_admin() {
+		if( ! is_user_logged_in() ) {
+			return;
+		}
+		
 		// If current user or visitor can't manage appointments, display a warning message.
 		if ( ! current_user_can( 'ssa_manage_appointments' ) ) {
 			return '<div class="ssa-admin-warning">' . __( 'It looks like you\'re not allowed to see this screen. Please check with your site administrator if you think this message is an error.', 'simply-schedule-appointments' ) . '</div>';
@@ -829,4 +880,80 @@ class SSA_Shortcodes {
 
 		// return new WP_REST_Response( $output, 200 );
 	}
+
+	/**
+	 * Convert label id or name to a string of appointment types slugs separated by commas
+	 *
+	 * @param string|int $args
+	 * @return string
+	 */
+	public function convert_label_to_appt_types_slugs( $args ){
+
+		if ( $args == (string) (int) $args ) {
+			// integer ID provided
+			$label_id = (int) sanitize_text_field( $args );
+
+		} else {
+			// Label name provided
+			$label = $this->plugin->appointment_type_label_model->query(
+				array(
+					'name'   => sanitize_text_field( $args ),
+				)
+			);
+
+			if( empty( $label ) ) {
+				return '';
+			}
+			$label_id = $label['0']['id'];
+		}
+
+		$appointment_types = $this->plugin->appointment_type_model->query(
+			array(
+				'label_id'   => $label_id,
+				'status' => 'publish',
+			)
+		);
+
+		if( empty( $appointment_types ) ) {
+			return '';
+		}
+
+		$slugs = array_map( function($type){
+			return $type['slug'];
+
+		}, $appointment_types);
+
+		
+		$slugs_to_str = implode(',', $slugs);
+
+		return $slugs_to_str;
+
+	}
+
+	/**
+	 * Validator to check for invalid params passed to atts['types']
+	 * If any of the slugs/ids is valid return true
+	 * If all are invalid return false
+	 *
+	 * @param string $types
+	 * @return boolean
+	 */
+	public function is_valid_types_attribute( $types ){
+
+		$appointment_types = $this->plugin->appointment_type_model->query( array( 'status' => 'publish' ) );
+
+		$ids = array_column($appointment_types, 'id');
+		$slugs = array_column($appointment_types, 'slug');
+
+  		$restricted_types = explode( ',', $types );
+
+		foreach ($restricted_types as $restricted_type) {
+
+			if( in_array( $restricted_type, $ids ) || in_array( $restricted_type, $slugs ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 }

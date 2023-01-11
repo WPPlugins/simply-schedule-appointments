@@ -2287,7 +2287,7 @@ class SSA_Locales {
 		$zul->wp_locale = 'zul';
 		$zul->slug = 'zul';
 		$zul->google_code = 'zu';
-
+ 		// phpcs:ignore
 		foreach( get_defined_vars() as $locale ) {
 			$this->locales[ $locale->slug ] = $locale;
 		}

@@ -82,13 +82,13 @@ abstract class TD_DB_Model extends TD_API_Model {
 		parent::__construct( $plugin );
 
 		if ( empty( $this->slug ) ) {
-			die( 'define $this->slug in ' . get_class( $this ) );
+			die( 'define $this->slug in ' . get_class( $this ) ); // phpcs:ignore
 		}
 		if ( empty( $this->primary_key ) ) {
-			die( 'define $this->primary_key in ' . get_class( $this ) );
+			die( 'define $this->primary_key in ' . get_class( $this ) ); // phpcs:ignore
 		}
 		if ( empty( $this->get_schema() ) ) {
-			die( 'define $this->get_schema() in ' . get_class( $this ) );
+			die( 'define $this->get_schema() in ' . get_class( $this ) ); // phpcs:ignore
 		}
 
 		$this->plugin = $plugin;
@@ -902,7 +902,7 @@ abstract class TD_DB_Model extends TD_API_Model {
 		error_log( 'Failed to create table `'.$this->get_table_name().'`' );
 		error_log( 'last_query: ' . $last_query );
 		error_log( 'last_error: ' . $last_error );
-		error_log( 'dbdelta error: ' . print_r( $dbdelta_response, true ) );
+		error_log( 'dbdelta error: ' . print_r( $dbdelta_response, true ) ); // phpcs:ignore
 	}
 
 	public function db_where_conditions( $args ) {

@@ -15,7 +15,7 @@ use League\Period\Period;
  */
 class SSA_Appointment_Type_Model extends SSA_Db_Model {
 	protected $slug = 'appointment_type';
-	protected $version = '2.6.2'; //
+	protected $version = '2.6.3'; //
 
 	/**
 	 * Parent plugin class.
@@ -722,6 +722,28 @@ class SSA_Appointment_Type_Model extends SSA_Db_Model {
 		}
 
 		return false;
+	}
+
+	public function filter_where_conditions( $where, $args ) {
+
+		global $wpdb;
+
+		if ( ! empty( $args['label_id'] ) ) {
+			if ( is_array( $args['label_id'] ) ) {
+				$where .= ' AND (';
+				foreach ( $args['label_id'] as $key => $label_id ) {
+					$where .= $wpdb->prepare( "`label_id` = " . '%d' , $label_id );
+					if ( $key + 1 < count( $args['label_id'] ) ) {
+						$where .= 'OR ';
+					}
+				}
+				$where .= ') ';
+			} else {
+				$where .= $wpdb->prepare( " AND `label_id` = " . '%d' , sanitize_text_field( $args['label_id'] ) );
+			}
+		}
+		
+		return $where;
 	}
 
 	/**
