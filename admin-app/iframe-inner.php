@@ -4,16 +4,9 @@ $ssa = ssa();
 $ssa_settings = $ssa->settings->get();
 $ssa_settings = $ssa->settings->remove_unauthorized_settings_for_current_user( $ssa_settings );
 $ssa_appointment_types = $ssa->appointment_type_model->query();
-
-$dismissed_notices = $ssa->notices->get_dismissed_notices();
-if ( count( $dismissed_notices ) ) {
-  $dismissed_notices = array_combine( $dismissed_notices, array_fill(0, count( $dismissed_notices ), true ) );
-}
-if ( empty( $dismissed_notices ) ) {
-  $dismissed_notices = new stdClass();
-}
-
+$ssa_appointment_type_labels = $ssa->appointment_type_label_model->query();
 $pinned_notices = $ssa->notices->get_pinned_notices();
+$error_notices = $ssa->error_notices->get_error_notices();
 
 function ssa_get_language_attributes( $doctype = 'html' ) {
   $attributes = array();
@@ -93,8 +86,9 @@ function ssa_get_language_attributes( $doctype = 'html' ) {
   
   <script type="text/javascript">
     var ssa = <?php echo json_encode( $ssa->bootstrap->get_api_vars() ); ?>;
-    var ssa_dismissed_notices = <?php echo json_encode( $dismissed_notices ); ?>;
+    var ssa_appointment_type_labels = <?php echo json_encode( $ssa_appointment_type_labels ); ?>;
     var ssa_pinned_notices = <?php echo json_encode( $pinned_notices ); ?>;
+    var ssa_error_notices = <?php echo json_encode( $error_notices ); ?>;
     var ssa_settings = <?php echo json_encode( $ssa_settings ); ?>;
     var ssa_appointment_types = <?php echo json_encode( $ssa_appointment_types ); ?>;
     var ssa_translations = <?php echo json_encode( $ssa->wp_admin->get_translations() ); ?>;

@@ -21,6 +21,9 @@ class SSA_Notices {
 	 */
 	protected $plugin = null;
 
+	protected $top_notice_transient_key = 'ssa/notices/one_notice_to_display';
+
+
 	/**
 	 * Constructor.
 	 *
@@ -42,14 +45,34 @@ class SSA_Notices {
 
 	}
 
-
 	/**
-	 * First function to call that will invoke the chain of filters to run
-	 * This function return one notice, the one to display for the current site
+	 * Call & Return cached notice if set, otherwise call for it and cache it 
 	 *
-	 * @return array
+	 * @return string
 	 */
 	public function get_the_one_notice_to_display() {
+
+		$cached_notice = get_transient( $this->top_notice_transient_key );
+
+		if( empty( $cached_notice ) ) {
+
+			$cached_notice = $this->get_appropriate_notice();
+	
+			set_transient( $this->top_notice_transient_key , $cached_notice, HOUR_IN_SECONDS );
+
+		}
+
+		return $cached_notice === 'none' ? '' : $cached_notice;
+
+	}
+	
+	/**
+	 * Invoke the chain of filters to run
+	 * Return the notice's id to display for the current site | 'none'
+	 *
+	 * @return string
+	 */
+	public function get_appropriate_notice(){
 
 		$valid_notices = $this->get_appropriate_notices_for_this_site();
 
@@ -57,8 +80,7 @@ class SSA_Notices {
 
 		$notice_to_display = $this->filter_by_priority( $filtered_by_pinned_notices );
 
-		return $notice_to_display;
-
+		return $notice_to_display ? $notice_to_display['id'] : 'none';
 	}
 
 	/**
@@ -100,7 +122,9 @@ class SSA_Notices {
 
 		$filtered_by_edition  = $this->filter_by_edition( $filtered_by_dissmissed_notices );
 
-		$filtered_by_installed_features = $this->filter_by_installed_feature_any( $filtered_by_edition );
+		$filtered_by_active_plugin = $this->filter_by_active_plugin_any( $filtered_by_edition );
+
+		$filtered_by_installed_features = $this->filter_by_installed_feature_any( $filtered_by_active_plugin );
 
 		$filtered_by_enabled_features = $this->filter_by_enabled_feature_any( $filtered_by_installed_features );
 
@@ -221,6 +245,60 @@ class SSA_Notices {
 		return $output;
 	}
 
+
+	/**
+	 * Filter by ['active_plugin_any'] field
+	 *
+	 * @param array $input
+	 * @return array
+	 */
+	public function filter_by_active_plugin_any( $input = array() ){
+
+		if ( empty( $input ) ) { return []; }
+
+		$output = array_filter( $input, function( $notice ) {
+
+			$plugins = $notice['requires']['active_plugin_any'];
+
+			if ( empty( $plugins ) ) {
+				return true;
+			}
+			
+			static $all_active_plugins;
+
+			foreach( $plugins as $plugin ) {
+
+				if( empty( $all_active_plugins ) ) {
+					$all_active_plugins = $this->get_active_plugins();
+				}
+				if ( in_array( $plugin, $all_active_plugins ) ) {
+					return true;
+				}
+			}
+			return false;
+		});
+
+		return $output;
+	}
+
+	/**
+	 * Get all active plugins
+	 *
+	 * @return array
+	 */
+	public function get_active_plugins(){
+
+		$active_plugins = get_option( 'active_plugins' );
+		$output = array();
+		
+		foreach ($active_plugins as $active_plugin ) {
+			if ( strpos( $active_plugin, '/' ) ) {
+				$active_plugin = substr( $active_plugin, 0, strpos( $active_plugin, '/' ) );
+			}
+			$output[] = $active_plugin;
+		}
+		return $output;
+	}
 
 	/**
 	 * Check if any notice requires a specific installed feature
@@ -601,7 +679,7 @@ class SSA_Notices {
 					$appointments_count = $this->get_completed_appointments_count();
 				}
 
-				return $required_appt_count <= $appointments_count;
+				return (int) $required_appt_count <= (int) $appointments_count;
 			}
 		});
 
@@ -621,6 +699,16 @@ class SSA_Notices {
 		));
 		
 		return $appointments_count;
+	}
+
+	/**
+	 * Delete cached transient
+	 *
+	 * @return boolean
+	 */
+	public function delete_top_notice_cached_transient(){
+		$transient = $this->top_notice_transient_key;
+		return delete_transient( $transient );
 	}
 
 }

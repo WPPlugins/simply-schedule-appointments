@@ -122,6 +122,12 @@ class SSA_Notifications {
 				$date_queued_datetime = $appointment_object->start_date_datetime;
 			}
 
+			// Add 3 seconds to notification date_queued to allow the web_meeting_url to return
+			if ( $notification['trigger'] === 'appointment_booked' ) {
+				$date_queued_datetime = $date_queued_datetime->add( new DateInterval( 'PT5S' ) );
+
+			}
+
 			if ( ! empty( $notification['duration'] ) ) {
 				$interval_string = 'PT'.absint( $notification['duration'] ).'M';
 				if ( $notification['when'] === 'after' ) {
@@ -236,6 +242,12 @@ class SSA_Notifications {
 		}
 
 		$appointment_id = $payload['appointment']['id'];
+
+		// Refresh appointmnent data
+		$appointment_object = new SSA_Appointment_Object( $appointment_id );
+		$payload['appointment'] = $appointment_object->get_data( 0 );
+
+
 		foreach ( $notifications as $notification_key => $notification ) {
 			if ( empty( $payload['notification']['id'] ) || $payload['notification']['id'] != $notification['id'] ) {
 				continue; // skip any non-matches

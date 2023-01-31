@@ -669,6 +669,10 @@ class SSA_Appointment_Type_Model extends SSA_Db_Model {
 	}
 
 	public function get_items_permissions_check( $request ) {
+		if ( current_user_can( 'ssa_manage_others_appointments' ) ) {
+			return true;
+		}
+		
 		$granted = $this->nonce_permissions_check( $request );
 		if ( $granted ) {
 			return $granted;
@@ -734,7 +738,7 @@ class SSA_Appointment_Type_Model extends SSA_Db_Model {
 				foreach ( $args['label_id'] as $key => $label_id ) {
 					$where .= $wpdb->prepare( "`label_id` = " . '%d' , $label_id );
 					if ( $key + 1 < count( $args['label_id'] ) ) {
-						$where .= 'OR ';
+						$where .= ' OR ';
 					}
 				}
 				$where .= ') ';

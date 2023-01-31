@@ -716,7 +716,7 @@ abstract class TD_DB_Model extends TD_API_Model {
 
 		// Row ID must be positive integer
 		$row_id = absint( $row_id );
-		if( empty( $row_id ) ) {
+		if( empty( $row_id ) && $row_id !== 0 ) {
 			return false;
 		}
 		

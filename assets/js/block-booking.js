@@ -2,6 +2,7 @@ var el = wp.element.createElement,
 	registerBlockType = wp.blocks.registerBlockType,
 	ServerSideRender = wp.ServerSideRender,
 	SelectControl = wp.components.SelectControl,
+	CheckboxControl = wp.components.CheckboxControl,
 	RangeControl = wp.components.RangeControl,
 	InspectorControls = wp.blockEditor.InspectorControls,
 	PanelColorSettings = wp.blockEditor.PanelColorSettings,
@@ -15,19 +16,81 @@ registerBlockType("ssa/booking", {
 	category: "widgets",
 
 	edit: function (props) {
-		var options = [
+
+		// For exsiting/old shortcodes before introducing the checkboxes; run Conversion
+		// Needed only for the selected type to be checked in UI
+		if(props.attributes.type){
+			let type = props.attributes.type;
+			props.setAttributes({ types : [type] });
+			props.setAttributes({ type : '' } );
+		}
+
+		var apptTypeOptions = 
 			{
-				value: "",
+				All: 'All',
+			};
+		Object.keys(ssaAppointmentTypes).forEach(function (key) {
+			apptTypeOptions[key] = ssaAppointmentTypes[key]
+		});
+
+		if(!props.attributes.type.length && !props.attributes.types.length && !props.attributes.label.length){
+			props.setAttributes({ types: Object.keys(apptTypeOptions) });
+		}
+
+		function onCheckChange(isChecked) {
+			let element = this.valueOf()
+			if(isChecked){
+				if(!props.attributes.types.includes(element)){
+					if(element==='All'){
+						props.setAttributes({ types: Object.keys(apptTypeOptions) });
+					} else {
+						let selectedApptType = [...props.attributes.types]
+						selectedApptType.push(element)
+						props.setAttributes({ types: selectedApptType });
+					}
+				}
+			} else {
+				if(props.attributes.types.includes(element)){
+					if(element==='All'){
+						let selectedAppTypes = Object.keys(apptTypeOptions)
+						index = selectedAppTypes.indexOf('All');
+						selectedAppTypes.splice(index, 1);
+						props.setAttributes({ types: selectedAppTypes });
+					} else {
+						let selectedApptType = [...props.attributes.types]
+						var index = selectedApptType.indexOf(element);
+						selectedApptType.splice(index, 1);
+						props.setAttributes({ types: selectedApptType });
+					}
+				}
+			}
+		}
+
+		var apptTypeCheckboxes = Object.keys(apptTypeOptions).filter((option) => {
+			if(props.attributes.types.includes('All')){
+				return option === 'All'
+			}
+			return true
+		}).map(function(key) {
+			return el(CheckboxControl, {
+				onChange: onCheckChange.bind(key),
+				label: apptTypeOptions[key],
+				checked: props.attributes.types.includes(key)
+			});
+		})
+
+		var LabelsOptions = [
+			{
+				value: "All",
 				label: "All",
 			},
 		];
-		Object.keys(ssaAppointmentTypes).forEach(function (key) {
-			options.push({
+		Object.keys(ssaAppointmentTypeLabels).forEach(function (key) {
+			LabelsOptions.push({
 				value: key,
-				label: ssaAppointmentTypes[key],
+				label: ssaAppointmentTypeLabels[key],
 			});
 		});
-
 		return [
 			el(
 				"div",
@@ -40,21 +103,39 @@ registerBlockType("ssa/booking", {
 					className: "ssa-block-handler",
 				})
 			),
-
 			el(
 				InspectorControls,
 				{},
 				el(
 					PanelBody,
-					{ title: "Appointment Type", initialOpen: true },
+					{ title: "Select Appointment types", initialOpen: true },
 					el(SelectControl, {
-						// label: "Appointment Type",
-						value: props.attributes.type,
-						options: options,
+						label: 'Filter by',
+						value: props.attributes.filter,
+						options: [
+							{
+								value: "types",
+								label: "Appointment types",
+							},
+							{
+								value: "label",
+								label: "Label",
+							},
+						],
 						onChange: function (value) {
-							props.setAttributes({ type: value });
+							props.setAttributes({ filter: value });
 						},
-					})
+					}),
+					props.attributes.filter === 'label' ?
+					el(SelectControl, {
+						label: "Labels",
+						value: props.attributes.label,
+						options: LabelsOptions,
+						onChange: function (value) {
+							props.setAttributes({ label: value });
+						},
+					}) :
+					el('div', null, apptTypeCheckboxes)
 				),
 				el(PanelColorSettings, {
 					title: "Colors",

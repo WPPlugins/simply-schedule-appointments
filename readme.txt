@@ -4,7 +4,7 @@ Donate link:       https://simplyscheduleappointments.com
 Tags:              appointments, booking, scheduling, booking calendar, appointment booking, schedule, coaching, booking system, booking plugin, consultations, time slots, calendly
 Requires at least: 5.1
 Tested up to:      6.1.9
-Stable tag:        1.6.3.0
+Stable tag:        1.6.4.6
 Requires PHP:      7.0
 License:           GPLv2
 License URI:       http://www.gnu.org/licenses/gpl-2.0.html
@@ -225,6 +225,52 @@ See our guide on [how to get started](https://simplyscheduleappointments.com/gui
 10. Final Confirmation on the Booking Form.
 
 == Changelog ==
+###1.6.4.6 ###
+* Fixed: Performance issue on sites with large number of WP users
+* Fixed: Stripe payment information not showing up after new Stripe API changes
+
+###1.6.4.4 ###
+* Added: Support for Japanese Yen as a payment method
+* Improved: Notifications and Webhooks properly display generated Zoom and Webex meetings
+* Improved: Clear appointment information after an appointment type has been updated
+* Improved: Warn about conflict with All-In-One Security conflicts
+* Improved: Mailchimp integration
+* Improved: Text color accessibility
+* Improved: Export/Import handling of edge cases
+* Fixed: Instructions field label missing in appointment type editor
+* Fixed: Embedding with label shortcode breaking Stripe payment return URL
+* Fixed: Stripe payment errors in some regions
+
+###1.6.4.3 ###
+* Improved: Filter appointments by label
+* Improved: Critical errors are now highlighted in the admin app
+* Improved: Formidable Forms conditional logic involving SSA fields
+* Fixed: Alignment of pending status in admin app
+* Fixed: Handling of id 0 database records on MS SQL Server
+* Fixed: Unable to load appointment details in admin app on some appointments booked through Gravity Forms
+* Fixed: Stripe compatibility with 2022-11-15 API changes (causing successful payments, but abandoned appointments)
+* Fixed: Error with Formidable Forms field values mapping to SSA incorrectly
+* Fixed: Conflict with ssa_locale and TranslatePress
+
+###1.6.4.2 ###
+* Improved: Payment details now show on the booking confirmation screen
+* Fixed: Error affecting a few users loading appointment types in the admin
+
+###1.6.4.1 ###
+* Improved: Downloading translations also fetch missing strings for easier manual translation
+* Fixed: Rescheduling not working on some sites with custom front page
+
+###1.6.4.0 ###
+* Added: Custom labels for managing appointment types
+* Added: Admin can now specify a custom page to be used for rescheduling
+* Added: Gravity Forms redirects work with new ssa_confirmation shortcode
+* Improved: Automatically refresh appointment list in admin app
+* Improved: Interface for managing team members
+* Improved: Hide team members filter when no team members are found
+* Improved: Better handling of Paypal Return to Merchant button
+* Fixed: Blue links on iOS Mobile Safari
+* Fixed: Some broken "improve this translation" links
+
 ###1.6.3.0 ###
 * Added: Webhooks now contain web meeting details
 * Added: Calendar Event settings to customize the event that gets added to customer/admin calendars

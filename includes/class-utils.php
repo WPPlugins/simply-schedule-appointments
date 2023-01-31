@@ -684,3 +684,48 @@ function ssa_schedule_single_action( $timestamp, $hook='', $args = array(), $gro
 		ssa_debug_log( $var, $debug_level, $label );
 	}
 }
+
+/**
+ * SSA queue runner for wp_actionscheduler_actions table 
+ *
+ * @since   6.4.3
+ * 
+ * @return integer
+ */
+function ssa_run_action_scheduler_queue(){
+
+	if ( ! class_exists( 'ActionScheduler' ) ) {
+		return;
+	}
+
+	try {
+		return ActionScheduler::runner()->run();
+
+	} catch( \Exception $e ) {
+		$var = $e->getMessage();
+		$debug_level = 10;
+		$label = 'Action Scheduler';
+		ssa_debug_log( $var, $debug_level, $label );
+	}
+
+}
+
+/**
+ * Get all active plugins
+ * Return array of active plugins names, eg. array( 'draw-attention', 'simply-schedule-appointments', 'wp-mail-logging' );
+ *
+ * @return array
+ */
+function ssa_get_all_active_plugins(){
+
+	$active_plugins = get_option( 'active_plugins' );
+	$output = array();
+	
+	foreach ($active_plugins as $active_plugin ) {
+		if ( strpos( $active_plugin, '/' ) ) {
+			$active_plugin = substr( $active_plugin, 0, strpos( $active_plugin, '/' ) );
+		}
+		$output[] = $active_plugin;
+	}
+	return $output;
+}

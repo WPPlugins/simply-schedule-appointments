@@ -50,7 +50,7 @@ class SSA_Settings_Global extends SSA_Settings_Schema {
 		}
 
 		$this->schema = array(
-			'version' => '2021-03-23',
+			'version' => '2022-12-16',
 			'fields' => array(
 				'enabled' => array(
 					'name' => 'enabled',
@@ -128,6 +128,12 @@ class SSA_Settings_Global extends SSA_Settings_Schema {
 				'booking_post_id' => array(
 					'name' => 'booking_post_id',
 					'default_value' => '',
+					'validate_callback' => array( 'SSA_Validation', 'validate_string' ),
+				),
+
+				'edit_appointment_page_id' => array(
+					'name' => 'edit_appointment_page_id',
+					'default_value' => 0,
 					'validate_callback' => array( 'SSA_Validation', 'validate_string' ),
 				),
 			),

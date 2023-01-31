@@ -12,7 +12,7 @@
 		
 		input.setAttribute("value", appointmentId);
 		input.dispatchEvent(new Event('change', { bubbles: true } ));
-		gf_apply_rules(input.dataset.formId, JSON.parse(input.dataset.fields))
+		typeof(gf_apply_rules) === "function" && gf_apply_rules(input.dataset.formId, JSON.parse(input.dataset.fields))
 	};
 
 	ssaFormEmbed.listen = function(e) {

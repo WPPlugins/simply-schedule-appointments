@@ -62,13 +62,31 @@ class SSA_Block_Booking {
 
 			wp_localize_script( 'ssa-booking-block-js', 'ssaAppointmentTypes', $ssa_appointment_key_values );
 
+			$appointment_type_labels = $this->plugin->appointment_type_label_model->query();
+
+			$ssa_appointment_label_key_values = wp_list_pluck( $appointment_type_labels, 'name', 'id' );
+			asort( $ssa_appointment_label_key_values );
+
+			wp_localize_script( 'ssa-booking-block-js', 'ssaAppointmentTypeLabels', $ssa_appointment_label_key_values );
 
 			register_block_type( 'ssa/booking', array(
 				'editor_script' => 'ssa-booking-block-js',
 				'editor_style'  => 'ssa-booking-block-css',
 				'keywords' => array( 'ssa', 'appointments', 'simply' ),
 				'attributes' => array (
+					'filter' => array (
+						'type' => 'string',
+						'default' => '',
+					),
 					'type' => array (
+						'type' => 'string',
+						'default' => '' ,
+					),
+					'types' => array (
+						'type' => 'array',
+						'default' => [] ,
+					),
+					'label' => array (
 						'type' => 'string',
 						'default' => '',
 					),
@@ -97,13 +115,40 @@ class SSA_Block_Booking {
 
 	public function render( $settings ) {
 		$attrs = array();
+		
+		if ( $settings['filter'] === 'types' ) {
+			$settings['label'] = '';
+			
+		}
+		elseif ( $settings['filter'] === 'label' ) {
+			$settings['types'] = [];
+			
+		}
+		if ( ! empty( $settings['types'] ) ) {
+			
+			if( in_array( 'All', $settings['types'] ) ) {
+				$settings['types'] = [];
+				$attrs['types'] = '';
+			} else {
+				$attrs['types'] = implode( ",", $settings['types'] );
+			}
+		}
+		if ( ! empty( $settings['label'] ) ) {
+			$attrs['types'] = '';
 
-		if ( $settings['type'] === 'none' || $settings['type'] === 'all' ) {
-			$settings['type'] = '';			
+			if( $settings['label'] !== 'All' ) {
+				$attrs['label'] = $settings['label'];
+			}
 		}
+		
+		// After introducing the new checkboxes for appointmnent types
+		// We still wanna check for the old settings['type'] if set; not to break the existing/old shortcodes
+		// If found convert type to types and clear out type
 		if( $settings['type'] && $settings['type'] !== '' ) {
-			$attrs['type'] = $settings['type'];
+			$attrs['types'] = $settings['type'];
+			$settings['type'] = '';
 		}
+
 		if( $settings['accent_color'] && $settings['accent_color'] !== '' ) {
 			$attrs['accent_color'] = ltrim( $settings['accent_color'], '#');
 		}
@@ -116,8 +161,8 @@ class SSA_Block_Booking {
 			$settings['padding_unit'] = $settings['padding_unit'] === 'percent'	? '%' : $settings['padding_unit'];
 
 			$attrs['padding'] = $settings['padding'] . $settings['padding_unit'];
-		}		
-		// return '<pre>'. print_r( $attrs, true ) .'</pre>';
+		}
+		
 		return $this->plugin->shortcodes->ssa_booking( $attrs );
 	}
 

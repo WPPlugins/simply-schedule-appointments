@@ -177,40 +177,43 @@
   array (
     'dismissNotice' => __( 'Dismiss this notice', 'simply-schedule-appointments' ),
     'proHeading' => __( 'Now available!', 'simply-schedule-appointments' ),
-    'businessText' => __( 'Did you know we’re constantly working on new, powerful features for business customers? Sign up for our Business Edition today and receive our latest features as they’re released:', 'simply-schedule-appointments' ),
+    'businessText' => __( 'Growing team? Need to book rooms or equipment? No problem, upgrade to our Business edition to take advantage of powerful scheduling features:', 'simply-schedule-appointments' ),
     'businessTextBullets' => 
     array (
-      'team' => __( 'Team and Employee Scheduling', 'simply-schedule-appointments' ),
-      'resources' => __( 'Manage Resources and Equipment', 'simply-schedule-appointments' ),
+      'team' => __( 'Team Scheduling - Great for employees, contractors, and internal meetings', 'simply-schedule-appointments' ),
+      'resources' => __( 'Resource and Equipment booking (Coming soon)', 'simply-schedule-appointments' ),
       'locations' => __( 'Manage Multiple Locations', 'simply-schedule-appointments' ),
       'views' => __( 'Custom Booking Views', 'simply-schedule-appointments' ),
+      'bonus' => __( 'BONUS - Free Zoom onboarding with our team', 'simply-schedule-appointments' ),
     ),
     'businessTextCta' => 
     array (
       'upgrade' => __( 'Unlock Business Features', 'simply-schedule-appointments' ),
       'view' => __( 'View All Editions', 'simply-schedule-appointments' ),
     ),
-    'plusText' => __( 'Interested in getting even more out of SSA? Consider upgrading to our Plus Edition and unlock awesome features like:', 'simply-schedule-appointments' ),
+    'plusText' => __( 'Want to get even more out of your new booking system? Consider upgrading to our Plus Edition and unlock awesome features like:', 'simply-schedule-appointments' ),
     'plusTextBullets' => 
     array (
       'google' => __( 'Google Calendar Sync', 'simply-schedule-appointments' ),
-      'customFields' => __( 'Custom Fields', 'simply-schedule-appointments' ),
+      'customFields' => __( 'Custom Fields for the Booking Form', 'simply-schedule-appointments' ),
       'mailchimp' => __( 'Mailchimp Integration', 'simply-schedule-appointments' ),
       'capacity' => __( 'Multiple Bookings in the Same Time Slot', 'simply-schedule-appointments' ),
-      'classes' => __( 'Book Classes and Group Events', 'simply-schedule-appointments' ),
+      'classes' => __( 'Book Classes and Group Appointments', 'simply-schedule-appointments' ),
+      'reminders' => __( 'Reminders and Follow-up Emails', 'simply-schedule-appointments' ),
     ),
     'plusTextCta' => 
     array (
       'upgrade' => __( 'Unlock Plus features', 'simply-schedule-appointments' ),
       'view' => __( 'View All Editions', 'simply-schedule-appointments' ),
     ),
-    'proText' => __( 'Woah—looks like you’re really getting the hang of this whole scheduling thing. Just a suggestion, but you might be a great fit for our Pro Edition and its supercharged features:', 'simply-schedule-appointments' ),
+    'proTextSideBar' => __( 'Woah—looks like you\'re really getting the hand of this whole scheduling thing. You\'d be a great fit for our Professional Edition and it’s supercharged features:', 'simply-schedule-appointments' ),
+    'proTextPopUp' => __( 'When your entire business revolves around meetings and booking appointments - we\'ve got you covered. You\'d be a great fit for our Professional Edition and it’s supercharged features:', 'simply-schedule-appointments' ),
     'proTextBullets' => 
     array (
       'payments' => __( 'Accept Payments via PayPal and Stripe', 'simply-schedule-appointments' ),
-      'reminders' => __( 'Email and SMS Reminders', 'simply-schedule-appointments' ),
+      'reminders' => __( 'SMS Confirmations and Reminders', 'simply-schedule-appointments' ),
       'tracking' => __( 'Conversion and Goal Tracking', 'simply-schedule-appointments' ),
-      'webhooks' => __( 'Unlimited Webhooks', 'simply-schedule-appointments' ),
+      'webhooks' => __( 'Webhooks allow you to sync appointment data to CRM, newsletter tools, etc.', 'simply-schedule-appointments' ),
       'zoom' => __( 'Live Customer Support via Zoom', 'simply-schedule-appointments' ),
     ),
     'proTextCta' => 
@@ -225,6 +228,41 @@
       'cta' => __( 'Upgrade now', 'simply-schedule-appointments' ),
       'radioHint' => __( 'Available in Pro', 'simply-schedule-appointments' ),
     ),
+    'smsSetup' => 
+    array (
+      'title' => __( 'SMS Reminders Available Now!', 'simply-schedule-appointments' ),
+      'text' => __( 'Get step-by-step instructions on getting set up to send SMS reminders to your customers.', 'simply-schedule-appointments' ),
+      'viewInstructions' => __( 'View the instructions', 'simply-schedule-appointments' ),
+      'instructionsBullets' => 
+      array (
+        'enable' => 
+        array (
+          'title' => __( '1. Enable SMS', 'simply-schedule-appointments' ),
+          'description' => __( '%1$s Turn on the SMS feature %2$s by toggling the feature on', 'simply-schedule-appointments' ),
+        ),
+        'setupTwilio' => 
+        array (
+          'title' => __( '2. Set up your Twilio settings', 'simply-schedule-appointments' ),
+          'description' => __( 'Get your  %1$s Twilio API key %2$s and credentials. %3$s Edit Twilio settings %4$s', 'simply-schedule-appointments' ),
+        ),
+        'addPhoneNumber' => 
+        array (
+          'title' => __( '3. Add an admin phone number', 'simply-schedule-appointments' ),
+          'description' => __( 'If you want to send SMS reminders to yourself, add your phone number. %1$s Edit general settings %2$s', 'simply-schedule-appointments' ),
+        ),
+        'phoneFields' => 
+        array (
+          'title' => __( '4. Collect a phone number from your customers', 'simply-schedule-appointments' ),
+          'description' => __( 'Edit your appointment types to add a phone number type field to the customer information section. %1$s Edit appointment types %2$s', 'simply-schedule-appointments' ),
+        ),
+        'smsNotification' => 
+        array (
+          'title' => __( '5. Set up an SMS notification', 'simply-schedule-appointments' ),
+          'description' => __( 'Create a new notification, set the type to SMS, and configure your settings. %1$s Manage notifications %2$s', 'simply-schedule-appointments' ),
+        ),
+      ),
+      'moreDetails' => __( 'If you need more details, please %1$s read our guide, %2$s complete with screen shots of each step. Or %3$s contact support %4$s for more assistance.', 'simply-schedule-appointments' ),
+    ),
     'zoomUpgrade' => 
     array (
       'title' => __( 'Schedule Zoom meetings with Simply Schedule Appointments', 'simply-schedule-appointments' ),
@@ -236,11 +274,63 @@
       'text' => __( 'Now you can use Simply Schedule Appointments to book Zoom calls with your customers. Learn how to get set up to use this new feature.', 'simply-schedule-appointments' ),
       'cta' => __( 'Learn how to schedule Zoom calls', 'simply-schedule-appointments' ),
     ),
+    'gravityFormsUpsell' => 
+    array (
+      'title' => __( 'Create the Ultimate Booking Form with Gravity Forms Integration', 'simply-schedule-appointments' ),
+      'text' => __( 'Unlock the Gravity Forms Integration in the Plus edition to create highly customized booking forms that include:', 'simply-schedule-appointments' ),
+      'textBullets' => 
+      array (
+        'features' => __( 'Gravity Forms features like conditional logic, multi-page forms, and file uploads', 'simply-schedule-appointments' ),
+        'compatibility' => __( 'Full compatibility with popular add-ons like User Registration, Webhooks, Zapier, and more', 'simply-schedule-appointments' ),
+        'paymentOptions' => __( 'Robust payment options including varying prices, coupons, and running totals', 'simply-schedule-appointments' ),
+        'gravityPerks' => __( 'Gravity Perks compatibility including Limit Submissions, Populate Anything, and Preview Submissions', 'simply-schedule-appointments' ),
+      ),
+    ),
+    'paymentsUpsell' => 
+    array (
+      'title' => __( 'Get Paid for Your Time and Expertise', 'simply-schedule-appointments' ),
+      'text' => __( 'Automatically take payments during booking with PayPal and Stripe integrations.', 'simply-schedule-appointments' ),
+      'textBullets' => 
+      array (
+        'markAppointment' => __( 'Mark appointment types with required or optional payments', 'simply-schedule-appointments' ),
+        'availability' => __( 'Available in 20+ currencies including USD, EUR, AUD, and many more!', 'simply-schedule-appointments' ),
+        'authentication' => __( 'Strong Customer Authentication available for FCA compliance', 'simply-schedule-appointments' ),
+      ),
+    ),
+    'googleCalendar' => 
+    array (
+      'title' => __( 'Balance All Your Schedules with Google Calendar Sync', 'simply-schedule-appointments' ),
+      'text' => __( 'Unlock the Google Calendar Integration in the Plus edition to enjoy all of the following features:', 'simply-schedule-appointments' ),
+      'textBullets' => 
+      array (
+        'checkConflicts' => __( 'Check personal events for conflicts', 'simply-schedule-appointments' ),
+        'automaticInvites' => __( 'Automatic Google Invites', 'simply-schedule-appointments' ),
+        'generateLinks' => __( 'Generate Google Meet Links', 'simply-schedule-appointments' ),
+        'eventInfo' => __( 'Customize the Google event info', 'simply-schedule-appointments' ),
+      ),
+    ),
+    'gravityFormsInfo' => 
+    array (
+      'title' => __( 'Gravity Forms Integration Available Now!', 'simply-schedule-appointments' ),
+      'text1' => __( 'Prepare for Liftoff! Use the Gravity Forms integration to highly customize your booking forms with conditional logic, custom payments, coupon codes, multi-page forms, etc!', 'simply-schedule-appointments' ),
+      'text2' => __( 'Simply Schedule Appointments is also fully compatible with popular Gravity Forms add-ons like User Registration, Webhooks, Zapier, and more!', 'simply-schedule-appointments' ),
+      'textCta' => __( 'Learn about booking with Gravity Forms', 'simply-schedule-appointments' ),
+    ),
     'availablePlus' => __( 'Available in Plus', 'simply-schedule-appointments' ),
     'availablePro' => __( 'Available in Pro', 'simply-schedule-appointments' ),
     'availableBusiness' => __( 'Available in Business', 'simply-schedule-appointments' ),
-    'capacityText' => __( 'Upgrade to allow multiple customers to book appointments at the same time! Also: sync appointments with your Google Calendar, add customers to your MailChimp list, and create booking forms for your customers.', 'simply-schedule-appointments' ),
-    'webMeetingsText' => __( 'Upgrade to set dynamic web meeting URLs when customers book appointments. Also: sync appointments with your Google Calendar, add customers to your MailChimp list, and create booking forms for your customers.', 'simply-schedule-appointments' ),
+    'capacityText' => __( 'Upgrade to allow multiple customers to book appointments for the same time slot! You\'ll also have the option to group bookings together for classes or treat them independently. You\'ll also unlock these other helpful features:', 'simply-schedule-appointments' ),
+    'capacityTextBullets' => 
+    array (
+      'google' => __( 'Google Calendar Sync can invite everyone in a group to the same event', 'simply-schedule-appointments' ),
+      'webMeeting' => __( 'Easily coordinate web meeting links with everyone in the same group', 'simply-schedule-appointments' ),
+    ),
+    'webMeetingsText' => __( 'Upgrade to automatically set a unique web meeting URL for each appointment booking along with these other helpful features:', 'simply-schedule-appointments' ),
+    'webMeetingsTextBullets' => 
+    array (
+      'google' => __( 'Google Calendar Sync including Google Meet integration', 'simply-schedule-appointments' ),
+      'zoom' => __( 'Direct Zoom integration', 'simply-schedule-appointments' ),
+    ),
   ),
   'settings' => 
   array (
@@ -332,6 +422,8 @@
         'defaultValue' => __( 'Auto-detect', 'simply-schedule-appointments' ),
         'label' => __( 'Default country for telephone number fields', 'simply-schedule-appointments' ),
       ),
+      'editAppointmentPage' => __( 'Edit Appointment Page', 'simply-schedule-appointments' ),
+      'fullScreenPage' => __( 'SSA Full Screen Page (Default)', 'simply-schedule-appointments' ),
     ),
     'developerScreen' => __( 'Developer', 'simply-schedule-appointments' ),
     'developer' => 
@@ -609,11 +701,32 @@
       ),
       'stripe' => 
       array (
+        'validation_errors' => 
+        array (
+          'publishable_key' => 
+          array (
+            'regexValidator' => __( 'Please enter a valid publishable key', 'simply-schedule-appointments' ),
+            'required' => __( 'A publishable key is required', 'simply-schedule-appointments' ),
+          ),
+          'secret_key' => 
+          array (
+            'regexValidator' => __( 'Please enter a valid secret key', 'simply-schedule-appointments' ),
+            'required' => __( 'A secret key is required', 'simply-schedule-appointments' ),
+          ),
+          'test_publishable_key' => 
+          array (
+            'regexValidator' => __( 'Please enter a valid publishable test key', 'simply-schedule-appointments' ),
+            'required' => __( 'The test publishable key is required for test mode', 'simply-schedule-appointments' ),
+          ),
+          'test_secret_key' => 
+          array (
+            'regexValidator' => __( 'Please enter a valid secret test key', 'simply-schedule-appointments' ),
+            'required' => __( 'The test secret key is required for test mode', 'simply-schedule-appointments' ),
+          ),
+        ),
         'publishableKey' => __( 'Publishable key', 'simply-schedule-appointments' ),
-        'publishableKeyError' => __( 'A publishable key is required', 'simply-schedule-appointments' ),
         'publishableKeyHelp' => __( 'Get your API keys from your Stripe account.', 'simply-schedule-appointments' ),
         'secretKey' => __( 'Secret key', 'simply-schedule-appointments' ),
-        'secretKeyError' => __( 'A secret key is required', 'simply-schedule-appointments' ),
         'secretKeyHelp' => __( 'Get your API keys from your Stripe account.', 'simply-schedule-appointments' ),
         'webhook' => __( 'Stripe Webhook URL', 'simply-schedule-appointments' ),
         'webhookHelpPrefix' => __( 'You must add this URL to', 'simply-schedule-appointments' ),
@@ -623,10 +736,8 @@
         'testModeHelp' => __( 'Place the payment gateway in test mode using test API keys.', 'simply-schedule-appointments' ),
         'testPublishableKey' => __( 'Test publishable key', 'simply-schedule-appointments' ),
         'testPublishableKeyHelp' => __( 'Get your API keys from your Stripe account.', 'simply-schedule-appointments' ),
-        'testPublishableKeyError' => __( 'The test publishable key is required for test mode', 'simply-schedule-appointments' ),
         'testSecretKey' => __( 'Test secret key', 'simply-schedule-appointments' ),
         'testSecretKeyHelp' => __( 'Get your API keys from your Stripe account.', 'simply-schedule-appointments' ),
-        'testSecretKeyError' => __( 'The secret key is required for test mode', 'simply-schedule-appointments' ),
         'noConnection' => __( 'Stripe is not connected to your Stripe account', 'simply-schedule-appointments' ),
         'testModeWarning' => __( 'Stripe is in test mode.', 'simply-schedule-appointments' ),
       ),
@@ -820,6 +931,12 @@
         'staffWarning' => __( 'No team members are set to take appointments of this type. Please either set required to \'None\' or select at least one team member', 'simply-schedule-appointments' ),
         'noWebMeetingUrl' => __( 'No web meeting URL', 'simply-schedule-appointments' ),
       ),
+      'search' => 
+      array (
+        'closeSearch' => __( 'Close and clear search field', 'simply-schedule-appointments' ),
+        'clearSearch' => __( 'Clear search text', 'simply-schedule-appointments' ),
+        'searchLabel' => __( 'Search team members', 'simply-schedule-appointments' ),
+      ),
       'confirmDelete' => __( 'Delete this team member?', 'simply-schedule-appointments' ),
       'confirmDeleteOk' => __( 'Delete', 'simply-schedule-appointments' ),
       'confirmDeleteCancel' => __( 'Keep', 'simply-schedule-appointments' ),
@@ -830,6 +947,7 @@
       'confirmImcompleteContent' => __( 'Please enter the required fields and save if you\'d like to keep this team member. Otherwise, you can delete this team member.', 'simply-schedule-appointments' ),
       'confirmIncompleteCancel' => __( 'Keep editing', 'simply-schedule-appointments' ),
       'connectedUser' => __( 'WordPress User', 'simply-schedule-appointments' ),
+      'creatUser' => __( 'Can this user login and manage their own appointments?', 'simply-schedule-appointments' ),
       'connectedUserEdit' => __( 'Edit User Profile', 'simply-schedule-appointments' ),
       'editExisting' => 
       array (
@@ -1100,12 +1218,33 @@
     'negativeDuration' => __( 'Duration should not be negative.', 'simply-schedule-appointments' ),
     'label' => __( 'Label', 'simply-schedule-appointments' ),
     'slug' => __( 'Slug', 'simply-schedule-appointments' ),
+    'current' => __( '(current)', 'simply-schedule-appointments' ),
     'slugError' => __( 'Slug is required for appointment types', 'simply-schedule-appointments' ),
     'bookingLayout' => __( 'Booking view', 'simply-schedule-appointments' ),
     'bookingLayouts' => 
     array (
       'week' => __( 'Weekly', 'simply-schedule-appointments' ),
       'month' => __( 'Monthly', 'simply-schedule-appointments' ),
+    ),
+    'labels' => 
+    array (
+      'popupDescription' => __( 'Open label settings to select, create, delete or edit your labels', 'simply-schedule-appointments' ),
+      'confirmDeleteAriaLabel' => __( 'Confirm delete dialog', 'simply-schedule-appointments' ),
+      'confirmDeleteTitle' => __( 'Are you sure you want to delete this label?', 'simply-schedule-appointments' ),
+      'confirmDeleteWarning' => __( 'Deleting this label will change the label of the following appointment type(s) to the default label', 'simply-schedule-appointments' ),
+      'keepLabel' => __( 'Keep label', 'simply-schedule-appointments' ),
+      'confirmDelete' => __( 'Confirm delete', 'simply-schedule-appointments' ),
+      'selectLabel' => __( 'Select label', 'simply-schedule-appointments' ),
+      'createLabel' => __( 'Create label', 'simply-schedule-appointments' ),
+      'updateLabel' => __( 'Update label', 'simply-schedule-appointments' ),
+      'editLabel' => __( 'Edit label', 'simply-schedule-appointments' ),
+      'deleteLabel' => __( 'Delete label', 'simply-schedule-appointments' ),
+      'addLabel' => __( 'Add new label', 'simply-schedule-appointments' ),
+      'labelName' => __( 'Label name', 'simply-schedule-appointments' ),
+      'chooseColor' => __( 'Choose a color', 'simply-schedule-appointments' ),
+      'defaultLabelDisabled' => __( 'Default label cannot be deleted', 'simply-schedule-appointments' ),
+      'invalidCharacterError' => __( 'Name must not include:', 'simply-schedule-appointments' ),
+      'duplicateNameError' => __( 'Label name must be unique', 'simply-schedule-appointments' ),
     ),
     'capacity' => 
     array (
@@ -1210,10 +1349,13 @@
       'add-field' => __( 'Add Field', 'simply-schedule-appointments' ),
       'cancel' => __( 'Cancel', 'simply-schedule-appointments' ),
       'update' => __( 'Update', 'simply-schedule-appointments' ),
+      'save' => __( 'Save', 'simply-schedule-appointments' ),
       'editSingle' => __( 'Edit selected appointment types individually', 'simply-schedule-appointments' ),
       'back' => __( 'Back to Appointment Types', 'simply-schedule-appointments' ),
       'reorder' => __( 'Reorder', 'simply-schedule-appointments' ),
       'saveOrder' => __( 'Save order', 'simply-schedule-appointments' ),
+      'labels' => __( 'Labels', 'simply-schedule-appointments' ),
+      'clearLabelFilter' => __( 'Clear filter', 'simply-schedule-appointments' ),
     ),
     'customer_information' => 
     array (
@@ -1338,7 +1480,7 @@
     'payments' => 
     array (
       'price' => __( 'Price', 'simply-schedule-appointments' ),
-      'priceError' => __( 'Price must be greater than 0', 'simply-schedule-appointments' ),
+      'priceError' => __( 'Price must be greater than: ', 'simply-schedule-appointments' ),
       'priceUSDError' => __( 'Price must be greater than 0.50', 'simply-schedule-appointments' ),
       'displayPrice' => __( 'Display price', 'simply-schedule-appointments' ),
       'currency' => __( 'Currency', 'simply-schedule-appointments' ),
@@ -1479,7 +1621,9 @@
       'export' => __( 'Export', 'simply-schedule-appointments' ),
       'exportTip' => __( 'Export visible appointments', 'simply-schedule-appointments' ),
       'timeLabel' => __( 'Display upcoming or past appointments', 'simply-schedule-appointments' ),
-      'typeLabel' => __( 'Appointment Type(s)', 'simply-schedule-appointments' ),
+      'typesAndLabels' => __( 'Appointment Types & Labels', 'simply-schedule-appointments' ),
+      'selectAllTypes' => __( 'Select all appointment types with label', 'simply-schedule-appointments' ),
+      'parentsLabel' => __( 'All types', 'simply-schedule-appointments' ),
       'startDate' => __( 'Start Date', 'simply-schedule-appointments' ),
       'endDate' => __( 'End Date', 'simply-schedule-appointments' ),
       'selected' => __( 'selected', 'simply-schedule-appointments' ),

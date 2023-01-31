@@ -269,14 +269,27 @@ abstract class TD_API_Model extends TD_Model {
 		// if ( !empty( $schema['date_modified'] ) && empty( $updated_item['date_modified'] ) ) {
 		// 	$updated_item['date_modified'] = date('Y-m-d H:i:s' );
 		// }
-		$this->update( $item_id, $params );
+		$response = $this->update( $item_id, $params );
 
-		$response = array(
-			'response_code' => 200,
-			'error' => '',
-			'data' => $this->get( $item_id ),
-		);
+		// Note that $this->update will not update the db if an error key is detected
+		// It just returns the data back to frontend
+		if ( ! empty( $response['error'] ) ) {
+			$error = $response['error'];
+			unset($response['error']);
 
+			$response = array(
+				'response_code' => 500,
+				'error' => $error,
+				'data' => $response,
+			);
+		} else {
+			$response = array(
+				'response_code' => 200,
+				'error' => '',
+				'data' => $this->get( $item_id ),
+			);
+		}
+		
 		return new WP_REST_Response( $response, 200 );
 	}
 
@@ -324,7 +337,7 @@ abstract class TD_API_Model extends TD_Model {
 	 * @return WP_Error|WP_REST_Request
 	 */
 	public function delete_item( $request ) {
-		if ( empty( $request['id'] ) ) {
+		if ( empty( $request['id'] ) && $request['id'] !== 0 ) {
 			return false;
 		}
 

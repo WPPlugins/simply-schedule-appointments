@@ -29,6 +29,7 @@ class SSA_Appointment_Type_Object_Factory extends SSA_Appointment_Type_Object {
 		  'description' => '',
 		  'instructions' => '',
 		  'label' => 'light-green',
+		  'label_id' => 1,
 		  'capacity_type' => 'individual',
 		  'capacity' => 1,
 		  'buffer_before' => 0,

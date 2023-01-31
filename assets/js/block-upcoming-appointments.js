@@ -1,6 +1,6 @@
 var el = wp.element.createElement,
 	registerBlockType = wp.blocks.registerBlockType,
-	ServerSideRender = wp.components.ServerSideRender,
+	ServerSideRender = wp.serverSideRender,
 	TextControl = wp.components.TextControl,
 	InspectorControls = wp.blockEditor.InspectorControls;
 

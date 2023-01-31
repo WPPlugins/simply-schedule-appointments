@@ -495,6 +495,38 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 			$where .= ' AND group_id="' . sanitize_text_field( $args['group_id'] ) . '"';
 		}
 
+		// If querying by label_id -> convert label_id to appointmnet_type_id(s)
+		if ( ! empty( $args['label_id'] ) ) {
+			$appointment_types = $this->plugin->appointment_type_model->query( array(
+				'label_id' => $args['label_id']
+			));
+			if( ! empty( $appointment_types ) ) {
+				$appointment_type_ids = array_map( function($type) {
+					return $type['id'];
+		
+				}, $appointment_types);
+
+				if( ! empty( $args['appointment_type_id'] ) ) {
+					
+					if( ! is_array( $args['appointment_type_id'] ) ) { 
+						$args['appointment_type_id'] = array( $args['appointment_type_id'] ); 
+					
+					}
+					$args['appointment_type_id'] = array_unique( array_merge( $appointment_type_ids, $args['appointment_type_id'] ) );
+
+				} else {
+					$args['appointment_type_id'] = $appointment_type_ids;
+				}
+
+			}
+			// Means we're filtering by label but no matching appointmnent types were found nor passed as arguments
+			// Nothing to query, nothing to return
+			if( empty( $args['appointment_type_id'] ) ) {
+				$where .= ' AND 1=2 ';
+				return $where;
+			}
+		}
+		
 		global $wpdb;
 
 		if ( ! empty( $args['appointment_type_id'] ) ) {
@@ -1311,15 +1343,24 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 	public function get_public_edit_url( $appointment_id, $appointment = array() ) {
 		$appointment['id'] = $appointment_id;
 		$token             = $this->get_id_token( $appointment );
-		$url               = untrailingslashit(
-			add_query_arg(
-				array(
-					'appointment_action' => 'edit',
-					'appointment_token'  => $token . $appointment_id,
-				),
-				home_url()
-			)
+		
+		// Get Correct Url and Add Appointment Token
+		$url = home_url();
+		$settings_global = ssa()->settings->get()['global'];
+		$edit_appointment_page_id = apply_filters( 'ssa/edit_appointment_page_id', $settings_global['edit_appointment_page_id'], $appointment_id );
+		$edit_appointment_page_link = get_permalink( $edit_appointment_page_id );
+		
+		if ( !empty($edit_appointment_page_id) && !empty($edit_appointment_page_link)) {
+			$url = $edit_appointment_page_link;
+		}
+
+		$url = add_query_arg(
+			array(
+				'appointment_action' => 'edit',
+				'appointment_token'  => $token . $appointment_id,)
+			, $url
 		);
+
 		return $url;
 	}
 
@@ -1342,6 +1383,7 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 			$item['public_edit_url'] = $this->get_public_edit_url( $item['id'], $item );
 			$item['public_token']    = $this->get_id_token( $item['id'] );
 			$item['staff_ids']       = $this->get_staff_ids( $item['id'] );
+			$item['label_id']		 = $this->get_label_id( $item['id'] );
 		}
 
 		return $item;
@@ -1596,6 +1638,11 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 		$csv = $this->plugin->csv_exporter->get_csv( $list );
 
 		return $csv;
+	}
+
+	public function get_label_id( $id ){
+		$appointment_object = new SSA_Appointment_Object( $id );
+		return $appointment_object->get_label_id();
 	}
 
 }

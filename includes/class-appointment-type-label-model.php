@@ -42,7 +42,60 @@ class SSA_Appointment_Type_Label_Model extends SSA_Db_Model {
 	 * @since  0.0.2
 	 */
 	public function hooks() {
+		add_filter( 'ssa/appointment_type_label/before_insert', array( $this, 'cleanup_input_name_color' ), 10, 1 );
+		add_filter( 'ssa/appointment_type_label/before_update', array( $this, 'cleanup_input_name_color' ), 10, 3 );
+		add_filter( 'ssa/appointment_type_label/before_delete', array( $this, 'prevent_delete_default_label' ), 10, 1 );
+	}
 
+	/**
+	 * Cleanup label input fields: name & color before insert to db
+	 * Prevent empty values, duplicate labels names
+	 * Run strip tags, prevent invalid characters
+	 * 
+	 * @since 6.2.2
+	 *
+	 * @param array $data
+	 * @return array
+	 */
+	public function cleanup_input_name_color( $data = array(), $data_before = array(), $label_id = null ) {
+
+		$registered_colors = array('red', 'pink', 'purple', 'deep-purple', 'indigo', 'blue', 'light-blue', 'cyan', 'teal', 'green', 'light-green', 'lime', 'yellow', 'amber', 'orange', 'deep-orange', 'brown', 'grey', 'blue-grey');
+		
+		if ( empty( $data['color'] ) || ! in_array( $data['color'], $registered_colors ) ) {
+			$data['color'] = 'light-green';
+		}
+
+		if ( empty( $data['name'] ) ) {
+			$data['name'] = 'Default';
+		}
+
+		$invalid_characters = array( '"', ',' );
+
+		$data['name'] = str_replace( $invalid_characters, "", $data['name'] );
+
+		$data['name'] = wp_strip_all_tags( trim( $data['name'] ), true );
+
+		// Check/Prevent duplicate names
+		$labels = $this->plugin->appointment_type_label_model->query();
+		foreach ($labels as $label) {
+			if( strtolower( $label['name'] ) === strtolower( $data['name'] ) &&  (int)$label['id'] !== (int)$label_id ) {
+				$data['error'] = sprintf( __( 'Invalid Label name: \'%s\'. Label name must be unique.', 'simply-schedule-appointments' ), $data['name'] );
+			}
+		}
+		return $data;
+	}
+
+	/**
+	 * Prevent delete default appointment type label
+	 * 
+	 * @since 6.2.2
+	 *
+	 * @param integer $id
+	 * @return integer
+	 */
+	public function prevent_delete_default_label( $id ){
+
+		return (int)$id !== 1 ? $id : false;
 	}
 
 	public function has_many() {

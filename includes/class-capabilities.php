@@ -42,7 +42,7 @@ class SSA_Capabilities {
 		add_action( 'init', array( $this, 'init' ) );
 		add_action( 'admin_init', array( $this, 'maybe_install_roles' ) );
 
-		add_filter( 'user_has_cap', array( 'SSA_Capabilities', 'user_has_cap' ), 10, 3 );
+		add_filter( 'user_has_cap', array( 'SSA_Capabilities', 'user_has_cap' ), 10, 4 );
 	}
 
 	public function init() {
@@ -145,7 +145,7 @@ class SSA_Capabilities {
 		);
 	}
 
-	public static function user_has_cap( $all_caps, $cap, $args ) {
+	public static function user_has_cap( $all_caps, $cap, $args, $user ) {
 		$capability = SSA_Utils::array_key( $cap, 0 );
 		if ( strpos( $capability, 'ssa_' ) !== 0 ) {
 			return $all_caps;
@@ -163,11 +163,11 @@ class SSA_Capabilities {
 
 		if ( ! self::has_members_plugin() ) {
 			//give full access to administrators if the members plugin is not installed
-			if ( current_user_can( 'administrator' ) || is_super_admin() ) {
+			if ( user_can( $user, 'administrator' ) || is_super_admin($user->ID) ) {
 				$all_caps['ssa_full_access'] = true;
 				$all_caps[$capability] = true;
 			}
-		} else if ( current_user_can( 'administrator' ) || is_super_admin() ) {
+		} else if ( user_can( $user, 'administrator' ) || is_super_admin($user->ID) ) {
 			//checking if user has any SSA permission.
 			$has_ssa_cap = false;
 			foreach ( $ssa_caps as $ssa_cap ) {

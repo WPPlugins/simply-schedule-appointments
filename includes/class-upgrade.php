@@ -27,7 +27,9 @@ class SSA_Upgrade {
 		'4.4.5', // Fix staff_capacity=100000 -> staff_capacity=1
 		'5.4.4', // Run Google Calendar sync
 		'5.4.6', // Cleanup Calendar events templates
-		// '6.1.5', // Populate the new appt type labels table
+		'6.1.5', // Populate the new appt type labels table
+		'6.4.3', // Maybe fix appt type label id equal to zero
+		'6.4.5', // Fix missing appointment types
 	);
 
 	/**
@@ -146,7 +148,7 @@ class SSA_Upgrade {
 		);
 
 		foreach ( $appointment_types as $appointment_type_key => $appointment_type ) {
-			// if custom_customer_information is not empty, then we can't populate it again, since it might loose data.
+			// if custom_customer_information is not empty, then we can't populate it again, since it might lose data.
 			if ( ! empty( $appointment_type['custom_customer_information'] ) ) {
 				continue;
 			}
@@ -253,7 +255,7 @@ class SSA_Upgrade {
 		);
 
 		foreach ( $appointment_types as $appointment_type_key => $appointment_type ) {
-			// if customer_information is not empty, then we can't populate it again, since it might loose data.
+			// if customer_information is not empty, then we can't populate it again, since it might lose data.
 			if ( ! empty( $appointment_type['customer_information'] ) ) {
 				continue;
 			}
@@ -912,5 +914,135 @@ class SSA_Upgrade {
 				}
 			}
 		}
+
+	}
+
+	/**
+	 * Since an index ID of 0 in Microsoft SQL Server is allowed
+	 * Fix Default label id not being found
+	 *
+	 * @param string $from_version
+	 * @return void
+	 */
+	public function migrate_to_version_6_4_3( $from_version ) {
+
+		$this->maybe_fix_appointment_type_label_id_equal_to_zero();
+
+		$this->record_version( '6.4.3' );
+	}
+
+	/**
+	 * Since an index ID of 0 in Microsoft SQL Server is allowed
+	 * Fix Default label id not being found
+	 *
+	 * @param string $from_version
+	 * @return void
+	 */
+	public function migrate_to_version_6_4_5( $from_version ) {
+
+		$this->maybe_fix_deleted_appointment_types();
+		$this->record_version( '6.4.5' );
+	}
+
+	public function maybe_fix_deleted_appointment_types() {
+		$orphaned_appointments = $this->plugin->appointment_model->query( array( 
+			'number' => -1, 
+			'append_where_sql' => " AND `appointment_type_id` NOT IN( SELECT `id` FROM " . $this->plugin->appointment_type_model->get_table_name() . " )",
+		) );
+		$labels = $this->plugin->appointment_type_label_model->query( array( 
+			'number' => 1, 
+		) );
+
+		if ( empty( $orphaned_appointments ) ) {
+			return;
+		}
+
+		$map_missing_appointment_type_ids_to_replacement_ids = array();
+		foreach( $orphaned_appointments as $orphaned_appointment ) {
+			$missing_appointment_type_id = $orphaned_appointment['appointment_type_id'];
+			if ( empty( $map_missing_appointment_type_ids_to_replacement_ids[$missing_appointment_type_id] ) ) {
+				// Create a new appointment type ID to replace the missing one
+				$replacement_id = $this->plugin->appointment_type_model->insert( array( 
+					'title' => __( 'Previously Deleted Appointment Type #', 'simply-schedule-appointments' ) . $missing_appointment_type_id, 
+					'label_id' => $labels[0]['id'], 
+					'status' => 'delete', 
+					'custom_customer_information' => array (
+						array (
+							'field' => 'Name',
+							'display' => true,
+							'required' => true,
+							'type' => 'single-text',
+							'icon' => 'face',
+							'values' => '',
+						),
+						array (
+							'field' => 'Email',
+							'display' => true,
+							'required' => true,
+							'type' => 'single-text',
+							'icon' => 'email',
+							'values' => '',
+						),
+					), 
+					'customer_information' => array (
+						array (
+							'field' => 'Name',
+							'display' => true,
+							'required' => true,
+							'type' => 'single-text',
+							'icon' => 'face',
+							'values' => '',
+						),
+						array (
+							'field' => 'Email',
+							'display' => true,
+							'required' => true,
+							'type' => 'single-text',
+							'icon' => 'email',
+							'values' => '',
+						),
+					),
+				) );
+				$map_missing_appointment_type_ids_to_replacement_ids[$missing_appointment_type_id] = $replacement_id;
+			}
+
+			$this->plugin->appointment_model->db_update( $orphaned_appointment['id'], array(
+				'appointment_type_id' => $map_missing_appointment_type_ids_to_replacement_ids[$missing_appointment_type_id],  
+			) );
+		}
+	}
+
+	public function maybe_fix_appointment_type_label_id_equal_to_zero() {
+
+		// Query all labels that were inserted to access their ids
+		$appointment_type_labels = $this->plugin->appointment_type_label_model->query( array(
+			'number' => -1,
+			'append_where_sql' => " AND `id` IN( 0 ) ", 
+		) );
+		
+		foreach ( $appointment_type_labels as $label ) {
+			$raw_id = $this->plugin->appointment_type_label_model->raw_insert( array(
+				'name' => $label['name'],
+				'color'	=> $label['color']
+			));
+			$this->plugin->appointment_type_label_model->db_delete( $label['id'], true );
+
+			// Update appointment types to use new label id
+			$appointment_types = $this->plugin->appointment_type_model->query( array( 
+				'number' => -1, 
+				'label_id' => $label['id'],
+			));
+			if( empty( $appointment_types ) ) {
+				continue;
+			}
+
+			foreach( $appointment_types as $type ) {
+				$this->plugin->appointment_type_model->update( $type['id'], array(
+					'label_id' => $raw_id,
+				));
+			}
+		}	
+
+
 	}
 }

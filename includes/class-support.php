@@ -44,6 +44,7 @@ class SSA_Support {
 		add_action( 'admin_init', array( $this, 'fix_db_datetime_schema' ) );
 		add_action( 'admin_init', array( $this, 'fix_db_availability_schema' ) );
 		add_action( 'admin_init', array( $this, 'fix_appointment_types' ) );
+		add_action( 'admin_init', array( $this, 'fix_missing_appointment_types' ) );
 		add_action( 'admin_init', array( $this, 'purge_abandoned_appointments' ) );
 		add_action( 'admin_init', array( $this, 'reset_settings' ) );
 		add_action( 'admin_init', array( $this, 'ssa_factory_reset' ) );
@@ -269,6 +270,27 @@ class SSA_Support {
 				);
 			}
 
+			if ( empty( $appointment_type['customer_information'] ) ) {
+				$appointment_type['custom_customer_information'] = array(
+					array(
+						'field' => 'Name',
+						'display' => true,
+						'required' => true,
+						'type' => 'single-text',
+						'icon' => 'face',
+						'values' => '',
+					),
+					array(
+						'field' => 'Email',
+						'display' => true,
+						'required' => true,
+						'type' => 'single-text',
+						'icon' => 'email',
+						'values' => '',
+					),
+				);
+			}
+
 			$appointment_type['custom_customer_information'] = array_values( $appointment_type['custom_customer_information'] );
 			$appointment_type['customer_information'] = array_values( $appointment_type['customer_information'] );
 
@@ -277,6 +299,21 @@ class SSA_Support {
 				$appointment_type
 			);
 		}
+
+		wp_redirect( $this->plugin->wp_admin->url(), $status = 302);
+		exit;
+	}
+
+	public function fix_missing_appointment_types() {
+		if ( empty( $_GET['ssa-fix-missing-appointment-types'] ) ) {
+			return;
+		}
+
+		if ( ! current_user_can( 'ssa_manage_site_settings' ) ) {
+			return;
+		}
+
+		$this->plugin->upgrade->maybe_fix_deleted_appointment_types();
 
 		wp_redirect( $this->plugin->wp_admin->url(), $status = 302);
 		exit;

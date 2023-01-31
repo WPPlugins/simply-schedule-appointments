@@ -45,11 +45,11 @@ class SSA_Styles {
 	public function get_contrast_ratio( $rgb_string ) {
 		sscanf( $rgb_string, 'rgba(%d,%d,%d,%f)', $r, $g, $b, $a );
 		$L1 = 0.2126 * pow( $r / 255, 2.2 ) +
-			0.7152 * pow( $g / 255, 2.2 ) +
-			0.0722 * pow( $b / 255, 2.2 );
+		0.7152 * pow( $g / 255, 2.2 ) +
+		0.0722 * pow( $b / 255, 2.2 );
 		$L2 = 0.2126 * pow( 0 / 255, 2.2 ) +
-			0.7152 * pow( 0 / 255, 2.2 ) +
-			0.0722 * pow( 0 / 255, 2.2 );
+		0.7152 * pow( 0 / 255, 2.2 ) +
+		0.0722 * pow( 0 / 255, 2.2 );
 		// Adjust value for opacity
 		$L1 = $L1 / $a;
 		$L2 = $L2 / $a;
@@ -59,12 +59,12 @@ class SSA_Styles {
 		} else {
 			$contrast_ratio = (int)( ( $L2 + 0.05 ) / ( $L1 + 0.05 ) );
 		}
-
+		return $contrast_ratio;
 	}
 
 	/**
 	 * checks if a string is a valid hex color or rgba.
-	 * 
+	 *
 	 * @since 3.7.6
 	 *
 	 * @param string $color
@@ -83,7 +83,7 @@ class SSA_Styles {
 
 	/**
 	 * Transforms an hex color into rgba, necessary to calculate contrast.
-	 * 
+	 *
 	 * @since 3.7.6
 	 *
 	 * @param string $hex_string

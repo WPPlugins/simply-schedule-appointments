@@ -21,6 +21,7 @@ class SSA_Translation {
 	 */
 	protected $plugin = null;
 
+	public $project_slug='wp-plugins/simply-schedule-appointments';
 	public $programmatic_locale; // if this value is set, it will override everything (necessary for execution of background jobs, setting it for a notification, etc)
 
 	/**
@@ -41,7 +42,7 @@ class SSA_Translation {
 	 * @since  3.2.2
 	 */
 	public function hooks() {
-		add_filter( 'locale', array( $this, 'filter_wp_locale' ), 1000 );
+		add_filter( 'locale', array( $this, 'filter_wp_locale' ), 100000 );
 		add_action( 'rest_api_init', array( $this, 'register_fetch_locale_endpoint' ) );
 		add_action( 'rest_api_init', array( $this, 'register_delete_locale_endpoint' ) );
 	}
@@ -139,6 +140,8 @@ class SSA_Translation {
 		$errors = $this->download_translation( $locale );
 		if ( empty( $errors ) ) {
 			$translation_settings['locales'][$locale]['last_fetched_date'] = gmdate( 'Y-m-d H:i:s' );
+			$translation_url = $this->get_source_path( $this->project_slug, $locale, '' );
+			$translation_settings['locales'][$locale]['translation_url'] = $translation_url;
 			$this->plugin->translation_settings->update( $translation_settings );
 		}
 		
@@ -218,7 +221,7 @@ class SSA_Translation {
 	public function download_translation( $locale ) {
 		$errors = array();
 		foreach ( array( 'po', 'mo' ) as $type ){
-			$import = $this->import( 'wp-plugins/simply-schedule-appointments', $locale, $type );
+			$import = $this->import( $this->project_slug, $locale, $type );
 
 			if( is_wp_error( $import ) ) {
 				$errors[] = array(
@@ -305,14 +308,17 @@ class SSA_Translation {
 			$locale->slug = str_replace( '_'.$variant, '', $locale->slug );
 		}
 
-		$path = sprintf( 'https://translate.wordpress.org/projects/%1$s/%2$s/%3$s/%4$s/export-translations?filters[status]=current_or_waiting_or_fuzzy',
+		$path = sprintf( 'https://translate.wordpress.org/projects/%1$s/%2$s/%3$s/%4$s',
 			$project,
 			$type,
 			$locale->slug,
 			$variant
 		);
 
-		$path = ( $format == 'po' ) ? $path : $path . '&format=' . $format;
+		if( !empty( $format ) ){
+			$path = $path . "/export-translations/?filters[status]=current_or_waiting_or_fuzzy_or_untranslated&format=$format";
+		}
+
 		$path = esc_url_raw( $path );
 		return $path;
 	}

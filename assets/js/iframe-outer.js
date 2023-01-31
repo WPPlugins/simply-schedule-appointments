@@ -1276,6 +1276,22 @@
     }
 
     function mutationObserved(mutations) {
+		// watch for changes in the inputs corresponding to the iframes
+		mutations.forEach(mut=>{
+			// make sure this executes only on pages with a formidable form
+			if ( window.frmrules && mut.target.classList.contains('ssa_appointment_form_field_appointment_id') && !mut.target.value){
+				// scoped function to sync the iframe
+				let syncIframe = () => {
+					let src = jQuery(`#${mut.target.id}`).closest('div').find('iframe').attr('src')
+					jQuery(`#${mut.target.id}`).closest('div').find('iframe').attr( 'src', '' )
+					debouce(()=>{
+						jQuery(`#${mut.target.id}`).closest('div').find('iframe').attr( 'src', src )
+					}, 100 )
+				}
+				// debounce to space out the syncs and avoid crashing
+				debouce(syncIframe, 16)
+			}
+		})
       log(
         'window',
         'Mutation observed: ' + mutations[0].target + ' ' + mutations[0].type

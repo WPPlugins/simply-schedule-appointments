@@ -113,6 +113,16 @@ class SSA_Notices_Api extends WP_REST_Controller {
 				'args'            => array(),
 			),
 		) );
+		register_rest_route( $namespace, '/' . $base . '-errors', array(
+			array(
+				'methods'         => WP_REST_Server::READABLE,
+				'callback'        => array( $this, 'get_item_error_notices' ),
+				'permission_callback' => array( $this, 'get_items_permissions_check' ),
+				'args'            => array(
+
+				),
+			),
+		) );
 	}
 
 	/**
@@ -122,13 +132,7 @@ class SSA_Notices_Api extends WP_REST_Controller {
 	 * @return WP_Error|WP_REST_Response
 	 */
 	public function get_items( $request ) {
-		$dismissed_notices = $this->plugin->notices->get_dismissed_notices();
-		if ( count( $dismissed_notices ) ) {
-			$dismissed_notices = array_combine( $dismissed_notices, array_fill(0, count( $dismissed_notices ), true ) );
-		}
-		if ( empty( $dismissed_notices ) ) {
-			$dismissed_notices = new stdClass();
-		}
+		$notice_to_display = $this->plugin->notices->get_the_one_notice_to_display();
 
 		$pinned_notices = $this->plugin->notices->get_pinned_notices();
 
@@ -136,8 +140,26 @@ class SSA_Notices_Api extends WP_REST_Controller {
 			'response_code' => 200,
 			'error' => '',
 			'data' => array(
-				'dismissed_notices' => $dismissed_notices,
+				'notice_to_display' => $notice_to_display,
 				'pinned_notices' => $pinned_notices,
+			),
+		);
+	}
+
+	/**
+	 * Get a collection of items
+	 *
+	 * @param WP_REST_Request $request Full data about the request.
+	 * @return WP_Error|WP_REST_Response
+	 */
+	public function get_item_error_notices( $request ) {
+
+		$error_notices = $this->plugin->error_notices->get_error_notices();
+		return array(
+			'response_code' => 200,
+			'error' => '',
+			'data' => array(
+				'error_notices' => $error_notices,
 			),
 		);
 	}
@@ -149,35 +171,18 @@ class SSA_Notices_Api extends WP_REST_Controller {
 	 * @return WP_Error|WP_REST_Response
 	 */
 	public function get_item( $request ) {
-		$is_visible = true;
 
 		$params = $request->get_params();
 		$notice_name = sanitize_text_field( $params['id'] );
 
-		/* is this dismissed globally? */
-		$global_dismissed_notices = get_option( 'ssa_dismissed_notices', array() );
-		if ( in_array( $notice_name, $global_dismissed_notices ) ) {
-			$is_visible = false;
-		}
-
-		/* is this dismissed for the current user? */
-		if ( is_user_logged_in() ) {
-			$user_dismissed_notices = get_user_meta( get_current_user_id(), 'ssa_dismissed_notices', true );
-			if ( empty( $user_dismissed_notices ) ) {
-				$user_dismissed_notices = array();
-			}
-
-			if ( in_array( $notice_name, $user_dismissed_notices ) ) {
-				$is_visible = false;
-			}
-		}
+		// TODO set logic for this method when needed
+		// This function is not being called or used at the moment
 
 		return array(
 			'response_code' => 200,
 			'error' => '',
 			'data' => array(
-				'noticeName' => $notice_name,
-				'isVisible' => $is_visible,
+				'noticeName' => $notice_name,			
 			),
 		);
 	}
@@ -191,32 +196,21 @@ class SSA_Notices_Api extends WP_REST_Controller {
 	public function update_item( $request ) {
 		$params = $request->get_params();
 		$notice_name = sanitize_text_field( $params['id'] );
-		$is_visible = false;
 
-		if ( !empty( $params['global'] ) ) {
-			$global_dismissed_notices = get_option( 'ssa_dismissed_notices', array() );
-			if ( !in_array( $notice_name, $global_dismissed_notices ) ) {
-				$global_dismissed_notices[] = $notice_name;
-				update_option( 'ssa_dismissed_notices', $global_dismissed_notices );
-			}
-		} elseif ( is_user_logged_in() ) {
-			$user_dismissed_notices = get_user_meta( get_current_user_id(), 'ssa_dismissed_notices', true );
-			if ( empty( $user_dismissed_notices ) ) {
-				$user_dismissed_notices = array();
-			}
+		$dismissed_notices = get_option( 'ssa_dismissed_notices', array() );
+		if ( !in_array( $notice_name, $dismissed_notices ) ) {
+			$dismissed_notices[] = $notice_name;
+			update_option( 'ssa_dismissed_notices', $dismissed_notices );
 
-			if ( !in_array( $notice_name, $user_dismissed_notices ) ) {
-				$user_dismissed_notices[] = $notice_name;
-				update_user_meta( get_current_user_id(), 'ssa_dismissed_notices', $user_dismissed_notices );
-			}
+			// Delete top notice transient since we have new changes
+			$this->plugin->notices->delete_top_notice_cached_transient();
 		}
-		
+
 		return array(
 			'response_code' => 200,
 			'error' => '',
 			'data' => array(
 				'noticeName' => $notice_name,
-				'isVisible' => $is_visible,
 			),
 		);
 	}
@@ -236,6 +230,9 @@ class SSA_Notices_Api extends WP_REST_Controller {
 		if ( !in_array( $notice_name, $pinned_notices ) ) {
 			$pinned_notices[] = $notice_name;
 			update_option( 'ssa_pinned_notices', $pinned_notices );
+
+			// Delete top notice transient since we have new changes
+			$this->plugin->notices->delete_top_notice_cached_transient();
 		}
 		
 		return array(
@@ -263,8 +260,10 @@ class SSA_Notices_Api extends WP_REST_Controller {
 			unset( $pinned_notices[ array_search( $notice_name, $pinned_notices ) ] );
 			// Reseting the indexes
 			$pinned_notices = array_values($pinned_notices);
-
 			update_option( 'ssa_pinned_notices', $pinned_notices );
+
+			// Delete top notice transient since we have new changes
+			$this->plugin->notices->delete_top_notice_cached_transient();
 		}
 		
 		return array(
@@ -285,26 +284,12 @@ class SSA_Notices_Api extends WP_REST_Controller {
 	public function delete_item( $request ) {
 		$params = $request->get_params();
 		$notice_name = sanitize_text_field( $params['id'] );
-		$is_visible = true;
 
-		if ( !empty( $params['global'] ) ) {
-			$global_dismissed_notices = get_option( 'ssa_dismissed_notices', array() );
-			if ( in_array( $notice_name, $global_dismissed_notices ) ) {
-				$pos = array_search( $notice_name, $global_dismissed_notices );
-				unset( $global_dismissed_notices[$pos] );
-				update_option( 'ssa_dismissed_notices', $global_dismissed_notices );
-			}
-		} elseif ( is_user_logged_in() ) {
-			$user_dismissed_notices = get_user_meta( get_current_user_id(), 'ssa_dismissed_notices', true );
-			if ( empty( $user_dismissed_notices ) ) {
-				$user_dismissed_notices = array();
-			}
-
-			if ( in_array( $notice_name, $user_dismissed_notices ) ) {
-				$pos = array_search( $notice_name, $user_dismissed_notices );
-				unset( $user_dismissed_notices[$pos] );
-				update_user_meta( get_current_user_id(), 'ssa_dismissed_notices', $user_dismissed_notices );
-			}
+		$dismissed_notices = get_option( 'ssa_dismissed_notices', array() );
+		if ( in_array( $notice_name, $dismissed_notices ) ) {
+			$pos = array_search( $notice_name, $dismissed_notices );
+			unset( $dismissed_notices[$pos] );
+			update_option( 'ssa_dismissed_notices', $dismissed_notices );
 		}
 
 		return array(
@@ -312,7 +297,6 @@ class SSA_Notices_Api extends WP_REST_Controller {
 			'error' => '',
 			'data' => array(
 				'noticeName' => $notice_name,
-				'isVisible' => $is_visible,
 			),
 		);
 	}

@@ -135,7 +135,9 @@ class SSA_Appointment_Object {
 
 			$model_data = ssa()->appointment_model->get( $this->id, $recursive );
 			if ( empty( $model_data['id'] ) ) {
-				throw new Exception( 'Appointment ID ' . $this->id . ' not found' );
+				if ( ! isset( $model_data['id'] ) || ! in_array( $model_data['id'], array( '0', 0 ), true ) ) {
+					throw new Exception( 'Appointment ID ' . $this->id . ' not found' );
+				}
 			}
 			$this->data = array_merge( $this->data, $model_data );
 			$this->recursive_fetched = $recursive;
@@ -303,6 +305,11 @@ class SSA_Appointment_Object {
 
 		$this->appointment_type = new SSA_Appointment_Type_Object( $this->appointment_type_id );
 		return $this->appointment_type;
+	}
+
+
+	public function get_label_id(){
+		return $this->get_appointment_type()->label_id;
 	}
 
 	public function get_staff_members() {

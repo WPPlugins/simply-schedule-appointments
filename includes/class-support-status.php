@@ -172,22 +172,23 @@ class SSA_Support_Status {
 			}
 
 			// If $decoded contains 'appointment_type_labels' -> the exported site has the migration run & all was set for the labels -> just import labels
-			// if ( isset( $decoded['appointment_type_labels'] ) && ! empty( $decoded['appointment_type_labels'] ) ) {
+			if ( isset( $decoded['appointment_type_labels'] ) && ! empty( $decoded['appointment_type_labels'] ) ) {
 
-			// 	$delete = $this->plugin->appointment_type_label_model->truncate();
-			// 	$this->plugin->appointment_type_label_model->create_table();
+				$delete = $this->plugin->appointment_type_label_model->truncate();
+				$this->plugin->appointment_type_label_model->create_table();
 
-			// 	foreach ( $decoded['appointment_type_labels'] as $appointment_type_label ) {
-			// 		$include = $this->plugin->appointment_type_label_model->raw_insert( $appointment_type_label );
+				foreach ( $decoded['appointment_type_labels'] as $appointment_type_label ) {
+					$include = $this->plugin->appointment_type_label_model->raw_insert( $appointment_type_label );
 	
-			// 		if ( is_wp_error( $include ) ) {
-			// 			return $include;
-			// 		}
-			// 	}
-			// } else {
-			// 	// We need to call the migration for the appt type labels to be set
-			// 	$this->plugin->upgrade->migrate_appointment_type_labels();
-			// }
+					if ( is_wp_error( $include ) ) {
+						return $include;
+					}
+				}
+			} else {
+				// We need to call the migration for the appt type labels to be set
+				$this->plugin->upgrade->migrate_appointment_type_labels();
+				$this->plugin->upgrade->maybe_fix_appointment_type_label_id_equal_to_zero();
+			}
 
 		}
 
@@ -243,6 +244,8 @@ class SSA_Support_Status {
 		$this->plugin->availability_cache_invalidation->increment_cache_version();
 		$this->plugin->google_calendar->increment_google_cache_version();
 
+		$this->plugin->upgrade->migrate_free_to_paid_customer_info();
+		$this->plugin->upgrade->migrate_paid_to_free_customer_info();
 		// Everything was successfully imported.
 		return true;
 	}

@@ -223,8 +223,8 @@ class SSA_Templates {
 		}
 
 		$vars['admin_email'] = $settings['global']['admin_email'];
-		$vars['customer_email'] = $vars['Appointment']['customer_information']['Email'];
-		$vars['customer_name'] = $vars['Appointment']['customer_information']['Name'];
+		$vars['customer_email'] = isset($vars['Appointment']['customer_information']['Email']) ? $vars['Appointment']['customer_information']['Email']:'';
+		$vars['customer_name'] = isset($vars['Appointment']['customer_information']['Name']) ? $vars['Appointment']['customer_information']['Name']:'';
 
 		/* BEGIN customer_start_date */
 		if ( ! empty( $vars['Appointment']['customer_locale'] ) ) {

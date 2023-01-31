@@ -244,6 +244,13 @@ class SSA_Settings {
 	}
 
 	public function update_section( $section_key, $new_settings ) {
+
+		$validation = $this->plugin->{$section_key.'_settings'}->validate( $new_settings );
+		if ( is_wp_error( $validation ) ) {
+			// we have an error with the inputs
+			return $validation;
+		}
+		
 		$settings = $this->get();
 		$old_settings = $settings;
 		if ( empty( $settings[$section_key] ) ) {
@@ -398,6 +405,30 @@ abstract class SSA_Settings_Schema {
 		// $old_settings = $this->get();
 		// $new_settings = apply_filters( 'update_'.$this->slug.'_settings', $new_settings, $old_settings );
 		return $this->plugin->settings->update_section( $this->slug, $new_settings );
+	}
+
+	public function validate( $new_settings ) {
+		if ( empty( $new_settings ) ) {
+			return;
+		}
+		$wp_error = new WP_Error();
+		$schema   = $this->get_schema()['fields'];
+		foreach ( $new_settings as $field => $value ) {
+			if ( isset( $schema[ $field ]['validate_callback'] ) ) {
+				$validation_result = call_user_func( $schema[ $field ]['validate_callback'], $value );
+				if ( $validation_result !== true ) {
+					if ( empty( $wp_error->errors ) ) {
+						// populate the general error message
+						$wp_error->add( 422, $this->slug . ' ' . __( 'settings are invalid' ) );
+					}
+					// add the field specific error message - $validation_result is already translated
+					$wp_error->add( 422, array( $field, $validation_result ) );
+				}
+			}
+		}
+		if ( ! empty( $wp_error->errors ) ) {
+			return $wp_error;
+		}
 	}
 
 }

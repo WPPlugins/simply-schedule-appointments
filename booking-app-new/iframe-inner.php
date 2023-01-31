@@ -156,7 +156,7 @@ function ssa_get_language_attributes( $doctype = 'html' ) {
       $contrast_ratio = $ssa->styles->get_contrast_ratio( $ssa_styles['accent_color'] );
 
       // Set accent contrast based on luminosity of the color
-      if ($contrast_ratio > 10 ) {
+      if ($contrast_ratio > 6 ) {
         $ssa_styles['accent_contrast'] = 'black';
       } else {
         $ssa_styles['accent_contrast'] = 'white';
@@ -174,11 +174,27 @@ function ssa_get_language_attributes( $doctype = 'html' ) {
         <link href="https://fonts.googleapis.com/css?family=<?php echo $ssa_styles['font']; ?>" rel="stylesheet">
       <?php endif; ?>
     <style>
+      :root {
+        /* Colors */
+        --mdc-theme-primary: <?php echo $ssa_styles['accent_color']; ?>;
+        --mdc-theme-on-primary: <?php echo $ssa_styles['accent_contrast']; ?>;
+        --mdc-theme-secondary: <?php echo $ssa_styles['accent_color']; ?>;
+        --mdc-theme-on-secondary: <?php echo $ssa_styles['accent_contrast']; ?>;
+        --mdc-ripple-color: <?php echo $ssa_styles['accent_color']; ?>;
+        /* Typography */
+        --mdc-typography-font-family: <?php echo $ssa_styles['font']; ?>;
+        --mdc-typography-headline6-font-family: <?php echo $ssa_styles['font']; ?>;
+      }
+
       /* Background color */
       html body,
       html body.md-theme-default {
         background: <?php echo $ssa_styles['background']; ?>;
         padding: <?php echo $padding_atts['value'] . $padding_atts['unit']; ?>
+      }
+
+      html .mdc-card {
+        color: black;
       }
 
       /* Accent color and accent contrast */
@@ -191,7 +207,8 @@ function ssa_get_language_attributes( $doctype = 'html' ) {
       html .appointment-actions .md-button,
       html .md-theme-default.md-checkbox.md-primary .md-ink-ripple,
       html .md-theme-default.md-radio.md-primary .md-ink-ripple,
-      html .md-theme-default.md-radio.md-primary.md-checked .md-ink-ripple {
+      html .md-theme-default.md-radio.md-primary.md-checked .md-ink-ripple,
+      html .mdc-theme-name--default.mdc-icon-button:not(:disabled) {
         color: <?php echo $ssa_styles['accent_color']; ?>;
       }
       html legend.md-subheading .md-icon.md-theme-default {
@@ -199,6 +216,8 @@ function ssa_get_language_attributes( $doctype = 'html' ) {
       }
       html .md-card.selectable.light-green:hover,
       html .md-card.selectable.light-green:focus,
+      html .md-card.selectable.mdc-theme-name--default:hover,
+      html .md-card.selectable.mdc-theme-name--default:focus,
       html .md-theme-default.md-button:not([disabled]).md-primary.md-raised,
       html .md-theme-default.md-button:not([disabled]).md-primary.md-fab,
       html .md-theme-default.md-button:not([disabled]).md-primary.md-raised:hover,
@@ -214,7 +233,8 @@ function ssa_get_language_attributes( $doctype = 'html' ) {
         background-color: <?php echo $ssa_styles['accent_color']; ?>;
         color: <?php echo $ssa_styles['accent_contrast']; ?>;
       }
-      html .md-card.selectable.light-green {
+      html .md-card.selectable.light-green,
+      html .md-card.selectable.mdc-theme-name--default {
         border-left-color: <?php echo $ssa_styles['accent_color']; ?>;
       }
       html .select2-search--dropdown .select2-search__field:focus {
@@ -313,6 +333,7 @@ function ssa_get_language_attributes( $doctype = 'html' ) {
     var ssa_customer_information_defaults = <?php echo json_encode( $ssa->customer_information->get_defaults() ); ?>;
     var ssa_booking_url_settings = <?php echo json_encode( $ssa_booking_url_settings ) ?>;
     var ssa_token = '<?php echo isset( $_GET['token'] ) ? esc_attr( $_GET['token'] ) : '' ?>'
+    var ssa_embed_settings = <?php echo json_encode(array("redirect_post_id" => isset($_GET['redirect_post_id'])? esc_attr($_GET['redirect_post_id']): '', "redirect_url" => isset($_GET['redirect_post_id'])? get_permalink(esc_attr($_GET['redirect_post_id'])): '')); ?>;
   </script>
 
   <?php if ( $ssa->settings_installed->is_activated( 'stripe' ) ): ?>

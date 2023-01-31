@@ -40,7 +40,7 @@ class SSA_Notices_Data {
      */
 	static $all_notices = array(
         array(
-            'id' => 'promo-plus', // The ID that will be stored in the db to check against in case dismissed or pinned
+            'id' => 'promo-plus', // Unique ID that matches the promo component name in the frontend
             'name' => 'upsell-plus', // a name/label for this notice
             'description' => 'Upgrade to our Plus Edition and unlock awesome features',
             'type' => array( 'upgrade_promo' ),
@@ -48,8 +48,9 @@ class SSA_Notices_Data {
             'priority' => '35',
             'requires' => array(
                 'current_edition_any' => array( '1' ), // if empty means no specific editions are required
-                'min_appt_count' => '', // Does this notice require minimum booked appointment count for this site? 
+                'min_appt_count' => '5', // Does this notice require minimum booked appointment count for this site? 
                 'min_activated_days' => '', // Does it require a minimum activation day for SSA on this site
+                'active_plugin_any' => array(), // Require a third party plugin to be installed e.g. 'gravity forms'
                 'installed_feature_any' => array(), // They have the edition to use this feature, the files are there
                 'enabled_feature_any' => array(), // The feature is turned on in the admin-app
                 'activated_feature_any' => array(), // The feature is activated and all set up
@@ -60,7 +61,7 @@ class SSA_Notices_Data {
             )
         ),
         array(
-            'id' => 'now_available',
+            'id' => 'promo-pro',
             'name' => 'upsell-pro',
             'description' => 'Upgrade to our Pro Edition and unlock awesome features',
             'type' => array( 'upgrade_promo' ),
@@ -68,8 +69,9 @@ class SSA_Notices_Data {
             'priority' => '35',
             'requires' => array(
                 'current_edition_any' => array( '2' ),
-                'min_appt_count' => '',
+                'min_appt_count' => '10',
                 'min_activated_days' => '',
+                'active_plugin_any' => array(),
                 'installed_feature_any' => array(),
                 'enabled_feature_any' => array(),
                 'activated_feature_any' => array(),
@@ -81,7 +83,7 @@ class SSA_Notices_Data {
             )
         ),
         array(
-            'id' => 'business_staff',
+            'id' => 'promo-business',
             'name' => 'upsell-business',
             'description' => 'Prompt users to upgrade to the Business Edition',
             'type' => array( 'upgrade_promo' ),
@@ -89,8 +91,9 @@ class SSA_Notices_Data {
             'priority' => '35',
             'requires' => array(
                 'current_edition_any' => array( '3' ),
-                'min_appt_count' => '',
+                'min_appt_count' => '15',
                 'min_activated_days' => '',
+                'active_plugin_any' => array(),
                 'installed_feature_any' => array(),
                 'enabled_feature_any' => array(),
                 'activated_feature_any' => array(),
@@ -102,7 +105,7 @@ class SSA_Notices_Data {
             )
         ),
         array(
-            'id' => 'zoom_upgrade',
+            'id' => 'promo-zoom-upgrade',
             'name' => 'upsell-zoom',
             'description' => 'Prompt users to upgrade to the Plus Edition to unlock Zoom',
             'type' => array( 'feature_promo' ),
@@ -112,6 +115,7 @@ class SSA_Notices_Data {
                 'current_edition_any' => array( '1' ),
                 'min_appt_count' => '',
                 'min_activated_days' => '',
+                'active_plugin_any' => array(),
                 'installed_feature_any' => array(),
                 'enabled_feature_any' => array(),
                 'activated_feature_any' => array(),
@@ -123,9 +127,9 @@ class SSA_Notices_Data {
             )
         ),
         array(
-            'id' => 'zoom_upgrade',
+            'id' => 'promo-zoom-announce',
             'name' => 'upsell-zoom',
-            'description' => 'Learn how to get set up to use Zoom',
+            'description' => 'Zoom is available now; learn how to schedule zoom calls',
             'type' => array( 'feature_setup' ),
             'active' => true,
             'priority' => '25',
@@ -133,6 +137,7 @@ class SSA_Notices_Data {
                 'current_edition_any' => array( '2', '3', '4' ),
                 'min_appt_count' => '',
                 'min_activated_days' => '',
+                'active_plugin_any' => array(),
                 'installed_feature_any' => array( 'zoom' ),
                 'enabled_feature_any' => array( 'zoom' ),
                 'activated_feature_any' => array(),
@@ -144,7 +149,7 @@ class SSA_Notices_Data {
             )
         ),
         array(
-            'id' => 'setup_sms',
+            'id' => 'support-setup-sms',
             'name' => 'upsell-sms',
             'description' => 'Get step-by-step instructions on getting set up to send SMS reminders to your customers',
             'type' => array( 'feature_setup' ),
@@ -154,6 +159,7 @@ class SSA_Notices_Data {
                 'current_edition_any' => array( '3', '4' ),
                 'min_appt_count' => '',
                 'min_activated_days' => '',
+                'active_plugin_any' => array(),
                 'installed_feature_any' => array( 'sms' ),
                 'enabled_feature_any' => array( 'sms' ),
                 'activated_feature_any' => array(),
@@ -161,6 +167,94 @@ class SSA_Notices_Data {
                 'not_enabled_feature_any' => array(),
                 'not_activated_feature_any' => array( 'sms' ),
                 'current_user_can' => array( 'ssa_manage_site_settings' ),
+
+            )
+        ),
+        array(
+            'id' => 'payments-upsell',
+            'name' => 'upsell-payments',
+            'description' => 'Payments Upsell for Basic and Plus',
+            'type' => array( 'feature_promo' ),
+            'active' => true,
+            'priority' => '30',
+            'requires' => array(
+                'current_edition_any' => array( '1', '2' ),
+                'min_appt_count' => '',
+                'min_activated_days' => '',
+                'active_plugin_any' => array(),
+                'installed_feature_any' => array(),
+                'enabled_feature_any' => array(),
+                'activated_feature_any' => array(),
+                'not_installed_feature_any' => array(),
+                'not_enabled_feature_any' => array(),
+                'not_activated_feature_any' => array(),
+                'current_user_can' => array(),
+
+            )
+        ),
+        array(
+            'id' => 'promo-google-calendar',
+            'name' => 'upsell-google-calendar',
+            'description' => 'Unlock the Google Calendar Integration in the Plus edition to enjoy all of the features',
+            'type' => array( 'feature_promo' ),
+            'active' => true,
+            'priority' => '30',
+            'requires' => array(
+                'current_edition_any' => array( '1' ),
+                'min_appt_count' => '',
+                'min_activated_days' => '',
+                'active_plugin_any' => array(),
+                'installed_feature_any' => array(),
+                'enabled_feature_any' => array(),
+                'activated_feature_any' => array(),
+                'not_installed_feature_any' => array(),
+                'not_enabled_feature_any' => array(),
+                'not_activated_feature_any' => array(),
+                'current_user_can' => array(),
+
+            )
+        ),
+        array(
+            'id' => 'gravity-forms-info',
+            'name' => 'upsell-gravity-forms',
+            'description' => 'Learn about booking with Gravity Forms',
+            'type' => array( 'feature_setup' ),
+            'active' => true,
+            'priority' => '25',
+            'requires' => array(
+                'current_edition_any' => array( '2', '3', '4' ),
+                'min_appt_count' => '',
+                'min_activated_days' => '',
+                'active_plugin_any' => array( 'gravityforms' ),
+                'installed_feature_any' => array(),
+                'enabled_feature_any' => array(),
+                'activated_feature_any' => array(),
+                'not_installed_feature_any' => array(),
+                'not_enabled_feature_any' => array(),
+                'not_activated_feature_any' => array(),
+                'current_user_can' => array(),
+
+            )
+        ),
+        array(
+            'id' => 'gravity-forms-upsell',
+            'name' => 'upsell-gravity-forms-basic',
+            'description' => 'Unlock the Gravity Forms Integration in the Plus edition to create highly customized booking forms',
+            'type' => array( 'feature_promo' ),
+            'active' => true,
+            'priority' => '30',
+            'requires' => array(
+                'current_edition_any' => array( '1' ),
+                'min_appt_count' => '',
+                'min_activated_days' => '',
+                'active_plugin_any' => array( 'gravityforms' ),
+                'installed_feature_any' => array(),
+                'enabled_feature_any' => array(),
+                'activated_feature_any' => array(),
+                'not_installed_feature_any' => array(),
+                'not_enabled_feature_any' => array(),
+                'not_activated_feature_any' => array(),
+                'current_user_can' => array(),
 
             )
         ),

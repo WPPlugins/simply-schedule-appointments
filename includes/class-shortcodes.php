@@ -231,9 +231,24 @@ class SSA_Shortcodes {
 	}
 
 	public function hijack_appointment_edit_url( $template ) {
+		// If Appointment Action is not edit
 		if ( empty( $_GET['appointment_action'] ) || 'edit' !== $_GET['appointment_action'] || empty( $_GET['appointment_token'] ) ) {
 			return $template;
 		}
+
+		$settings_global = ssa()->settings->get()['global'];
+		$edit_appointment_page_id = $settings_global['edit_appointment_page_id'];
+		
+		// If Edit Appointment Page is found and has the shortcode ssa_confirmation
+		if ( ! empty ( $edit_appointment_page_id ) && get_queried_object_id() == $edit_appointment_page_id ) {
+			$post = get_post($edit_appointment_page_id);
+			if ($post && has_shortcode( $post->post_content, 'ssa_confirmation' )) {
+				return $template;
+			}
+		} else if ( !is_front_page() && ! is_home() ) {
+			return $template;
+		}
+
 		$this->disable_third_party_scripts = true;
 		$this->disable_third_party_styles  = true;
 		$appointment_token                 = sanitize_text_field( $_GET['appointment_token'] );
@@ -373,8 +388,10 @@ class SSA_Shortcodes {
 	}
 
 	public function ssa_confirmation() {
-		$appointment_token = isset($_GET['appointment_token']) ? esc_attr($_GET['appointment_token']): '';
+		$appointment_token = isset($_GET['appointment_token']) ? esc_attr($_GET['appointment_token']): (isset($_POST["appointment_token"]) ? esc_attr( $_POST["appointment_token"]): '');
 		$error_message = '';
+		$paypal_success = isset($_GET['paypal_success']) ? esc_attr($_GET['paypal_success']): '';
+		$paypal_cancel = isset($_GET['paypal_cancel']) ? esc_attr($_GET['paypal_cancel']): '';
 
 		if(empty($appointment_token)) {
 			if ( current_user_can( 'ssa_manage_site_settings' ) ) {
@@ -394,12 +411,24 @@ class SSA_Shortcodes {
 			return $error_message;
 		}
 
-		return $this->ssa_booking( array( 'edit' => $appointment_id ));
+		$atts = array( 'edit' => $appointment_id );
+
+		if ( ! empty( $paypal_success ) || ! empty( $paypal_cancel ) ) {
+			$atts = array_merge(array( 'view' => "confirm_payment" ), $atts);
+		}
+
+		return $this->ssa_booking( $atts );
 	}
 
 	public function ssa_booking( $atts, $is_embedded_page = false ) {
 		$atts = shortcode_atts( $this->get_ssa_booking_arg_defaults(), $atts, 'ssa_booking' );
 		$atts = apply_filters( 'ssa_booking_shortcode_atts', $atts );
+		$paypal_payment = isset($_GET['paypal_payment']) ? esc_attr($_GET['paypal_payment']): '';
+		
+		if($paypal_payment){
+			$_GET["paypal_payment"] = 0;
+			return $this->ssa_confirmation();
+		}
 
 		// First validate atts['types'] if set
 		if( ! empty( $atts['types'] ) ){
@@ -423,9 +452,9 @@ class SSA_Shortcodes {
 		if( ! empty( $atts['label'] ) ) {
 			$label = sanitize_text_field( esc_attr( $atts['label'] ) );
 
-			$slugs = $this->convert_label_to_appt_types_slugs( $label );
+			$ids = $this->convert_label_to_appt_types_ids( $label );
 
-			if ( empty( $slugs ) ) {
+			if ( empty( $ids ) ) {
 
 
 				$error_message = '<h3>' . __('Sorry, no appointment types available for this label, please check back later.', 'simply-schedule-appointments') . '</h3>';
@@ -437,7 +466,7 @@ class SSA_Shortcodes {
 				return $error_message;
 
 			} else {
-				$atts['types'] = $slugs;
+				$atts['types'] = $ids;
 
 			}
 		}
@@ -882,12 +911,12 @@ class SSA_Shortcodes {
 	}
 
 	/**
-	 * Convert label id or name to a string of appointment types slugs separated by commas
+	 * Convert label id or name to a string of appointment types ids separated by commas
 	 *
 	 * @param string|int $args
 	 * @return string
 	 */
-	public function convert_label_to_appt_types_slugs( $args ){
+	public function convert_label_to_appt_types_ids( $args ){
 
 		if ( $args == (string) (int) $args ) {
 			// integer ID provided
@@ -918,15 +947,15 @@ class SSA_Shortcodes {
 			return '';
 		}
 
-		$slugs = array_map( function($type){
-			return $type['slug'];
+		$ids = array_map( function($type){
+			return $type['id'];
 
 		}, $appointment_types);
 
 		
-		$slugs_to_str = implode(',', $slugs);
+		$ids_to_str = implode(',', $ids);
 
-		return $slugs_to_str;
+		return $ids_to_str;
 
 	}
 

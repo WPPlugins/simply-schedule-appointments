@@ -43,15 +43,15 @@ class SSA_Validation {
 	}
 
 	public static function validate_numeric( $value ) {
-		return is_numeric( $value );
+		return ( is_numeric( $value ) || __( 'Expected a numeric value but received ' ) . gettype( $value ) );
 	}
-
+	
 	public static function validate_string( $value ) {
-		return !is_numeric( $value ) && is_string( $value );
+		return ( ( !is_numeric( $value ) && is_string( $value ) ) || __( 'Expected a string value but received ') . gettype( $value ) );
 	}
 
 	public static function validate_weekday( $value ) {
-		return in_array( $value, array(
+		return ( in_array( $value, array(
 			'Monday',
 			'Tuesday',
 			'Wednesday',
@@ -59,6 +59,6 @@ class SSA_Validation {
 			'Friday',
 			'Saturday',
 			'Sunday',
-		) );
+		) ) || __( 'Expected English weekday value but received ' ) . $value );
 	}
 }

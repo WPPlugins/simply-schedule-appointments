@@ -70,20 +70,22 @@ class SSA_Users {
 		$data = array();
 
 		$role__in = array();
-		foreach( wp_roles()->roles as $role_slug => $role ) {
-			if( ! empty( $role['capabilities']['edit_posts'] ) ) {
-				$role__in[] = $role_slug;
-				continue;
-			}
+		// foreach( wp_roles()->roles as $role_slug => $role ) {
+		// 	if( ! empty( $role['capabilities']['edit_posts'] ) ) {
+		// 		$role__in[] = $role_slug;
+		// 		continue;
+		// 	}
 
-			if( ! empty( $role['capabilities']['ssa_manage_appointments'] ) ) {
-				$role__in[] = $role_slug;
-				continue;
-			}
-		}
+		// 	if( ! empty( $role['capabilities']['ssa_manage_appointments'] ) ) {
+		// 		$role__in[] = $role_slug;
+		// 		continue;
+		// 	}
+		// }
 
 		$args = array(
 			'role__in' => $role__in,
+			// website may have many subscribers, avoid fatal errors
+			'number' => 1000,
 		);
 
 		$wp_user_query = new WP_User_Query( $args );

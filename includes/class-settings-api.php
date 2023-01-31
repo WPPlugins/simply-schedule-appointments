@@ -171,10 +171,14 @@ class SSA_Settings_Api extends WP_REST_Controller {
 		$params = $request->get_params();
 		unset($params['id']);
 
+		$response = $this->plugin->settings->update_section( $request['id'], $params );
+		if(is_wp_error($response)){
+			return $response;
+		}
 		return array(
 			'response_code' => 200,
 			'error' => '',
-			'data' => $this->plugin->settings->update_section( $request['id'], $params ),
+			'data' => $response,
 		);
 	}
 

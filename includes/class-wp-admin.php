@@ -242,27 +242,23 @@ class SSA_Wp_Admin {
 		wp_enqueue_script( 'ssa-admin-manifest', $this->plugin->url('admin-app/dist/static/js/manifest.js'), array(), Simply_Schedule_Appointments::VERSION, true );
 		wp_enqueue_script( 'ssa-admin-vendor', $this->plugin->url('admin-app/dist/static/js/chunk-vendors.js'), array( 'ssa-admin-manifest' ), Simply_Schedule_Appointments::VERSION, true );
 		wp_register_script( 'ssa-admin-app', $this->plugin->url('admin-app/dist/static/js/app.js'), array( 'ssa-admin-vendor' ), Simply_Schedule_Appointments::VERSION, true );
-		$dismissed_notices = $this->plugin->notices->get_dismissed_notices();
-		if ( count( $dismissed_notices ) ) {
-			$dismissed_notices = array_combine( $dismissed_notices, array_fill(0, count( $dismissed_notices ), true ) );
-		}
-		if ( empty( $dismissed_notices ) ) {
-			$dismissed_notices = array();
-		}
 
 		$pinned_notices = $this->plugin->notices->get_pinned_notices();
+		$error_notices = $this->plugin->error_notices->get_error_notices();
 
 		$settings = $this->plugin->settings->get();
 		$settings = $this->plugin->settings->remove_unauthorized_settings_for_current_user( $settings );
 
 		$appointment_types = $this->plugin->appointment_type_model->get_all_appointment_types();
+		$appointment_type_labels = $this->plugin->appointment_type_label_model->query();
 
 		wp_localize_script( 'ssa-admin-app', 'ssa',
 			$this->plugin->bootstrap->get_api_vars() );
-		wp_localize_script( 'ssa-admin-app', 'ssa_dismissed_notices', $dismissed_notices );
 		wp_localize_script( 'ssa-admin-app', 'ssa_pinned_notices', $pinned_notices );
+		wp_localize_script( 'ssa-admin-app', 'ssa_error_notices', $error_notices );
 		wp_localize_script( 'ssa-admin-app', 'ssa_settings', $settings );
 		wp_localize_script( 'ssa-admin-app', 'ssa_appointment_types', $appointment_types );
+		wp_localize_script( 'ssa-admin-app', 'ssa_appointment_type_labels', $appointment_type_labels );
 		wp_localize_script( 'ssa-admin-app', 'ssa_translations', $this->get_translations() );
 		wp_enqueue_script( 'ssa-admin-app' );
 

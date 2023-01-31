@@ -97,11 +97,46 @@ class SSA_Appointment_Type_Object {
 					return $this->data[$field];
 				}
 
-				ssa_debug_log( 10, 'Appointment Type Object (ID '. $this->id .') Invalid field: ' . $field );
 				if ( empty( $this->id ) ) {
 					return null;
 				}
 
+				if ( empty( $this->data['title'] ) && empty( $this->data['author_id'] ) && empty( $this->data['capacity'] ) ) {
+					// We have accidentally queried an appointment type ID that no longer exists, which will always end up in an exception
+
+					// Try to fix deleted appointment types for next time
+					ssa()->upgrade->maybe_fix_deleted_appointment_types();
+
+					if ( in_array( $field, array(
+						'author_id',
+					) ) ) {
+						return 0;
+					}
+
+					if ( in_array( $field, array(
+						'label_id',
+						'capacity',
+						'staff_capacity',
+					) ) ) {
+						return 1;
+					}
+
+					if ( in_array( $field, array(
+						'title',
+					) ) ) {
+						return __( '[Deleted Appointment Type]', 'simply-schedule-appointments' );
+					}
+
+					if ( in_array( $field, array(
+						'duration',
+					) ) ) {
+						return 60;
+					}
+					
+					return null; // we should return null to avoid a fatal exception being thrown
+				}
+
+				ssa_debug_log( 10, 'Appointment Type Object (ID '. $this->id .') Invalid field: ' . $field );
 				throw new Exception( 'Invalid ' . __CLASS__ . ' property: ' . $field );
 		}
 	}

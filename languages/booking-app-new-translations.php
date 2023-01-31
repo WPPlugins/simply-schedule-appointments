@@ -21,7 +21,9 @@
   'pageTitles' => 
   array (
     'book' => __( 'Enter your contact information', 'simply-schedule-appointments' ),
+    'customerInformation' => __( 'Enter your contact information', 'simply-schedule-appointments' ),
     'Booked' => __( 'Appointment booked', 'simply-schedule-appointments' ),
+    'confirmation' => __( 'Appointment booked', 'simply-schedule-appointments' ),
     'bookingDefault' => __( 'Select an appointment type', 'simply-schedule-appointments' ),
     'bookingForm' => __( 'Select an appointment type', 'simply-schedule-appointments' ),
     'formConfirm' => __( 'Appointment date selected', 'simply-schedule-appointments' ),
@@ -33,6 +35,7 @@
     'time' => __( 'Select a time', 'simply-schedule-appointments' ),
     'formTime' => __( 'Select a time', 'simply-schedule-appointments' ),
     'type' => __( 'Select an appointment type', 'simply-schedule-appointments' ),
+    'appointmentType' => __( 'Select an appointment type', 'simply-schedule-appointments' ),
     'view' => __( 'View your appointment', 'simply-schedule-appointments' ),
   ),
   'booking' => 
@@ -60,6 +63,7 @@
     'updateButton' => __( 'Update this appointment', 'simply-schedule-appointments' ),
     'checkAppointment' => __( 'Saving your appointment information', 'simply-schedule-appointments' ),
     'available' => __( 'Available: ', 'simply-schedule-appointments' ),
+    'redirecting' => __( 'Please wait while we redirect you', 'simply-schedule-appointments' ),
   ),
   'suggestFirstAvailable' => 
   array (
@@ -158,6 +162,7 @@
     ),
     'stripeLabel' => __( 'Book', 'simply-schedule-appointments' ),
     'paymentReceived' => __( 'Payment Received:', 'simply-schedule-appointments' ),
+    'paymentDue' => __( 'Payment Due:', 'simply-schedule-appointments' ),
     'paymentFailed' => __( 'Unable to process payment. Please try again.', 'simply-schedule-appointments' ),
     'paypalDelayHeader' => __( 'Things are taking longer than expected', 'simply-schedule-appointments' ),
     'paypalDelayText' => __( 'PayPal is taking a little longer than usual to process your payment. Don\'t worry - we\'ll hold your appointment time for you. This usually resolves within a few minutes, or in rare cases, a few hours. Once your payment is processed, you\'ll receive an email confirmation of this appointment. If you don\'t receive that, please get in touch.', 'simply-schedule-appointments' ),

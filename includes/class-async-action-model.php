@@ -100,6 +100,12 @@ class SSA_Async_Action_Model extends TD_Async_Action_Model {
 	public function process_endpoint( $request ) {
 		define( 'SSA_DOING_ASYNC', true );
 		$params = $request->get_params();
+		
+		if ( ! empty( $params[ 'delay' ] ) ) {
+			$delay = (int) sanitize_text_field( $params['delay'] );
+			sleep( $delay );
+		}
+
 		$params = shortcode_atts(
 			 array(
 				 'object_type' => '',
@@ -111,6 +117,9 @@ class SSA_Async_Action_Model extends TD_Async_Action_Model {
 		// TODO: narrow scope to only appointment type
 
 		$this->process();
+
+		// Call the runner() on wp_actionscheduler_actions
+		ssa_run_action_scheduler_queue();
 
 		return true;
 	}

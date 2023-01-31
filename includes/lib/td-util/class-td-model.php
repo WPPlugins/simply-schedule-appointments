@@ -165,6 +165,13 @@ abstract class TD_Model {
 		$data_before = $this->get( $row_id );
 		$data = apply_filters( $tag, $data, $data_before, $row_id, $data );
 
+		if ( ! empty( $data['error'] ) ) {
+			if ( ! current_user_can( 'ssa_manage_site_settings' ) && ! empty( $data['error']['admin_message'] ) ) {
+				unset( $data['error']['admin_message'] );
+			}
+			return $data;
+		}
+
 		$response = $this->db_update( $row_id, $data );
 
 		$tag = $this->namespace_wp_hook( 'after_update' );
@@ -187,8 +194,13 @@ abstract class TD_Model {
 	}
 
 	public function delete( $row_id = 0, $force_delete = false ) {
+
 		$tag = $this->namespace_wp_hook( 'before_delete' );
 		$row_id = apply_filters( $tag, $row_id, $force_delete );
+		
+		if( empty( $row_id ) && $row_id !== 0 ){
+			return;
+		}
 
 		$response = $this->db_delete( $row_id, $force_delete );
 
