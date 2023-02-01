@@ -99,6 +99,7 @@ class SSA_Error_Notices {
 	public function check_for_aiowps_6g_block_query() {
 		global $aiowps_firewall_config;
 		if ( empty( $aiowps_firewall_config ) || ! is_object( $aiowps_firewall_config ) ) {
+			$this->delete_error_notice('all_in_one_security_firewall_rules_block_query_strings');
 			return;
 		}
 
