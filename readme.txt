@@ -4,7 +4,7 @@ Donate link:       https://simplyscheduleappointments.com
 Tags:              appointments, booking, scheduling, booking calendar, appointment booking, schedule, coaching, booking system, booking plugin, consultations, time slots, calendly
 Requires at least: 5.1
 Tested up to:      6.1.9
-Stable tag:        1.6.4.9
+Stable tag:        1.6.4.10
 Requires PHP:      7.0
 License:           GPLv2
 License URI:       http://www.gnu.org/licenses/gpl-2.0.html
@@ -225,6 +225,9 @@ See our guide on [how to get started](https://simplyscheduleappointments.com/gui
 10. Final Confirmation on the Booking Form.
 
 == Changelog ==
+###1.6.4.10 ###
+* Fixed: label_id error affecting some servers
+
 ###1.6.4.6 ###
 * Fixed: Performance issue on sites with large number of WP users
 * Fixed: Stripe payment information not showing up after new Stripe API changes

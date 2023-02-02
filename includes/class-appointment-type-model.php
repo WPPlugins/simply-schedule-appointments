@@ -636,11 +636,26 @@ class SSA_Appointment_Type_Model extends SSA_Db_Model {
 		return $this->computed_schema;
 	}
 
-
+			
 	public function register_custom_routes() {
 		$namespace = $this->api_namespace.'/v' . $this->api_version;
 		$base = $this->get_api_base();
+		
+		// this endpoint is only meant for testing availability data - invalidates cache on each request
+		register_rest_route( $namespace, '/' . $base . '/(?P<id>[\d]+)/availability-refreshed', array(
+			array(
+				'methods'         => WP_REST_Server::READABLE,
+				'callback'        => array( $this, 'get_availability_refreshed' ),
+				'permission_callback' => array( $this, 'get_items_permissions_check' ),
+				'args'            => array(
+					'context'          => array(
+						'default'      => 'view',
+					),
+				),
+			),
+		) );
 
+		// endpoint below returns cached availability - recommended - more performant
 		register_rest_route( $namespace, '/' . $base . '/(?P<id>[\d]+)/availability', array(
 			array(
 				'methods'         => WP_REST_Server::READABLE,
@@ -868,6 +883,13 @@ class SSA_Appointment_Type_Model extends SSA_Db_Model {
 		);
 
 		return $response;
+	}
+
+	// only used for testing availability data in CI - invalidates cache
+	public function get_availability_refreshed( $request ) {
+		// invalidate caches
+		$this->plugin->availability_cache_invalidation->invalidate_everything();
+		return $this->get_availability($request);
 	}
 
 	public function get_availability( $request ) {

@@ -136,6 +136,11 @@ class SSA_Appointment_Type_Object {
 					return null; // we should return null to avoid a fatal exception being thrown
 				}
 
+				if ( $field === 'label_id' ) {
+					ssa_debug_log( 10, 'Appointment Type Object (ID '. $this->id .') missing label_id' );
+					return 1; // let's avoid fatal errors until we figure out what's going on here (seems to be affecting SQL Server installations)
+				}
+
 				ssa_debug_log( 10, 'Appointment Type Object (ID '. $this->id .') Invalid field: ' . $field );
 				throw new Exception( 'Invalid ' . __CLASS__ . ' property: ' . $field );
 		}
