@@ -30,6 +30,7 @@ class SSA_Upgrade {
 		'6.1.5', // Populate the new appt type labels table
 		'6.4.3', // Maybe fix appt type label id equal to zero
 		'6.4.5', // Fix missing appointment types
+		'6.4.9', // Handle upgrade to new class-error-notices logic
 	);
 
 	/**
@@ -945,6 +946,13 @@ class SSA_Upgrade {
 	}
 
 	public function maybe_fix_deleted_appointment_types() {
+		static $has_already_run_once_during_this_php_execution = false;
+		if ( $has_already_run_once_during_this_php_execution ) {
+			return; // this prevents an infinite loop since this function queries, which calls prepare_for_response(), which in turn may call this function again
+			// There is still a problem if we end up here, but this prevents a fatal error
+		}
+		$has_already_run_once_during_this_php_execution = true;
+
 		$orphaned_appointments = $this->plugin->appointment_model->query( array( 
 			'number' => -1, 
 			'append_where_sql' => " AND `appointment_type_id` NOT IN( SELECT `id` FROM " . $this->plugin->appointment_type_model->get_table_name() . " )",
@@ -1044,5 +1052,20 @@ class SSA_Upgrade {
 		}	
 
 
+	}
+
+	/**
+	 * Clear ssa_error_notices array since the old format of the stored errors has changed from indexed array to associative array
+	 *
+	 * @param string $from_version
+	 * @return void
+	 */
+	public function migrate_to_version_6_4_9( $from_version ) {
+		$errors = get_option( 'ssa_error_notices', array() );
+
+		if( ! empty( $errors ) ) {
+			update_option( 'ssa_error_notices', array() );
+		}
+		$this->record_version( '6.4.9' );
 	}
 }

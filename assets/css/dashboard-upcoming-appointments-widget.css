@@ -35,6 +35,10 @@
 	gap: 0px;
 }
 
+#ssa-dashboard-upcoming-appointments-widget .ssa-upcoming-appointment .md-list-text-container p {
+	margin-right: 10px;
+}
+
 #ssa-dashboard-upcoming-appointments-widget .ssa-upcoming-appointment-links a:not(:first-child) {
 	border-left: 2px solid lightgray;
 	padding-left: 4px;

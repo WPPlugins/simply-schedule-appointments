@@ -308,8 +308,8 @@ class SSA_Appointment_Object {
 	}
 
 
-	public function get_label_id(){
-		return $this->get_appointment_type()->label_id;
+	public function get_label_id() {
+		return ssa()->appointment_type_model->get_label_id_for_appointment_type_id( $this->appointment_type_id );
 	}
 
 	public function get_staff_members() {

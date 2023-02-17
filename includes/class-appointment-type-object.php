@@ -442,7 +442,7 @@ class SSA_Appointment_Type_Object {
 		$developer_settings = ssa()->developer_settings->get();
 		if ( empty( $developer_settings['display_capacity_available'] ) ) {		
 			// if we are showing the exact number of slots left, then we can't use this shortcut
-			if ( $this->__get( 'capacity' ) > count( $appointments ) ) {
+			if ( $this->__get( 'capacity' ) - 1 > count( $appointments ) ) {
 				// Skip appointment schedule calculation if total appointments are less than capacity.
 				// For example, capacity is 100 but we only found 90 appointments in this period range
 				return $schedule;

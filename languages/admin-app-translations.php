@@ -805,6 +805,8 @@
         'admin_email' => __( 'The appointment admin email', 'simply-schedule-appointments' ),
         'instructions' => __( 'The optional customer instructions associated with the selected appointment type.', 'simply-schedule-appointments' ),
         'Appointment.AppointmentType.title' => __( 'The title of the selected appointment type', 'simply-schedule-appointments' ),
+        'Appointment.web_meeting_url' => __( 'The URL of the virtual meeting for the appointment', 'simply-schedule-appointments' ),
+        'Appointment.web_meeting_password' => __( 'The password required to access the virtual meeting', 'simply-schedule-appointments' ),
         'Appointment.customer_information_summary' => __( 'Summary of the customer information fields for the appointment type', 'simply-schedule-appointments' ),
         'Appointment.customer_information.Name' => __( 'The customer\'s name', 'simply-schedule-appointments' ),
         'Appointment.date_timezone' => __( 'The admin timezone set in general settings', 'simply-schedule-appointments' ),
@@ -912,6 +914,7 @@
         'addNew' => __( 'Add new team member', 'simply-schedule-appointments' ),
         'create' => __( 'Create team member', 'simply-schedule-appointments' ),
         'saved' => __( 'Changes saved', 'simply-schedule-appointments' ),
+        'manageTeamMembers' => __( 'Manage team members', 'simply-schedule-appointments' ),
       ),
       'appointment' => 
       array (
@@ -1105,7 +1108,7 @@
       'accentColor' => __( 'Accent color', 'simply-schedule-appointments' ),
       'backgroundColor' => __( 'Background color', 'simply-schedule-appointments' ),
       'contrast' => __( 'Contrast mode', 'simply-schedule-appointments' ),
-      'contrastHelper' => __( 'Enable contrast mode if you\'re using a dark background color', 'simply-schedule-appointments' ),
+      'contrastHelper' => __( 'Only enable this mode if your website has a dark background color (all black with white text, for example)', 'simply-schedule-appointments' ),
       'font' => __( 'Font family', 'simply-schedule-appointments' ),
       'padding' => __( 'Padding', 'simply-schedule-appointments' ),
       'reset' => __( 'Reset to default', 'simply-schedule-appointments' ),

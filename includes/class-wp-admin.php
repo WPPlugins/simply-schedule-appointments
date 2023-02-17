@@ -73,6 +73,11 @@ class SSA_Wp_Admin {
 			wp_redirect( $this->url( '/ssa/support' ) );
 			exit;
 		}
+
+		if ( !empty( $_GET['page'] ) && $_GET['page'] === 'simply-schedule-appointments-team' ) {
+			wp_redirect( $this->url( '/ssa/settings/staff/all' ) );
+			exit;
+		}
 	}
 
 	public function url( $path='' ) {
@@ -183,6 +188,17 @@ class SSA_Wp_Admin {
 				'simply-schedule-appointments-types',
 				array( $this, 'render_admin_page' )
 			);
+
+			if( class_exists( 'SSA_Staff' ) && $this->plugin->settings_installed->is_enabled( 'staff' ) ) {
+				add_submenu_page(
+					'simply-schedule-appointments',
+					__('Team', 'simply-schedule-appointments' ),
+					__('Team', 'simply-schedule-appointments' ),
+					'ssa_manage_staff',
+					'simply-schedule-appointments-team',
+					array( $this, 'render_admin_page' )
+				);
+			}
 
 			add_submenu_page(
 				'simply-schedule-appointments',

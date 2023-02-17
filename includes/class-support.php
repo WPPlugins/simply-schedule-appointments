@@ -534,10 +534,13 @@ class SSA_Support {
 		$this->plugin->appointment_model->create_table();
 		$this->plugin->appointment_meta_model->create_table();
 		$this->plugin->appointment_type_model->create_table();
+		$this->plugin->appointment_type_label_model->create_table();
 		$this->plugin->availability_model->create_table();
 		$this->plugin->availability_external_model->create_table();
 		$this->plugin->async_action_model->create_table();
 		$this->plugin->payment_model->create_table();
+		$this->plugin->revision_model->create_table();
+		$this->plugin->revision_meta_model->create_table();
 
 
 		wp_redirect( $this->plugin->wp_admin->url(), $status = 302);

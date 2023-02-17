@@ -16,7 +16,15 @@ $date_format           = SSA_Utils::localize_default_date_strings( 'F j, Y g:i a
 		<?php else : ?>
 			<?php
 			foreach ( $upcoming_appointments as $upcoming_appointment ) :
+				$appointment_obj = new SSA_Appointment_Object( $upcoming_appointment['id'] );
 				$upcoming_appointment_type = new SSA_Appointment_Type_Object( $upcoming_appointment['appointment_type_id'] );
+
+				$members_names = array();
+				if ( $appointment_obj->get_staff_members() ){
+					foreach (  $appointment_obj->get_staff_members() as $member){
+						$members_names[] = $member->name;
+					}
+				}
 				$label= $upcoming_appointment_type->data['label'];
 				?>
 				<li class="ssa-upcoming-appointment">
@@ -36,7 +44,12 @@ $date_format           = SSA_Utils::localize_default_date_strings( 'F j, Y g:i a
 								echo ' ' . $upcoming_appointment_type->get_title();
 							}
 							?>
-
+						<!-- Appointment team members -->
+							<?php
+							if ( filter_var( $atts['team_members_displayed'], FILTER_VALIDATE_BOOLEAN ) && ! empty( $members_names ) ) {
+								echo ' with ' . join( ', ', $members_names );
+							}
+							?>
 						</p>
 						<!-- Appointment Time -->
 						<p>

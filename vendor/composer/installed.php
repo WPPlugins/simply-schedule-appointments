@@ -5,7 +5,7 @@
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
-        'reference' => '6d53194c483e32d09a516cfc721f1d5bc34b98ec',
+        'reference' => '85605be61d732296f57b986dcc7625b0e7228ca3',
         'name' => '__root__',
         'dev' => true,
     ),
@@ -16,7 +16,7 @@
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
-            'reference' => '6d53194c483e32d09a516cfc721f1d5bc34b98ec',
+            'reference' => '85605be61d732296f57b986dcc7625b0e7228ca3',
             'dev_requirement' => false,
         ),
         'cakephp/chronos' => array(

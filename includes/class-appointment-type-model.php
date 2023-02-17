@@ -15,7 +15,7 @@ use League\Period\Period;
  */
 class SSA_Appointment_Type_Model extends SSA_Db_Model {
 	protected $slug = 'appointment_type';
-	protected $version = '2.6.3'; //
+	protected $version = '2.7.1';
 
 	/**
 	 * Parent plugin class.
@@ -116,18 +116,6 @@ class SSA_Appointment_Type_Model extends SSA_Db_Model {
 			'mysql_extra' => '',
 			'cache_key' => false,
 		),
-		'location' => array(
-			'field' => 'location',
-			'label' => 'Location',
-			'default_value' => false,
-			'format' => '%s',
-			'mysql_type' => 'TINYTEXT',
-			'mysql_length' => false,
-			'mysql_unsigned' => false,
-			'mysql_allow_null' => false,
-			'mysql_extra' => '',
-			'cache_key' => false,
-		),
 		'description' => array(
 			'field' => 'description',
 			'label' => 'Description',
@@ -157,8 +145,8 @@ class SSA_Appointment_Type_Model extends SSA_Db_Model {
 			'label' => 'Label',
 			'default_value' => false,
 			'format' => '%s',
-			'mysql_type' => 'VARCHAR',
-			'mysql_length' => '16',
+			'mysql_type' => 'TINYTEXT',
+			'mysql_length' => false,
 			'mysql_unsigned' => false,
 			'mysql_allow_null' => false,
 			'mysql_extra' => '',
@@ -205,8 +193,8 @@ class SSA_Appointment_Type_Model extends SSA_Db_Model {
 			'label' => 'Capacity Type',
 			'default_value' => 'individual',
 			'format' => '%s',
-			'mysql_type' => 'VARCHAR',
-			'mysql_length' => '16',
+			'mysql_type' => 'TINYTEXT',
+			'mysql_length' => false,
 			'mysql_unsigned' => false,
 			'mysql_allow_null' => false,
 			'mysql_extra' => '',
@@ -334,8 +322,8 @@ class SSA_Appointment_Type_Model extends SSA_Db_Model {
 			'label' => 'Availability Type',
 			'default_value' => 'available_blocks',
 			'format' => '%s',
-			'mysql_type' => 'VARCHAR',
-			'mysql_length' => '32',
+			'mysql_type' => 'TINYTEXT',
+			'mysql_length' => false,
 			'mysql_unsigned' => false,
 			'mysql_allow_null' => false,
 			'mysql_extra' => '',
@@ -399,8 +387,8 @@ class SSA_Appointment_Type_Model extends SSA_Db_Model {
 			'description' => 'Localized: Invitees will see your availability in their time zone. Recommended for virtual meetings. Locked: Invitees will see your availability in a specific time zone. Recommended for in-person meetings.',
 			'default_value' => false,
 			'format' => '%s',
-			'mysql_type' => 'VARCHAR',
-			'mysql_length' => '16',
+			'mysql_type' => 'TINYTEXT',
+			'mysql_length' => false,
 			'mysql_unsigned' => false,
 			'mysql_allow_null' => false,
 			'mysql_extra' => '',
@@ -412,8 +400,8 @@ class SSA_Appointment_Type_Model extends SSA_Db_Model {
 			'description' => 'Default layout to use for this appointment type',
 			'default_value' => 'week',
 			'format' => '%s',
-			'mysql_type' => 'VARCHAR',
-			'mysql_length' => '16',
+			'mysql_type' => 'TINYTEXT',
+			'mysql_length' => false,
 			'mysql_unsigned' => false,
 			'mysql_allow_null' => false,
 			'mysql_extra' => '',
@@ -1095,4 +1083,16 @@ class SSA_Appointment_Type_Model extends SSA_Db_Model {
 		), 200 );
 	}
 
+	public function get_label_id_for_appointment_type_id( $appointment_type_id ) {
+		static $map_appointment_type_ids_to_label_ids = array();
+		if ( isset( $map_appointment_type_ids_to_label_ids[$appointment_type_id] ) ) {
+			return $map_appointment_type_ids_to_label_ids[$appointment_type_id];
+		}
+
+		$appointment_type = new SSA_Appointment_Type_Object( $appointment_type_id );
+		$label_id = $appointment_type->label_id;
+		$map_appointment_type_ids_to_label_ids[$appointment_type_id] = $label_id;
+
+		return $label_id;
+	}
 }

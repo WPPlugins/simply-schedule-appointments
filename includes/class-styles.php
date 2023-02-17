@@ -42,6 +42,11 @@ class SSA_Styles {
 
 	}
 
+	public function get_transparency( $rgb_string){
+		sscanf( $rgb_string, 'rgba(%d,%d,%d,%f)', $r, $g, $b, $a );
+		return $a;
+	}
+
 	public function get_contrast_ratio( $rgb_string ) {
 		sscanf( $rgb_string, 'rgba(%d,%d,%d,%f)', $r, $g, $b, $a );
 		$L1 = 0.2126 * pow( $r / 255, 2.2 ) +
@@ -50,6 +55,10 @@ class SSA_Styles {
 		$L2 = 0.2126 * pow( 0 / 255, 2.2 ) +
 		0.7152 * pow( 0 / 255, 2.2 ) +
 		0.0722 * pow( 0 / 255, 2.2 );
+
+		// avoid division by zero fatal error
+		$a = $a == 0 ? 0.00001 : $a;
+
 		// Adjust value for opacity
 		$L1 = $L1 / $a;
 		$L2 = $L2 / $a;

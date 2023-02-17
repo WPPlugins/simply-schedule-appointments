@@ -219,7 +219,14 @@ class SSA_Settings_Installed extends SSA_Settings_Schema {
 		return false;
 	}
 
-	public function is_enabled( $slug ) {
+	public function is_enabled( $slug = '' ) {
+		if ( empty( $slug ) ) {
+			$var = 'SSA_Warning: Missing argument 1 for is_enabled() in class SSA_Settings_Installed';
+			$debug_level = 10;
+			ssa_debug_log($var, $debug_level );
+			return false;
+		}
+
 		if ( ! $this->is_installed( $slug ) ) {
 			return false;
 		}

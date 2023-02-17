@@ -146,6 +146,10 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 				'model'       => $this->plugin->payment_model,
 				'foreign_key' => 'appointment_id',
 			),
+			'Revision' => array(
+				'model' => $this->plugin->revision_model,
+				'foreign_key' => 'appointment_id',
+			),
 		);
 	}
 

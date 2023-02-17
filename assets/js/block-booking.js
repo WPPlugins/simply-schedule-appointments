@@ -33,10 +33,6 @@ registerBlockType("ssa/booking", {
 			apptTypeOptions[key] = ssaAppointmentTypes[key]
 		});
 
-		if(!props.attributes.type.length && !props.attributes.types.length && !props.attributes.label.length){
-			props.setAttributes({ types: Object.keys(apptTypeOptions) });
-		}
-
 		function onCheckChange(isChecked) {
 			let element = this.valueOf()
 			if(isChecked){

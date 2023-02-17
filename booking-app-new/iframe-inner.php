@@ -152,7 +152,11 @@ function ssa_get_language_attributes( $doctype = 'html' ) {
 
       $ssa_styles = wp_parse_args( $styles_params, $ssa_styles );
 
-      /* Use luminosity contrast to determine if the accent color should have black or white text */
+	  /* Use luminosity contrast of iframe background color to determine if the headings text color should be black or white */
+	  $iframe_bg_contrast_ratio = $ssa->styles->get_contrast_ratio( $ssa_styles['background'] );
+	  $iframe_bg_transparency = $ssa->styles->get_transparency( $ssa_styles['background'] );
+
+	  /* Use luminosity contrast of accent color to determine if the accent color - book-day & time-select elements - should have black or white text */
       $contrast_ratio = $ssa->styles->get_contrast_ratio( $ssa_styles['accent_color'] );
 
       // Set accent contrast based on luminosity of the color
@@ -261,7 +265,8 @@ function ssa_get_language_attributes( $doctype = 'html' ) {
 
 
       /* Contrast Mode */
-      <?php if ( $ssa_styles['contrast']) : ?>
+      /* show text in white if: background has enough contrast, or admin is using a somewhat transparent background color and has turned on contrast mode */
+      <?php if (( $iframe_bg_contrast_ratio < 10 && $iframe_bg_transparency >= 0.8 ) || ( $ssa_styles['contrast'] && $iframe_bg_transparency < 0.8 ) ) : ?>
         html body,
         html body.md-theme-default {
           color: white;

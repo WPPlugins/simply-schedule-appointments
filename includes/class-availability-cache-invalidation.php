@@ -40,7 +40,7 @@ class SSA_Availability_Cache_Invalidation {
 	 * @since  4.0.1
 	 */
 	public function hooks() {
-		add_action( 'ssa/settings/general/updated', array( $this, 'invalidate_global_setting' ), 1000, 2 );
+		add_action( 'ssa/settings/global/updated', array( $this, 'invalidate_global_setting' ), 1000, 2 );
 		add_action( 'ssa/settings/blackout_dates/updated', array( $this, 'invalidate_global_setting' ), 1000, 2 );
 		add_action( 'ssa/settings/advanced_scheduling/updated', array( $this, 'invalidate_global_setting' ), 1000, 2 );
 		add_action( 'ssa/settings/google_calendar/updated', array( $this, 'invalidate_global_setting' ), 1000, 2 );

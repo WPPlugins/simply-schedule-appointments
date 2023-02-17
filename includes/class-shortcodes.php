@@ -363,7 +363,7 @@ class SSA_Shortcodes {
 
 			'suggest_first_available' => '',
 			'suggest_first_available_within_minutes' => '',
-			
+			'flow'					  => '',
 			'version'                 => '',
 
 			'accent_color'            => '',
@@ -644,6 +644,7 @@ class SSA_Shortcodes {
 
 				'web_meeting_url'            => true,
 				'appointment_type_displayed' => false,
+				'team_members_displayed' 	 => true,
 			),
 			$atts,
 			'ssa_admin_upcoming_appointments'
