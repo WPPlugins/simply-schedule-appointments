@@ -15,7 +15,7 @@ use League\Period\Period;
  */
 class SSA_Appointment_Type_Model extends SSA_Db_Model {
 	protected $slug = 'appointment_type';
-	protected $version = '2.7.1';
+	protected $version = '2.7.3';
 
 	/**
 	 * Parent plugin class.
@@ -193,8 +193,8 @@ class SSA_Appointment_Type_Model extends SSA_Db_Model {
 			'label' => 'Capacity Type',
 			'default_value' => 'individual',
 			'format' => '%s',
-			'mysql_type' => 'TINYTEXT',
-			'mysql_length' => false,
+			'mysql_type' => 'VARCHAR',
+			'mysql_length' => '10',
 			'mysql_unsigned' => false,
 			'mysql_allow_null' => false,
 			'mysql_extra' => '',
@@ -322,8 +322,8 @@ class SSA_Appointment_Type_Model extends SSA_Db_Model {
 			'label' => 'Availability Type',
 			'default_value' => 'available_blocks',
 			'format' => '%s',
-			'mysql_type' => 'TINYTEXT',
-			'mysql_length' => false,
+			'mysql_type' => 'VARCHAR',
+			'mysql_length' => '16',
 			'mysql_unsigned' => false,
 			'mysql_allow_null' => false,
 			'mysql_extra' => '',
@@ -400,8 +400,8 @@ class SSA_Appointment_Type_Model extends SSA_Db_Model {
 			'description' => 'Default layout to use for this appointment type',
 			'default_value' => 'week',
 			'format' => '%s',
-			'mysql_type' => 'TINYTEXT',
-			'mysql_length' => false,
+			'mysql_type' => 'VARCHAR',
+			'mysql_length' => '16',
 			'mysql_unsigned' => false,
 			'mysql_allow_null' => false,
 			'mysql_extra' => '',
