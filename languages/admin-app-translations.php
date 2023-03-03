@@ -826,6 +826,8 @@
         'refund_policy' => __( 'The refund policy of the selected appointment type', 'simply-schedule-appointments' ),
         'add_to_calendar_link.ics' => __( 'The link to add the appointment to your calendar via an .ics file.', 'simply-schedule-appointments' ),
         'add_to_calendar_link.gcal' => __( 'The link to add the appointment to your Google Calendar.', 'simply-schedule-appointments' ),
+        'cancelation_note' => __( 'An optional note added when canceling the appointment', 'simply-schedule-appointments' ),
+        'canceled_by_name' => __( 'The name of the user who canceled the appointment', 'simply-schedule-appointments' ),
       ),
       'triggers' => 
       array (
@@ -1542,6 +1544,8 @@
     'cancelConfirm' => __( 'Cancel this appointment?', 'simply-schedule-appointments' ),
     'cancelConfirmOk' => __( 'Cancel appointment', 'simply-schedule-appointments' ),
     'cancelConfirmCancel' => __( 'Keep appointment', 'simply-schedule-appointments' ),
+    'cancelationNote' => __( 'Cancelation note', 'simply-schedule-appointments' ),
+    'visibleToCustomers' => __( 'This note will be visible to your customers.', 'simply-schedule-appointments' ),
     'markAsAbandonConfirm' => __( 'Abandon this appointment?', 'simply-schedule-appointments' ),
     'markAsAbandonconfirmOK' => __( 'Abandon appointment', 'simply-schedule-appointments' ),
     'markAsBookedConfirm' => __( 'Mark this appointment as booked?', 'simply-schedule-appointments' ),

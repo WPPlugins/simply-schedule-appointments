@@ -989,7 +989,7 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 				array(
 					'methods'             => WP_REST_Server::CREATABLE,
 					'callback'            => array( $this, 'update_item_meta' ),
-					'permission_callback' => '__return_false',
+					'permission_callback' => array( $this, 'get_item_permissions_check' ),
 					'args'                => array(
 						'context' => array(
 							'default' => 'view',
@@ -1428,7 +1428,7 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 				continue;
 			}
 
-			$meta_keys_and_values[ $key ] = esc_attr( $value );
+			$meta_keys_and_values[ $key ] = esc_attr( trim( $value ) );
 		}
 
 		$this->update_metas( $appointment_id, $meta_keys_and_values );

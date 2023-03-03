@@ -31,6 +31,7 @@ class SSA_Upgrade {
 		'6.4.3', // Maybe fix appt type label id equal to zero
 		'6.4.5', // Fix missing appointment types
 		'6.4.9', // Handle upgrade to new class-error-notices logic
+		'6.5.1', // Add cancelation_note to the admin and customers canceled notifications
 	);
 
 	/**
@@ -1068,4 +1069,66 @@ class SSA_Upgrade {
 		}
 		$this->record_version( '6.4.9' );
 	}
+
+	/**
+	 * Add {{ cancelation_note }} to the customer and admin canceled notifications
+	 *
+	 * @param string $from_version
+	 * @return void
+	 */
+	public function migrate_to_version_6_5_1( $from_version ) {
+
+		$notifications_settings = $this->plugin->notifications_settings->get();
+
+		if ( empty( $notifications_settings['notifications'] ) ) {
+			$this->record_version( '6.5.1' );
+			return;
+		}
+
+		foreach( $notifications_settings['notifications'] as $key => $notification ) {
+			
+			if( $notification['trigger'] === 'appointment_canceled' && $notification['type'] === 'email' ) {
+
+				$message = $notification['message'];
+
+				if ( empty( $message ) ) {
+					continue;
+				}
+
+				$pattern = '/has been canceled\s*\<\/p>/i';
+
+				$is_matching = preg_match($pattern, $message);
+				
+				if ( $is_matching ) {
+					$message = preg_replace_callback( $pattern, function( $matches ) {
+						return $matches[0] . 
+						'{% if cancelation_note %}' .
+						'<p>' .
+						'{% if canceled_by_name %} {{ canceled_by_name }} ' . __( 'left a note', 'simply-schedule-appointments' ) . ': {% else %}' . __( 'Note', 'simply-schedule-appointments' ) . ': {% endif %}' .
+						'{{ cancelation_note }} </p>' .
+						'{% endif %}';
+
+					}, $message );
+
+				} else {
+					$message .= 
+					'{% if cancelation_note %}' .
+					'<p>' .
+					'{% if canceled_by_name %} {{ canceled_by_name }} ' . __( 'left a note', 'simply-schedule-appointments' ) . ': {% else %}' . __( 'Note', 'simply-schedule-appointments' ) . ': {% endif %}' .
+					'{{ cancelation_note }} </p>' .
+					'{% endif %}';
+
+				}
+
+				$notifications_settings['notifications'][$key]['message'] = $message;
+			}
+
+		}
+		
+		$this->plugin->notifications_settings->update( $notifications_settings );
+
+		$this->record_version( '6.5.1' );
+
+	}
+
 }

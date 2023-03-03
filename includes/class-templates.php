@@ -265,11 +265,13 @@ class SSA_Templates {
 		}
 
 		// Include booking page variables
-		$meta = $this->plugin->appointment_model->get_metas( (int)$vars['appointment_id'], array( 'booking_url', 'booking_post_id', 'booking_title' ) );
+		$meta = $this->plugin->appointment_model->get_metas( (int)$vars['appointment_id'], array( 'booking_url', 'booking_post_id', 'booking_title', 'cancelation_note', 'canceled_by_user_id' ) );
 
 		$vars['booking_url'] = isset( $meta['booking_url'] ) ? $meta['booking_url'] : null;
 		$vars['booking_post_id'] = isset( $meta['booking_post_id'] ) ? $meta['booking_post_id'] : null;
 		$vars['booking_title'] = isset( $meta['booking_title'] ) ? $meta['booking_title'] : null;
+		$vars['cancelation_note'] = isset( $meta['cancelation_note'] ) ? $meta['cancelation_note'] : null;
+		$vars['canceled_by_name'] = isset( $meta['canceled_by_user_id'] ) ? $this->get_canceled_by_name( $meta['canceled_by_user_id'] ) :  null;
 		$vars['location'] = isset($vars['Appointment']['web_meeting_url'] ) ? $vars['Appointment']['web_meeting_url'] : '';
 
 		// List of attendees
@@ -527,6 +529,43 @@ class SSA_Templates {
 		);
 
 		return $string;
+	}
+
+	/**
+	 * Having the user_id check if it's a staff member and return its display name
+	 * Otherwise use get_userdata wp function to get the user name from the users table
+	 *
+	 * @param string $user_id
+	 * @return string
+	 */
+	public function get_canceled_by_name( $user_id = null ){
+		if( empty( $user_id ) ) {
+			return __( 'A logged out user', 'simply-schedule-appointments' );
+		}
+
+		// Check if who canceled is a staff member
+		if( class_exists( 'SSA_Staff_Model' ) ) {
+			$staff_id = $this->plugin->staff_model->get_staff_id_for_user_id( $user_id );
+
+			if( ! empty( $staff_id ) ) {
+				$staff = new SSA_Staff_Object( $staff_id );
+				return $staff->display_name;
+			}
+		}
+
+		// Try get the display name from the wp users table or the user_login(username)
+		$userdata = get_userdata( $user_id );
+
+		if( ! empty( $userdata ) &&  ! empty( $userdata->display_name ) ) {
+			return $userdata->display_name;
+		} 
+		
+		if( ! empty( $userdata ) && ! empty( $userdata->user_login )  ) {
+			return $userdata->user_login;
+		} 
+
+		return __( 'A logged out user', 'simply-schedule-appointments' ); // Just in case but we shouldn't really reach this far
+		
 	}
 
 

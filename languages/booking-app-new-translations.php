@@ -79,6 +79,7 @@
     'cancelConfirm' => __( 'Are you sure you want to cancel?', 'simply-schedule-appointments' ),
     'cancelConfirmCancel' => __( 'Keep Appointment', 'simply-schedule-appointments' ),
     'cancelConfirmOkay' => __( 'Cancel Appointment', 'simply-schedule-appointments' ),
+    'cancelationNote' => __( 'Cancelation Note', 'simply-schedule-appointments' ),
     'past' => __( 'This appointment is in the past. It cannot be edited.', 'simply-schedule-appointments' ),
     'canceled' => __( 'This appointment has been canceled', 'simply-schedule-appointments' ),
     'reschedule' => __( 'Reschedule', 'simply-schedule-appointments' ),
