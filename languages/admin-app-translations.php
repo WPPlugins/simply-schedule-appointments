@@ -1627,6 +1627,7 @@
       'filterClose' => __( 'Close filters', 'simply-schedule-appointments' ),
       'export' => __( 'Export', 'simply-schedule-appointments' ),
       'exportTip' => __( 'Export visible appointments', 'simply-schedule-appointments' ),
+      'subscribe' => __( 'Subscribe to calendar', 'simply-schedule-appointments' ),
       'timeLabel' => __( 'Display upcoming or past appointments', 'simply-schedule-appointments' ),
       'typesAndLabels' => __( 'Appointment Types & Labels', 'simply-schedule-appointments' ),
       'selectAllTypes' => __( 'Select all appointment types with label', 'simply-schedule-appointments' ),
@@ -1638,6 +1639,12 @@
       'statusLabel' => __( 'Appointment Status', 'simply-schedule-appointments' ),
       'reset' => __( 'Reset filters', 'simply-schedule-appointments' ),
       'title' => __( 'Appointment Filters', 'simply-schedule-appointments' ),
+      'modal' => 
+      array (
+        'title' => __( 'Your Calendar Subscription URL', 'simply-schedule-appointments' ),
+        'instructions' => __( 'Paste this link in any iCalendar compatible application to sync your appointments.', 'simply-schedule-appointments' ),
+        'urlCopied' => __( 'ICS link copied to clipboard', 'simply-schedule-appointments' ),
+      ),
     ),
     'group' => 
     array (

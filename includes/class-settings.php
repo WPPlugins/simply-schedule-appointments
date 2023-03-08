@@ -126,8 +126,13 @@ class SSA_Settings {
 			}
 			
 			foreach ($module_settings as $field_slug => $module_setting_value) {
-				$module_settings_slug = $module_slug.'_settings';
+				if ( 'global' === $module_slug ) {
+					$module_settings_slug = 'settings_global';
+				} else {
+					$module_settings_slug = $module_slug.'_settings';
+				}
 				$module_schema = $this->plugin->$module_settings_slug->get_schema();
+				$computed_schema = $this->plugin->$module_settings_slug->get_computed_schema();
 
 				if ( empty( $module_schema['fields'] ) ) {
 					continue;
@@ -135,6 +140,11 @@ class SSA_Settings {
 
 					if ( ! empty( $module_schema['fields'][$field_slug]['required_capability'] ) ) {
 						if ( ! current_user_can( $module_schema['fields'][$field_slug]['required_capability'] ) ) {
+							unset( $settings[$module_slug][$field_slug] );
+						}
+					}
+					if ( ! empty( $computed_schema['fields'][$field_slug]['required_capability'] ) ) {
+						if ( ! current_user_can( $computed_schema['fields'][$field_slug]['required_capability'] ) ) {
 							unset( $settings[$module_slug][$field_slug] );
 						}
 					}

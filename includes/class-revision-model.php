@@ -384,24 +384,32 @@ class SSA_Revision_Model extends SSA_Db_Model {
 		);
 	}
 
-	public function insert_revision_appointment_after_insert( $appointment_id, $appointment_data, $data_before = null ) {
-
-		if ( isset( $appointment_data['status'] ) ) {
-
-			// to be able to access customer information concisely
-			// do not use for other fields, it will cause inconsistency!
-			$data = $data_before ? $data_before : $appointment_data;
+	public function insert_revision_appointment_after_insert( $appointment_id, $data_after, $data_before = null ) {
+		if ( isset( $data_after['status'] ) ) {
+			
+			// default customer information
+			$customer_information = [
+				'Name'=>'A logged out user',
+				'Email'=>'default@example.com'
+			];
+			
+			// extract needed customer information
+			if ( isset( $data_after['customer_information'] ) ) {
+				$customer_information = $data_after['customer_information'];
+			} elseif ( isset( $data_before['customer_information'] ) ) {
+				$customer_information = $data_before['customer_information'];
+			}
 
 			// below: hints for WP.org to pick up phrases for translation
 			// __( '{{ user }} changed the appointment status to {{ action }}', 'simply-schedule-appointments' );
 			$revision = array(
 				'result'         => 'success',
 				'appointment_id' => $appointment_id,
-				'action'         => $appointment_data['status'],
+				'action'         => $data_after['status'],
 				'action_summary' => '{{ user }} changed the appointment status to {{ action }}',
 				'summary_vars'   => array(
-					'user'   => isset( $data['customer_information']['Name'] ) ? $data['customer_information']['Name'] : 'A logged out user',
-					'action' => $appointment_data['status'],
+					'user'   => $customer_information['Name'],
+					'action' => $data_after['status'],
 				),
 				'context'        => 'booking',
 			);
@@ -414,7 +422,7 @@ class SSA_Revision_Model extends SSA_Db_Model {
 			// append appointment status changes
 			$status_meta = array(
 					'meta_key'          => 'status',
-					'meta_value'        => $appointment_data['status'],
+					'meta_value'        => $data_after['status'],
 			);
 			if ( isset( $data_before['status'] ) ) {
 				$status_meta['meta_value_before'] = $data_before['status'];
@@ -424,7 +432,7 @@ class SSA_Revision_Model extends SSA_Db_Model {
 			// append appointment raw data changes
 			$raw_data_meta = array(
 					'meta_key'          => 'raw_data',
-					'meta_value'        => $appointment_data,
+					'meta_value'        => $data_after,
 			);
 			if ( isset( $data_before ) ) {
 				$raw_data_meta['meta_value_before'] = $data_before;

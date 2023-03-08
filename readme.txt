@@ -4,7 +4,7 @@ Donate link:       https://simplyscheduleappointments.com
 Tags:              appointments, booking, scheduling, booking calendar, appointment booking, schedule, coaching, booking system, booking plugin, consultations, time slots, calendly
 Requires at least: 5.1
 Tested up to:      6.1.9
-Stable tag:        1.6.4.16
+Stable tag:        1.6.4.17
 Requires PHP:      7.0
 License:           GPLv2
 License URI:       http://www.gnu.org/licenses/gpl-2.0.html
@@ -225,6 +225,12 @@ See our guide on [how to get started](https://simplyscheduleappointments.com/gui
 10. Final Confirmation on the Booking Form.
 
 == Changelog ==
+###1.6.4.17 ###
+* Added: Ability to dynamically export to ICS subscription feed
+* Added: Gravity Forms merge tags for time/date formats
+* Fixed: iFrame resizing incorrectly within Gravity Forms
+* Fixed: Booking form cut off in some themes
+
 ###1.6.4.16 ###
 * Added: Admins can now leave a note when canceling an appointment
 * Fixed: Edge case where user could accidentally select a much longer duration than intended

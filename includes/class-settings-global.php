@@ -148,7 +148,7 @@ class SSA_Settings_Global extends SSA_Settings_Schema {
 		}
 
 		$this->computed_schema = array(
-			'version' => '2017-08-08',
+			'version' => '2023-02-20',
 			'fields' => array(
 				'date_format_moment' => array(
 					'name' => 'date_format_moment',
@@ -170,6 +170,12 @@ class SSA_Settings_Global extends SSA_Settings_Schema {
 					// 'set_function' => array( 'SSA_Utils', 'moment_to_php_format' ),
 					// 'set_result_path' => 'time_format',
 				),
+				'public_read_access_token' => array(
+					'name' => 'public_read_access_token', 
+					'get_function' => array( 'SSA_Utils', 'site_unique_hash' ),	
+					'get_input' => 'public_read_access_token',
+					'required_capability' => 'ssa_manage_others_appointments',
+				), 
 				// 'booking_post_permalink' => array(
 				// 	'name' => 'booking_post_permalink',
 

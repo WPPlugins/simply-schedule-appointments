@@ -1151,8 +1151,14 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 		if ( current_user_can( 'ssa_manage_appointments' ) ) {
 			return true;
 		}
+		$settings = ssa()->settings->get();
 
 		$params = $request->get_params();
+
+		if ( ! empty( $params['token'] ) && $params['token'] == $settings['global']['public_read_access_token'] ) {
+			return true;
+		}
+
 		if ( true === parent::get_item_permissions_check( $request ) ) {
 			return true;
 		}

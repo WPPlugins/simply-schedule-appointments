@@ -3,7 +3,7 @@
  * Plugin Name: Simply Schedule Appointments
  * Plugin URI:  https://simplyscheduleappointments.com
  * Description: Easy appointment scheduling
- * Version:     1.6.4.16
+ * Version:     1.6.4.17
  * Requires PHP: 7.2
  * Author:      N Squared
  * Author URI:  http://nsqua.red
@@ -15,7 +15,7 @@
  * @link    https://simplyscheduleappointments.com
  *
  * @package Simply_Schedule_Appointments
- * @version 1.6.4.16
+ * @version 1.6.4.17
  *
  * Built using generator-plugin-wp (https://github.com/WebDevStudios/generator-plugin-wp)
  */
@@ -83,7 +83,7 @@ final class Simply_Schedule_Appointments {
 	 * @var    string
 	 * @since  0.0.0
 	 */
-	const VERSION = '1.6.4.16';
+	const VERSION = '1.6.4.17';
 
 	/**
 	 * URL of plugin directory.
@@ -360,6 +360,18 @@ final class Simply_Schedule_Appointments {
 	}
 
 	/**
+	 * data-cfasync is an HTML attribute used to indicate to Cloudflare's Rocket Loader
+	 * whether or not to load a particular script asynchronously
+	 */
+	public function rocket_loader_filter( $tag, $handle, $src ) {
+		if( 'ssa-iframe-outer' === $handle || 'ssa-form-embed' === $handle ){
+			return str_replace( '<script', '<script data-cfasync="false"', $tag );
+		}
+		// keep other scripts untouched
+		return $tag;
+	}
+
+	/**
 	 * Add hooks and filters.
 	 * Priority needs to be
 	 * < 10 for CPT_Core,
@@ -376,6 +388,8 @@ final class Simply_Schedule_Appointments {
 		}
 		$this->plugins_loaded();
 		add_action( 'init', array( $this, 'init' ), 0 );
+		// Avoid Cloudflare's Rocket Loader lazy load the editor iframe
+		add_filter( 'script_loader_tag', array( $this, 'rocket_loader_filter' ), 10, 3 );
 		add_action( 'rest_api_init', array( $this, 'rest_api_init' ), 0 );
 	}
 	/**

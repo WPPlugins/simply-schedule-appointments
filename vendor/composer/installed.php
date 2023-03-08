@@ -1,22 +1,22 @@
 <?php return array(
     'root' => array(
-        'pretty_version' => '6.4.16',
-        'version' => '6.4.16.0',
+        'pretty_version' => '6.4.17',
+        'version' => '6.4.17.0',
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
-        'reference' => '89616267a54a34b9706fd21924053488f762bd4c',
+        'reference' => '27771c44be41a90770d6e3f25f60e2bb6b771144',
         'name' => '__root__',
         'dev' => true,
     ),
     'versions' => array(
         '__root__' => array(
-            'pretty_version' => '6.4.16',
-            'version' => '6.4.16.0',
+            'pretty_version' => '6.4.17',
+            'version' => '6.4.17.0',
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
-            'reference' => '89616267a54a34b9706fd21924053488f762bd4c',
+            'reference' => '27771c44be41a90770d6e3f25f60e2bb6b771144',
             'dev_requirement' => false,
         ),
         'cakephp/chronos' => array(
