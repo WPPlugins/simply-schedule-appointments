@@ -355,6 +355,7 @@ class SSA_Shortcodes {
 			'types'                   => '',
 			'edit'                    => '',
 			'view'                    => '',
+			'payment_provider'		  => '', // use to indicate to the frontend what payment provider was used
 			'ssa_locale'              => SSA_Translation::get_locale(),
 			'ssa_is_rtl'              => SSA_Translation::is_rtl(),
 			'sid'                     => sha1( gmdate( 'Ymd' ) . get_current_user_id() ), // busts full-page caching so each URL is user-specific (daily) and doesn't leak sensitive data
@@ -413,10 +414,18 @@ class SSA_Shortcodes {
 
 		$atts = array( 'edit' => $appointment_id );
 
+		// else continue to show ssa_booking - consider appointment abandoned
 		if ( ! empty( $paypal_success ) || ! empty( $paypal_cancel ) ) {
-			$atts = array_merge(array( 'view' => "confirm_payment" ), $atts);
+			$atts = array_merge(array( 'view' => "confirm_payment", 'payment_provider' => 'paypal' ), $atts);
 		}
 
+		
+		if( isset( $_GET['redirect_status'] ) && $_GET['stripe_payment'] === 0 ){
+			// We don't care at this point whether the payment was authorized or not
+			// just make sure to show the user confirm_payment view if this was a stripe payment redirect
+			$atts = array_merge(array( 'view' => "confirm_payment", 'payment_provider' => 'stripe' ), $atts);
+		}
+		
 		return $this->ssa_booking( $atts );
 	}
 
@@ -424,9 +433,18 @@ class SSA_Shortcodes {
 		$atts = shortcode_atts( $this->get_ssa_booking_arg_defaults(), $atts, 'ssa_booking' );
 		$atts = apply_filters( 'ssa_booking_shortcode_atts', $atts );
 		$paypal_payment = isset($_GET['paypal_payment']) ? esc_attr($_GET['paypal_payment']): '';
+		$stripe_payment = isset($_GET['stripe_payment']) ? esc_attr($_GET['stripe_payment']): '';
 		
 		if($paypal_payment){
 			$_GET["paypal_payment"] = 0;
+			return $this->ssa_confirmation();
+		}
+		
+		if( $stripe_payment ){
+			$_GET['stripe_payment'] = 0;
+			// we decided to not trust redirect status in the url,
+			// and instead make the frontend wait for either confirmation or failure of payment
+			// this process is the same with PayPal
 			return $this->ssa_confirmation();
 		}
 
@@ -605,10 +623,20 @@ class SSA_Shortcodes {
 			if ( ! is_string( $passed_key ) || ! is_string( $passed_value ) ) {
 				continue; // needed to prevent error rendering gutenberg block
 			}
-
+			
+			// at this point any escaped passed value has been decoded
+			// the encode step below will handle the affected characters
+			$passed_value = urlencode( $passed_value );
+			
 			if ( $passed_key === 'Email' ) {
-				$passed_value = str_replace( ' ', '%2B', trim( $passed_value ) ); // since + is a URL equivalent of %20, an email like 'example+123@gmail.com' needs to be re-encoded to prevent it from becoming 'example 123@gmail.com'
+				$passed_value = str_replace( '+', '%2B', trim( $passed_value ) ); // since + is a URL equivalent of %20, an email like 'example+123@gmail.com' needs to be re-encoded to prevent it from becoming 'example 123@gmail.com'
 			}
+			
+			// if the first char of phone is a +, meaning the URL contained a literal unescaped +, it should be encoded to %2B
+			if ( $passed_key === 'Phone' ) {
+				$passed_value = preg_replace( '/^(\+)(.*)/', '%2B$2', $passed_value );
+			}
+
 			$escaped_passed_args[ htmlspecialchars( $passed_key ) ] = htmlspecialchars( $passed_value );
 		}
 

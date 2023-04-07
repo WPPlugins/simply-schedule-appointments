@@ -3,9 +3,9 @@ Contributors:      croixhaug, nataliemac, simplyscheduleappointments
 Donate link:       https://simplyscheduleappointments.com
 Tags:              appointments, booking, scheduling, booking calendar, appointment booking, schedule, coaching, booking system, booking plugin, consultations, time slots, calendly
 Requires at least: 5.1
-Tested up to:      6.1.9
-Stable tag:        1.6.4.17
-Requires PHP:      7.0
+Tested up to:      6.2.1
+Stable tag:        1.6.5.2
+Requires PHP:      7.2
 License:           GPLv2
 License URI:       http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -225,6 +225,35 @@ See our guide on [how to get started](https://simplyscheduleappointments.com/gui
 10. Final Confirmation on the Booking Form.
 
 == Changelog ==
+###1.6.5.2 ###
+* Improved: Updated Guzzle library
+* Improved: Updated timezone database
+* Fixed: Google authorization with manual keys
+* Fixed: Timezone resetting to admin's local browser timezone
+
+###1.6.5.1 ###
+* Improved: Updated Twig library
+* Fixed: Month name not translating in email notifications
+* Fixed: Gravity Perks Unique ID not syncing to SSA
+* Fixed: Group Appointment Listings Not Working for Team Bookings
+* Fixed: Compatibility for sites where site_url differs from home_url
+* Fixed: Warning in Gravity Forms without a Name field
+
+###1.6.5.0 ###
+* Added: Gravity Forms merge tag for Appointment Type instructions
+* Added: Stripe IDEAL payment gateway support
+* Added: Admin ability to manually override appointment status
+* Improved: Handling of deleted WP users
+* Improved: Availability Detective can now detect pending appointments
+* Improved: Gravity Forms integration handling for abandoned appointments
+* Improved: Updated 3rd party PHP libraries
+* Improved: Stripe integration now creates guest customers
+* Improved: UI for selecting appointment types in WP editor block
+* Fixed: Appointment types not loading if label is missing
+* Fixed: Mailchimp text label not saving changes
+* Fixed: Confirmation redirect page not displaying in dropdown
+* Fixed: Gravity Forms merge tags issue
+
 ###1.6.4.17 ###
 * Added: Ability to dynamically export to ICS subscription feed
 * Added: Gravity Forms merge tags for time/date formats

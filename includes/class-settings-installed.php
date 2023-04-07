@@ -72,6 +72,12 @@ class SSA_Settings_Installed extends SSA_Settings_Schema {
 					'get_input' => 'SSA_Blackout_Dates',
 				),
 
+				'support' => array(
+					'name' => 'support',
+					'get_function' => array( $this->plugin->support, 'should_display_support_tab' ),
+					'get_input' => '',
+				),
+
 				'advanced_scheduling' => array(
 					'name' => 'advanced_scheduling',
 					'get_function' => 'class_exists',

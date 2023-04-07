@@ -7,6 +7,7 @@ var el = wp.element.createElement,
 	InspectorControls = wp.blockEditor.InspectorControls,
 	PanelColorSettings = wp.blockEditor.PanelColorSettings,
 	PanelBody = wp.components.PanelBody;
+	Button = wp.components.Button;
 
 registerBlockType("ssa/booking", {
 	title: "Appointment Booking Form",
@@ -68,11 +69,29 @@ registerBlockType("ssa/booking", {
 			}
 			return true
 		}).map(function(key) {
-			return el(CheckboxControl, {
-				onChange: onCheckChange.bind(key),
-				label: apptTypeOptions[key],
-				checked: props.attributes.types.includes(key)
-			});
+			// Render the checkboxes elements inside a parent container
+			// Only render the uncheck all button besides the All checkbox
+			return el(
+							"div",
+							{ className: "ssa-checkboxes-input-container" },
+							el(CheckboxControl, {
+								onChange: onCheckChange.bind(key),
+								label: apptTypeOptions[key],
+								checked: props.attributes.types.includes(key)
+							}),
+							(key === 'All' && !props.attributes.types.includes('All') && props.attributes.types.length ) ?
+							el(Button, {
+								isSecondary: true,
+								className: "ssa-block-booking-uncheck-all",
+								onClick: function () {
+										props.setAttributes({
+												types: [],
+										});
+								}
+							}, 'Uncheck All') : 
+							null,
+						)
+			
 		})
 
 		var LabelsOptions = [

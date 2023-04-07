@@ -556,7 +556,21 @@ class SSA_Availability_Model extends SSA_Db_Model {
 				'reasons' => array()
 			);
 			
+			// Show Appointment Type Reason
+			$found_appt_type_reason = false;
+			if ( in_array( 'appointment_type.separate_appointment_type_availability', $case->culprits ) ) {
+				$found_appt_type_reason = true;
+				$response['reasons'][] = array(
+					'reason' => 'appointments',
+					'reason_title' => __( 'Separate Appointment Type Availability', 'simply-schedule-appointments' ),
+					'reason_description' => __( 'The date and time you selected is unavailable because of a booked appointment in another appointment type.', 'simply-schedule-appointments' ),
+					'help_center_url' => '',
+					'ssa_path' => '',
+				);
+			}
+			
 			if ( in_array( 'appointment_type.min_booking_notice', $case->culprits ) ) {
+				$found_appt_type_reason = true;
 				$response['reasons'][] = array(
 					'reason' => 'appointment_type.min_booking_notice',
 					'reason_title' => __( 'Minimum booking notice', 'simply-schedule-appointments' ),
@@ -567,6 +581,7 @@ class SSA_Availability_Model extends SSA_Db_Model {
 			}
 
 			if ( in_array( 'appointment_type.max_booking_notice', $case->culprits ) ) {
+				$found_appt_type_reason = true;
 				$response['reasons'][] = array(
 					'reason' => 'appointment_type.max_booking_notice',
 					'reason_title' => __( 'Advance', 'simply-schedule-appointments' ),
@@ -577,6 +592,7 @@ class SSA_Availability_Model extends SSA_Db_Model {
 			}
 
 			if ( in_array( 'appointment_type.max_per_day', $case->culprits ) ) {
+				$found_appt_type_reason = true;
 				$response['reasons'][] = array(
 					'reason' => 'appointment_type.max_per_day',
 					'reason_title' => __( 'Maximum # Per Day', 'simply-schedule-appointments' ),
@@ -587,6 +603,7 @@ class SSA_Availability_Model extends SSA_Db_Model {
 			}
 
 			if ( in_array( 'appointment_type.availability_window', $case->culprits ) ) {
+				$found_appt_type_reason = true;
 				$response['reasons'][] = array(
 					'reason' => 'appointment_type.availability_window',
 					'reason_title' => __( 'Availability Window', 'simply-schedule-appointments' ),
@@ -596,14 +613,88 @@ class SSA_Availability_Model extends SSA_Db_Model {
 				);
 			}
 
-			if ( empty( $response['reasons'] ) && in_array( 'appointment_type', $case->culprits ) ) {
-				$response['reasons'][] = array(
-					'reason' => 'appointment_type',
-					'reason_title' => __( 'Appointment Type settings', 'simply-schedule-appointments' ),
-					'reason_description' => __( 'Please contact support to get help looking at your appointment type settings.', 'simply-schedule-appointments' ),
-					'help_center_url' => '',
-					'ssa_path' => '',
-				);
+			// Show Appointments Reason
+			$found_appointment_reason = false;
+			$most_wanted_culprits = array('appointment_type.appointments.pending_payment', 'appointment_type.appointments.pending_form');
+			if( count( array_intersect( $case->culprits, $most_wanted_culprits ) ) > 0 ) {
+				$case->culprits = array_filter($case->culprits, static function ($element) {
+					return $element !== "appointment_type.appointments.booked";
+				});
+			}
+
+			if( !$found_appt_type_reason ) {
+				// JOIN Pending Form/Payment
+				if ( in_array( 'appointment_type.appointments.pending_form', $case->culprits ) && in_array( 'appointment_type.appointments.pending_payment', $case->culprits )) {
+					$found_appointment_reason = true;
+					$response['reasons'][] = array(
+						'reason' => 'appointments.pending_form',
+						'reason_title' => __( 'Pending Appointments', 'simply-schedule-appointments' ),
+						'reason_description' => __( 'The date and time you selected is unavailable because of pending appointments.', 'simply-schedule-appointments' ),
+						'help_center_url' => '',
+						'ssa_path' => '',
+					);
+					$case->culprits = array_filter($case->culprits, static function ($element) {
+						return $element !== "appointment_type.appointments.pending_form" && $element !== "appointment_type.appointments.pending_payment";
+					});
+				}
+
+				// Booked
+				if ( in_array( 'appointment_type.appointments.booked', $case->culprits ) ) {
+					$found_appointment_reason = true;
+					$response['reasons'][] = array(
+						'reason' => 'appointments',
+						'reason_title' => __( 'Booked Appointment', 'simply-schedule-appointments' ),
+						'reason_description' => __( 'The date and time you selected is unavailable because of a booked appointment.', 'simply-schedule-appointments' ),
+						'help_center_url' => '',
+						'ssa_path' => '',
+					);
+				}
+				
+				// Pending Form
+				if ( in_array( 'appointment_type.appointments.pending_form', $case->culprits ) ) {
+					$found_appointment_reason = true;
+					$response['reasons'][] = array(
+						'reason' => 'appointments.pending_form',
+						'reason_title' => __( 'Pending Form Submissions', 'simply-schedule-appointments' ),
+						'reason_description' => __( 'The date and time you selected is unavailable because of pending form submissions.', 'simply-schedule-appointments' ),
+						'help_center_url' => '',
+						'ssa_path' => '',
+					);
+				}
+	
+				// Pending Payment
+				if ( in_array( 'appointment_type.appointments.pending_payment', $case->culprits ) ) {
+					$found_appointment_reason = true;
+					$response['reasons'][] = array(
+						'reason' => 'appointments.pending_payment',
+						'reason_title' => __( 'Pending Payments', 'simply-schedule-appointments' ),
+						'reason_description' => __( 'The date and time you selected is unavailable because of pending payments (a customer booked this time but has not completed the payment yet).', 'simply-schedule-appointments' ),
+						'help_center_url' => '',
+						'ssa_path' => '',
+					);
+				}
+	
+				// Appointments
+				if ( !$found_appointment_reason && in_array( 'appointment_type.appointments', $case->culprits ) ) {
+					$response['reasons'][] = array(
+						'reason' => 'appointments',
+						'reason_title' => __( 'Appointment', 'simply-schedule-appointments' ),
+						'reason_description' => __( 'The date and time you selected is unavailable because of appointments.', 'simply-schedule-appointments' ),
+						'help_center_url' => '',
+						'ssa_path' => '',
+					);
+				}
+	
+				// Appointment Type
+				if ( !$found_appt_type_reason && !$found_appointment_reason && in_array( 'appointment_type', $case->culprits ) ) {
+					$response['reasons'][] = array(
+						'reason' => 'appointment_type',
+						'reason_title' => __( 'Appointment Type settings', 'simply-schedule-appointments' ),
+						'reason_description' => __( 'Please contact support to get help looking at your appointment type settings.', 'simply-schedule-appointments' ),
+						'help_center_url' => '',
+						'ssa_path' => '',
+					);
+				}
 			}
 
 			if ( in_array( 'blackout_dates', $case->culprits ) ) {

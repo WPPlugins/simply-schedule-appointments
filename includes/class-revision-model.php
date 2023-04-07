@@ -408,7 +408,7 @@ class SSA_Revision_Model extends SSA_Db_Model {
 				'action'         => $data_after['status'],
 				'action_summary' => '{{ user }} changed the appointment status to {{ action }}',
 				'summary_vars'   => array(
-					'user'   => $customer_information['Name'],
+					'user'   => isset( $customer_information['Name'] )? $customer_information['Name'] : 'A logged out user',
 					'action' => $data_after['status'],
 				),
 				'context'        => 'booking',

@@ -14,7 +14,7 @@ use League\Period\Period;
  */
 class SSA_Appointment_Model extends SSA_Db_Model {
 	protected $slug = 'appointment';
-	protected $version = '2.7.0';
+	protected $version = '2.7.3';
 
 	/**
 	 * Parent plugin class.
@@ -305,18 +305,6 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 			'default_value'    => false,
 			'format'           => '%s',
 			'mysql_type'       => 'TEXT',
-			'mysql_length'     => '',
-			'mysql_unsigned'   => false,
-			'mysql_allow_null' => false,
-			'mysql_extra'      => '',
-			'cache_key'        => false,
-		),
-		'price_full'                      => array(
-			'field'            => 'price_full',
-			'label'            => 'Price Full',
-			'default_value'    => false,
-			'format'           => '%s',
-			'mysql_type'       => 'DECIMAL(9,2)',
 			'mysql_length'     => '',
 			'mysql_unsigned'   => false,
 			'mysql_allow_null' => false,

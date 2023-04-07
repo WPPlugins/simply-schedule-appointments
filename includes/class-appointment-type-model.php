@@ -910,31 +910,7 @@ class SSA_Appointment_Type_Model extends SSA_Db_Model {
 			return $response;
 		}
 
-		if ( $this->plugin->settings_installed->is_activated( 'google_calendar' ) ) {
-			$last_refreshed = get_transient( 'ssa_gcal_last_refresh_queued_'.$appointment_type_id );
-			$google_calendar_settings = $this->plugin->google_calendar_settings->get();
-			$refresh_interval = $google_calendar_settings['refresh_interval'];
-			if ( empty( $last_refreshed ) || $last_refreshed < gmdate( 'Y-m-d H:i:s', time()-$refresh_interval*MINUTE_IN_SECONDS ) ) {
-				if ( $refresh_interval >= 1 ) {
-					set_transient( 'ssa_gcal_last_refresh_queued_'.$appointment_type_id, gmdate( 'Y-m-d H:i:s' ), $refresh_interval*10 );
-				}
-				$payload = array(
-					'appointment_type_id' => $appointment_type_id,
-				);
-				ssa_queue_action(
-					'refresh_google_calendar',
-					'ssa_refresh_google_calendar',
-					10,
-					$payload,
-					'appointment_type',
-					$appointment_type_id,
-					'google_calendar',
-					array(
-						'date_queued' => gmdate( 'Y-m-d H:i:s' )
-					)
-				);
-			}
-		}
+		$this->plugin->google_calendar->maybe_refresh_calendars_for_appointment_type_id( $appointment_type_id );
 
 		if ( empty( $params['start_date_min'] ) ) {
 			$params['start_date_min'] = $params['start_date_max'];
@@ -980,6 +956,15 @@ class SSA_Appointment_Type_Model extends SSA_Db_Model {
 			sleep( 4 ); // avoid the stampede on this specific query
 		}
 		$bookable_start_datetime_strings = $availability_query->get_bookable_appointment_start_datetime_strings();
+		$booking_app_availability_cache = ssa_cache_get( 'booking_app_availability_edge_cache' );
+		if ( empty( $booking_app_availability_cache ) ) {
+			$booking_app_availability_cache = array();
+		}
+		if ( count( $booking_app_availability_cache ) > 10 ) {
+			array_shift( $booking_app_availability_cache );
+		}
+		$booking_app_availability_cache[$availability_query->get_query_hash()] = $bookable_start_datetime_strings;
+		ssa_cache_set( 'booking_app_availability_edge_cache', $booking_app_availability_cache  );
 		// ssa_debug_log( microtime( true ) - $time_start, 10, 'get_availability_query', 'query_time' );
 		// $min_booking_notice = $appointment_type->__get( 'min_booking_notice' );
 		// $max_booking_notice = $appointment_type->__get( 'max_booking_notice' );

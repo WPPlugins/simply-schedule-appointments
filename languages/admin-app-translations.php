@@ -455,6 +455,11 @@
         'label' => __( 'Get the next beta (pre-release) version of SSA', 'simply-schedule-appointments' ),
         'help' => __( 'Warning: Beta releases can be unstable. Please only enable this if instructed by support.', 'simply-schedule-appointments' ),
       ),
+      'beta_gcal_mode' => 
+      array (
+        'label' => __( 'Quick Connect to Google Calendar', 'simply-schedule-appointments' ),
+        'help' => __( 'Connect your Google Calendar without creating your own Google Cloud Platform project. Requires an active plugin license.', 'simply-schedule-appointments' ),
+      ),
       'beta_booking_app' => 
       array (
         'label' => __( 'Booking App V2 (Beta)', 'simply-schedule-appointments' ),
@@ -565,6 +570,8 @@
       'enterApi' => __( 'Enter your Google API information below.', 'simply-schedule-appointments' ),
       'goButton' => __( 'Go Now', 'simply-schedule-appointments' ),
       'clientId' => __( 'Client ID', 'simply-schedule-appointments' ),
+      'authorize' => __( 'Authorize', 'simply-schedule-appointments' ),
+      'cloudAuthorize' => __( 'Authorize with SSA Cloud', 'simply-schedule-appointments' ),
       'saveAuthorize' => __( 'Save and Authorize', 'simply-schedule-appointments' ),
       'clientSecret' => __( 'Client Secret', 'simply-schedule-appointments' ),
       'loadingCalendars' => __( 'Getting your calendars', 'simply-schedule-appointments' ),
@@ -713,6 +720,10 @@
             'regexValidator' => __( 'Please enter a valid secret key', 'simply-schedule-appointments' ),
             'required' => __( 'A secret key is required', 'simply-schedule-appointments' ),
           ),
+          'webhook_secret' => 
+          array (
+            'regexValidator' => __( 'Please enter a valid webhook secret', 'simply-schedule-appointments' ),
+          ),
           'test_publishable_key' => 
           array (
             'regexValidator' => __( 'Please enter a valid publishable test key', 'simply-schedule-appointments' ),
@@ -723,6 +734,10 @@
             'regexValidator' => __( 'Please enter a valid secret test key', 'simply-schedule-appointments' ),
             'required' => __( 'The test secret key is required for test mode', 'simply-schedule-appointments' ),
           ),
+          'test_webhook_secret' => 
+          array (
+            'regexValidator' => __( 'Please enter a valid test webhook secret', 'simply-schedule-appointments' ),
+          ),
         ),
         'publishableKey' => __( 'Publishable key', 'simply-schedule-appointments' ),
         'publishableKeyHelp' => __( 'Get your API keys from your Stripe account.', 'simply-schedule-appointments' ),
@@ -732,12 +747,15 @@
         'webhookHelpPrefix' => __( 'You must add this URL to', 'simply-schedule-appointments' ),
         'webhookHelpTarget' => __( 'your Stripe account Webhook settings', 'simply-schedule-appointments' ),
         'webhookCopied' => __( 'The webhook has been copied to your clipboard', 'simply-schedule-appointments' ),
+        'webhookSecret' => __( 'Webhook Signing Secret', 'simply-schedule-appointments' ),
+        'webhookSecretHelpPrefix' => __( 'Get your signing secret from', 'simply-schedule-appointments' ),
         'testMode' => __( 'Enable test mode', 'simply-schedule-appointments' ),
         'testModeHelp' => __( 'Place the payment gateway in test mode using test API keys.', 'simply-schedule-appointments' ),
         'testPublishableKey' => __( 'Test publishable key', 'simply-schedule-appointments' ),
         'testPublishableKeyHelp' => __( 'Get your API keys from your Stripe account.', 'simply-schedule-appointments' ),
         'testSecretKey' => __( 'Test secret key', 'simply-schedule-appointments' ),
         'testSecretKeyHelp' => __( 'Get your API keys from your Stripe account.', 'simply-schedule-appointments' ),
+        'testWebhookSecret' => __( 'Test Webhook Signing Secret', 'simply-schedule-appointments' ),
         'noConnection' => __( 'Stripe is not connected to your Stripe account', 'simply-schedule-appointments' ),
         'testModeWarning' => __( 'Stripe is in test mode.', 'simply-schedule-appointments' ),
       ),
@@ -1727,6 +1745,7 @@
           'title' => __( 'Booking Window', 'simply-schedule-appointments' ),
           'desc' => __( 'When the booking form is available for booking appointments', 'simply-schedule-appointments' ),
           'no_value' => __( 'Open', 'simply-schedule-appointments' ),
+          'outsideBookingWindowWarning' => __( 'You are currently outside the booking window.', 'simply-schedule-appointments' ),
         ),
         'availability_window' => 
         array (

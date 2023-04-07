@@ -6327,14 +6327,14 @@
   "resolved" "https://registry.npmjs.org/module-alias/-/module-alias-2.2.2.tgz"
   "version" "2.2.2"
 
-"moment-timezone@^0.5.37":
-  "integrity" "sha512-hoB6suq4ISDj7BDgctiOy6zljBsdYT0++0ZzZm9rtxIvJhIbQ3nmbgSWe7dNFGurl6/7b1OUkHlmN9JWgXVz7w=="
-  "resolved" "https://registry.npmjs.org/moment-timezone/-/moment-timezone-0.5.39.tgz"
-  "version" "0.5.39"
+"moment-timezone@^0.5.43":
+  "integrity" "sha512-72j3aNyuIsDxdF1i7CEgV2FfxM1r6aaqJyLB2vwb33mXYyoyLly+F1zbWqhA3/bVIoJ4szlUoMbUnVdid32NUQ=="
+  "resolved" "https://registry.npmjs.org/moment-timezone/-/moment-timezone-0.5.43.tgz"
+  "version" "0.5.43"
   dependencies:
-    "moment" ">= 2.9.0"
+    "moment" "^2.29.4"
 
-"moment@^2.8.2", "moment@>= 2.9.0":
+"moment@^2.29.4", "moment@^2.8.2":
   "integrity" "sha512-5LC9SOxjSc2HF6vO2CyuTDNivEdoz2IvyJJGj6X8DJ0eFyfszE0QiEd+iXmBvUP3WHxSjFH/vIsA0EN00cgr8w=="
   "resolved" "https://registry.npmjs.org/moment/-/moment-2.29.4.tgz"
   "version" "2.29.4"

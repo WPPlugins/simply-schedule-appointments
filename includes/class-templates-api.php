@@ -94,13 +94,13 @@ class SSA_Templates_Api extends WP_REST_Controller {
 		$template_string = $this->plugin->templates->cleanup_variables_in_string( $template_string );
 		$template_string = $this->plugin->notifications->prepare_notification_template( $template_string );
 
-		$loader = new Twig_Loader_Array(
+		$loader = new Twig\Loader\ArrayLoader(
 			array(
 				'template' => $template_string,
 			)
 		);
 
-		$twig = new Twig_Environment( $loader );
+		$twig = new Twig\Environment( $loader );
 		$twig->addExtension( new SSA_Twig_Extension() );
 		$twig->getExtension( 'Twig_Extension_Core' )->setTimezone( 'UTC' );
 

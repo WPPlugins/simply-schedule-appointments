@@ -207,16 +207,18 @@ class SSA_Wp_Admin {
 				'ssa_manage_site_settings',
 				'simply-schedule-appointments-settings',
 				array( $this, 'render_admin_page' )
-			);
-
-			add_submenu_page(
-				'simply-schedule-appointments',
-				__('Support', 'simply-schedule-appointments' ),
-				__('Support', 'simply-schedule-appointments' ),
-				'ssa_manage_site_settings',
-				'simply-schedule-appointments-support',
-				array( $this, 'render_admin_page' )
-			);
+			);			
+			
+			if ( SSA_Support::should_display_support_tab() ) {
+				add_submenu_page(
+					'simply-schedule-appointments',
+					__('Support', 'simply-schedule-appointments' ),
+					__('Support', 'simply-schedule-appointments' ),
+					'ssa_manage_site_settings',
+					'simply-schedule-appointments-support',
+					array( $this, 'render_admin_page' )
+				);
+			}
 		}
 
 	}

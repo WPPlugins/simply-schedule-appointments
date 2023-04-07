@@ -45,7 +45,6 @@ class SSA_Appointment_Factory extends SSA_Appointment_Object {
 		  'end_date' => $end_date->format( 'Y-m-d H:i:s' ),
 		  'title' => '',
 		  'description' => '',
-		  'price_full' => '',
 		  'payment_method' => '',
 		  'payment_received' => '',
 		  'mailchimp_list_id' => '',
@@ -56,7 +55,7 @@ class SSA_Appointment_Factory extends SSA_Appointment_Object {
 		  'date_created' => '2020-01-01 00:00:00',
 		  'date_modified' => '2020-01-01 00:00:00',
 		);
-
+		
 		if ( isset ( $data['id'] ) ) {
 			$instance->id = $data['id'];
 		}

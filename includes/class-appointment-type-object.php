@@ -424,6 +424,13 @@ class SSA_Appointment_Type_Object {
 	}
 
 	public function get_appointment_schedule( Period $period, $args = array() ) {
+		if ( empty( $args['appointment_type.appointments'] ) ) {
+			if( ! empty( $args['appointment_type.appointments.booked'] ) || ! empty( $args['appointment_type.appointments.pending_form'] ) || ! empty( $args['appointment_type.appointments.pending_payment'] ) ) {
+				return $this->get_appointment_schedule($period, array_merge($args, array('appointment_type.appointments' => true)));
+			}
+			return new SSA_Availability_Schedule();
+		}
+
 		$appointment_schedule = ssa()->availability_cache->query( $this, $period, array_merge( $args, array(
 			'appointment_type_id' => $this->id,
 			'type' => 'appointment_type',
@@ -449,11 +456,30 @@ class SSA_Appointment_Type_Object {
 			}
 		}
 
+		$detect_booked = ! empty($args['appointment_type.appointments.booked']) && empty($args['appointment_type.appointments.pending_form']) && empty($args['appointment_type.appointments.pending_payment']);
+		$detect_pending_form = ! empty($args['appointment_type.appointments.pending_form']) && empty($args['appointment_type.appointments.booked']) && empty($args['appointment_type.appointments.pending_payment']);
+		$detect_pending_payment = ! empty($args['appointment_type.appointments.pending_payment']) && empty($args['appointment_type.appointments.booked']) && empty($args['appointment_type.appointments.pending_form']);
 		foreach ($appointments as $key => $appointment) {
 			$appointment = SSA_Appointment_Object::instance( $appointment );
 			if ( ! empty( $args['skip_appointment_id'] ) && $args['skip_appointment_id'] === $appointment->id ) {
 				continue;
 			}
+
+			// if checking for booked -> skip booked appointments -> became available -> booked guilty
+			if ( $detect_booked && $appointment->status === "booked"){
+				continue;
+			}
+
+			// if checking for pending_form -> skip pending_form appointments -> became available -> pending_form guilty
+			if ( $detect_pending_form && $appointment->status === "pending_form"){
+				continue;
+			}
+
+			// if checking for pending_payment -> skip pending_payment appointments -> became available -> pending_payment guilty
+			if ( $detect_pending_payment && $appointment->status === "pending_payment"){
+				continue;
+			}
+
 			$block = SSA_Availability_Block_Factory::create_from_appointment( $appointment );
 			$schedule = $schedule->add_block( $block );
 			

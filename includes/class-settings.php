@@ -266,7 +266,7 @@ class SSA_Settings {
 		if ( empty( $settings[$section_key] ) ) {
 			return false;
 		}
-
+		
 		$settings[$section_key] = shortcode_atts( $settings[$section_key], $new_settings );
 
 		$computed_schema = $this->get_computed_schema();

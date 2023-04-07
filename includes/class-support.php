@@ -650,4 +650,12 @@ class SSA_Support {
 		wp_safe_redirect($this->plugin->wp_admin->url(), $status = 302);
 		exit();
 	}
+
+	public static function should_display_support_tab() {
+		if( is_multisite() && ! current_user_can('manage_network') ) {
+			return false;
+		}
+		return true;
+	}
+
 }

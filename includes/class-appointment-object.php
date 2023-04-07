@@ -798,7 +798,6 @@ class SSA_Appointment_Object {
 			'date_modified' => '',
 			'public_edit_url' => '',
 			'payment_method' => '',
-			'price_full' => '',
 			'web_meeting_url' => '',
 			'web_meeting_password' => '',
 		), $payload['appointment'] );

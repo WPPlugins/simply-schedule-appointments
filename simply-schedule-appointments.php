@@ -3,7 +3,7 @@
  * Plugin Name: Simply Schedule Appointments
  * Plugin URI:  https://simplyscheduleappointments.com
  * Description: Easy appointment scheduling
- * Version:     1.6.4.17
+ * Version:     1.6.5.2
  * Requires PHP: 7.2
  * Author:      N Squared
  * Author URI:  http://nsqua.red
@@ -15,7 +15,7 @@
  * @link    https://simplyscheduleappointments.com
  *
  * @package Simply_Schedule_Appointments
- * @version 1.6.4.17
+ * @version 1.6.5.2
  *
  * Built using generator-plugin-wp (https://github.com/WebDevStudios/generator-plugin-wp)
  */
@@ -83,7 +83,7 @@ final class Simply_Schedule_Appointments {
 	 * @var    string
 	 * @since  0.0.0
 	 */
-	const VERSION = '1.6.4.17';
+	const VERSION = '1.6.5.2';
 
 	/**
 	 * URL of plugin directory.
@@ -426,19 +426,22 @@ final class Simply_Schedule_Appointments {
 	
 		if ( ! empty( $settings->developer->remove_data_on_uninstall) ) {
 			// Finds and delete all rows from the wp_options table that contains "ssa_" in the option_name column.
-			$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE 'ssa\_%'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE 'ssa\_%' OR option_name LIKE 'wp_ssa\_%'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		
 			// Truncate all ssa database tables.
-			$wpdb->query("TRUNCATE TABLE wp_ssa_appointments");
-			$wpdb->query("TRUNCATE TABLE wp_ssa_appointment_meta");
-			$wpdb->query("TRUNCATE TABLE wp_ssa_appointment_types");
-			$wpdb->query("TRUNCATE TABLE wp_ssa_availability");
-			$wpdb->query("TRUNCATE TABLE wp_ssa_availability_external");
-			$wpdb->query("TRUNCATE TABLE wp_ssa_async_actions");
-			$wpdb->query("TRUNCATE TABLE wp_ssa_payments");
-			$wpdb->query("TRUNCATE TABLE wp_ssa_staff");
-			$wpdb->query("TRUNCATE TABLE wp_ssa_staff_appointments");
-			$wpdb->query("TRUNCATE TABLE wp_ssa_staff_appointment_types");
+			$wpdb->query("DROP TABLE wp_ssa_appointments");
+			$wpdb->query("DROP TABLE wp_ssa_appointment_meta");
+			$wpdb->query("DROP TABLE wp_ssa_appointment_types");
+			$wpdb->query("DROP TABLE wp_ssa_availability");
+			$wpdb->query("DROP TABLE wp_ssa_availability_external");
+			$wpdb->query("DROP TABLE wp_ssa_async_actions");
+			$wpdb->query("DROP TABLE wp_ssa_payments");
+			$wpdb->query("DROP TABLE wp_ssa_staff");
+			$wpdb->query("DROP TABLE wp_ssa_staff_appointments");
+			$wpdb->query("DROP TABLE wp_ssa_staff_appointment_types");
+			$wpdb->query("DROP TABLE wp_ssa_appointment_type_labels");
+			$wpdb->query("DROP TABLE wp_ssa_revisions");
+			$wpdb->query("DROP TABLE wp_ssa_revision_meta");
 		}
 	}
 
@@ -515,8 +518,8 @@ final class Simply_Schedule_Appointments {
 	 * @return boolean True if requirements are met.
 	 */
 	public function meets_requirements() {
-		if ( version_compare( phpversion(), '7.2', '<' ) ) {
-			$this->activation_errors[] = 'Simply Schedule Appointments requires <strong>PHP version 7.2 or higher</strong>. Most WordPress hosts are supporting up to PHP 7, so your web host should easily be able to update you to PHP 7 if you contact them. <br />PHP 7+ is safer, faster, and best of all lets you use Simply Schedule Appointments :) <br /><a href="https://simplyscheduleappointments.com/">Learn More</a>';
+		if ( version_compare( phpversion(), '7.2.5', '<' ) ) {
+			$this->activation_errors[] = 'Simply Schedule Appointments requires <strong>PHP version 7.2.5 or higher</strong>. Most WordPress hosts are supporting PHP 7, so your web host should easily be able to update you to PHP 7.2.5 or higher if you contact them. <br />A higher PHP version is safer, faster, and best of all lets you use Simply Schedule Appointments :) <br /><a href="https://simplyscheduleappointments.com/">Learn More</a>';
 			return false;
 		}
 

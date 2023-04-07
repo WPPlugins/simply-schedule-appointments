@@ -272,31 +272,51 @@ class SSA_Utils {
 
 		return $php_date_format;
 	}
-
+	
 	public static function translate_formatted_date( $formatted_date ) {
+		$should_reset = false;
+		unload_textdomain( 'simply-schedule-appointments', true );
+		
+		if( !empty( ssa()->translation->programmatic_locale ) && is_string( ssa()->translation->programmatic_locale ) ){
+			$mo_file = WP_LANG_DIR . '/' . ssa()->translation->programmatic_locale . '.mo';
+			if ( file_exists( $mo_file ) ) {
+				$should_reset = true;
+				// use WP core translations for months, assumed always more complete than SSA translations
+				load_textdomain( 'simply-schedule-appointments', $mo_file );
+
+			}
+		}
+		
 		$translations = array(
-			'January' => __( 'January' ),
-			'February' => __( 'February' ),
-			'March' => __( 'March' ),
-			'April' => __( 'April' ),
-			'May' => __( 'May' ),
-			'June' => __( 'June' ),
-			'July' => __( 'July' ),
-			'August' => __( 'August' ),
-			'September' => __( 'September' ),
-			'October' => __( 'October' ),
-			'November' => __( 'November' ),
-			'December' => __( 'December' ),
+			'January' => __( 'January', 'simply-schedule-appointments' ),
+			'February' => __( 'February', 'simply-schedule-appointments' ),
+			'March' => __( 'March', 'simply-schedule-appointments' ),
+			'April' => __( 'April', 'simply-schedule-appointments' ),
+			'May' => __( 'May', 'simply-schedule-appointments' ),
+			'June' => __( 'June', 'simply-schedule-appointments' ),
+			'July' => __( 'July', 'simply-schedule-appointments' ),
+			'August' => __( 'August', 'simply-schedule-appointments' ),
+			'September' => __( 'September', 'simply-schedule-appointments' ),
+			'October' => __( 'October', 'simply-schedule-appointments' ),
+			'November' => __( 'November', 'simply-schedule-appointments' ),
+			'December' => __( 'December', 'simply-schedule-appointments' ),
 
-			'Monday' => __( 'Monday' ),
-			'Tuesday' => __( 'Tuesday' ),
-			'Wednesday' => __( 'Wednesday' ),
-			'Thursday' => __( 'Thursday' ),
-			'Friday' => __( 'Friday' ),
-			'Saturday' => __( 'Saturday' ),
-			'Sunday' => __( 'Sunday' ),
+			'Monday' => __( 'Monday', 'simply-schedule-appointments' ),
+			'Tuesday' => __( 'Tuesday', 'simply-schedule-appointments' ),
+			'Wednesday' => __( 'Wednesday', 'simply-schedule-appointments' ),
+			'Thursday' => __( 'Thursday', 'simply-schedule-appointments' ),
+			'Friday' => __( 'Friday', 'simply-schedule-appointments' ),
+			'Saturday' => __( 'Saturday', 'simply-schedule-appointments' ),
+			'Sunday' => __( 'Sunday', 'simply-schedule-appointments' ),
 		);
-
+		
+		
+		if( $should_reset ){
+			// this should unload the WP core .mo translation, and load the SSA .mo file instead
+			unload_textdomain( 'simply-schedule-appointments', true );
+			load_plugin_textdomain( 'simply-schedule-appointments', false, dirname( ssa()->basename ) . '/languages' );
+		}
+		
 		return str_replace( array_keys( $translations ), array_values( $translations ), $formatted_date );
 	   
 		// return strtr( ( string ) $formatted_date, $translations );

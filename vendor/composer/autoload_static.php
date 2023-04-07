@@ -4,18 +4,15 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit92309019d484ed94991f5e4e75be5036
+class ComposerStaticInitef0c8c758ba118c750e51152e409e3b0
 {
     public static $files = array (
         '7b11c4dc42b3b3023073cb14e519683c' => __DIR__ . '/..' . '/ralouphie/getallheaders/src/getallheaders.php',
-        'e69f7f6ee287b969198c3c9d6777bd38' => __DIR__ . '/..' . '/symfony/polyfill-intl-normalizer/bootstrap.php',
-        '023d27dca8066ef29e6739335ea73bad' => __DIR__ . '/..' . '/symfony/polyfill-php70/bootstrap.php',
-        '25072dd6e2470089de65ae7bf11d3109' => __DIR__ . '/..' . '/symfony/polyfill-php72/bootstrap.php',
         'c964ee0ededf28c96ebd9db5099ef910' => __DIR__ . '/..' . '/guzzlehttp/promises/src/functions_include.php',
-        'a0edc8309cc5e1d60e3047b5df6b7052' => __DIR__ . '/..' . '/guzzlehttp/psr7/src/functions_include.php',
+        '6e3fae29631ef280660b3cdad06f25a8' => __DIR__ . '/..' . '/symfony/deprecation-contracts/function.php',
         '320cde22f66dd4f5d3fd621d3e88b98f' => __DIR__ . '/..' . '/symfony/polyfill-ctype/bootstrap.php',
-        'f598d06aa772fa33d905e87be6398fb1' => __DIR__ . '/..' . '/symfony/polyfill-intl-idn/bootstrap.php',
-        '34122c0574b76bf21c9a8db62b5b9cf3' => __DIR__ . '/..' . '/cakephp/chronos/src/carbon_compat.php',
+        '0e6d7bf4a5811bfa5cf40c5ccd6fae6a' => __DIR__ . '/..' . '/symfony/polyfill-mbstring/bootstrap.php',
+        '25072dd6e2470089de65ae7bf11d3109' => __DIR__ . '/..' . '/symfony/polyfill-php72/bootstrap.php',
         '37a3dc5111fe8f707ab4c132ef1dbc62' => __DIR__ . '/..' . '/guzzlehttp/guzzle/src/functions_include.php',
         '2e6c046487ee809dd2716777039e842c' => __DIR__ . '/../..' . '/includes/third-party/google/google/apiclient/src/aliases.php',
         '1e92193be1057319b2001532bf187d5a' => __DIR__ . '/../..' . '/includes/third-party/google/guzzlehttp/guzzle/src/functions.php',
@@ -31,14 +28,13 @@ class ComposerStaticInit92309019d484ed94991f5e4e75be5036
         'S' => 
         array (
             'Symfony\\Polyfill\\Php72\\' => 23,
-            'Symfony\\Polyfill\\Php70\\' => 23,
-            'Symfony\\Polyfill\\Intl\\Normalizer\\' => 33,
-            'Symfony\\Polyfill\\Intl\\Idn\\' => 26,
+            'Symfony\\Polyfill\\Mbstring\\' => 26,
             'Symfony\\Polyfill\\Ctype\\' => 23,
         ),
         'P' => 
         array (
             'Psr\\Http\\Message\\' => 17,
+            'Psr\\Http\\Client\\' => 16,
         ),
         'N' => 
         array (
@@ -59,10 +55,6 @@ class ComposerStaticInit92309019d484ed94991f5e4e75be5036
             'GuzzleHttp\\Promise\\' => 19,
             'GuzzleHttp\\' => 11,
         ),
-        'C' => 
-        array (
-            'Cake\\Chronos\\' => 13,
-        ),
     );
 
     public static $prefixDirsPsr4 = array (
@@ -74,17 +66,9 @@ class ComposerStaticInit92309019d484ed94991f5e4e75be5036
         array (
             0 => __DIR__ . '/..' . '/symfony/polyfill-php72',
         ),
-        'Symfony\\Polyfill\\Php70\\' => 
+        'Symfony\\Polyfill\\Mbstring\\' => 
         array (
-            0 => __DIR__ . '/..' . '/symfony/polyfill-php70',
-        ),
-        'Symfony\\Polyfill\\Intl\\Normalizer\\' => 
-        array (
-            0 => __DIR__ . '/..' . '/symfony/polyfill-intl-normalizer',
-        ),
-        'Symfony\\Polyfill\\Intl\\Idn\\' => 
-        array (
-            0 => __DIR__ . '/..' . '/symfony/polyfill-intl-idn',
+            0 => __DIR__ . '/..' . '/symfony/polyfill-mbstring',
         ),
         'Symfony\\Polyfill\\Ctype\\' => 
         array (
@@ -92,7 +76,12 @@ class ComposerStaticInit92309019d484ed94991f5e4e75be5036
         ),
         'Psr\\Http\\Message\\' => 
         array (
-            0 => __DIR__ . '/..' . '/psr/http-message/src',
+            0 => __DIR__ . '/..' . '/psr/http-factory/src',
+            1 => __DIR__ . '/..' . '/psr/http-message/src',
+        ),
+        'Psr\\Http\\Client\\' => 
+        array (
+            0 => __DIR__ . '/..' . '/psr/http-client/src',
         ),
         'NSquared\\SSA\\Vendor\\Twilio\\' => 
         array (
@@ -134,10 +123,6 @@ class ComposerStaticInit92309019d484ed94991f5e4e75be5036
         array (
             0 => __DIR__ . '/..' . '/guzzlehttp/guzzle/src',
         ),
-        'Cake\\Chronos\\' => 
-        array (
-            0 => __DIR__ . '/..' . '/cakephp/chronos/src',
-        ),
     );
 
     public static $prefixesPsr0 = array (
@@ -158,24 +143,16 @@ class ComposerStaticInit92309019d484ed94991f5e4e75be5036
     );
 
     public static $classMap = array (
-        'ArithmeticError' => __DIR__ . '/..' . '/symfony/polyfill-php70/Resources/stubs/ArithmeticError.php',
-        'AssertionError' => __DIR__ . '/..' . '/symfony/polyfill-php70/Resources/stubs/AssertionError.php',
         'Composer\\InstalledVersions' => __DIR__ . '/..' . '/composer/InstalledVersions.php',
-        'DivisionByZeroError' => __DIR__ . '/..' . '/symfony/polyfill-php70/Resources/stubs/DivisionByZeroError.php',
-        'Error' => __DIR__ . '/..' . '/symfony/polyfill-php70/Resources/stubs/Error.php',
-        'Normalizer' => __DIR__ . '/..' . '/symfony/polyfill-intl-normalizer/Resources/stubs/Normalizer.php',
-        'ParseError' => __DIR__ . '/..' . '/symfony/polyfill-php70/Resources/stubs/ParseError.php',
-        'SessionUpdateTimestampHandlerInterface' => __DIR__ . '/..' . '/symfony/polyfill-php70/Resources/stubs/SessionUpdateTimestampHandlerInterface.php',
-        'TypeError' => __DIR__ . '/..' . '/symfony/polyfill-php70/Resources/stubs/TypeError.php',
     );
 
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit92309019d484ed94991f5e4e75be5036::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit92309019d484ed94991f5e4e75be5036::$prefixDirsPsr4;
-            $loader->prefixesPsr0 = ComposerStaticInit92309019d484ed94991f5e4e75be5036::$prefixesPsr0;
-            $loader->classMap = ComposerStaticInit92309019d484ed94991f5e4e75be5036::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInitef0c8c758ba118c750e51152e409e3b0::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInitef0c8c758ba118c750e51152e409e3b0::$prefixDirsPsr4;
+            $loader->prefixesPsr0 = ComposerStaticInitef0c8c758ba118c750e51152e409e3b0::$prefixesPsr0;
+            $loader->classMap = ComposerStaticInitef0c8c758ba118c750e51152e409e3b0::$classMap;
 
         }, null, ClassLoader::class);
     }

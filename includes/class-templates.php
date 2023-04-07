@@ -228,7 +228,7 @@ class SSA_Templates {
 
 		/* BEGIN customer_start_date */
 		if ( ! empty( $vars['Appointment']['customer_locale'] ) ) {
-			$this->plugin->translation->programmatic_locale = esc_attr($vars['Appointment']['customer_locale']);
+			$this->plugin->translation->set_programmatic_locale( esc_attr( $vars['Appointment']['customer_locale'] ) );
 		}
 		$format = SSA_Utils::localize_default_date_strings( 'F j, Y g:i a' ) . ' (T)';
 
@@ -244,7 +244,7 @@ class SSA_Templates {
 
 		$vars['Appointment']['customer_start_date'] = ssa_datetime( $vars['Appointment']['start_date'] )->setTimezone( $customer_timezone )->format( $format );
 		$vars['Appointment']['customer_start_date'] = SSA_Utils::translate_formatted_date( $vars['Appointment']['customer_start_date'] );
-		$this->plugin->translation->programmatic_locale = null;
+		$this->plugin->translation->set_programmatic_locale( null );
 		/* END customer_start_date */
 
 		/* BEGIN business_start_date */
@@ -307,14 +307,14 @@ class SSA_Templates {
 	public function render_template_string( $template_string, $vars ) {
 		$context = array();
 
-		$loader = new Twig_Loader_Array(
+		$loader = new Twig\Loader\ArrayLoader(
 			array(
 				'template'   => $template_string,
 				'autoescape' => false,
 			)
 		);
 
-		$twig = new Twig_Environment( $loader );
+		$twig = new Twig\Environment( $loader );
 		$twig->addExtension( new SSA_Twig_Extension() );
 		$twig->getExtension( 'Twig_Extension_Core' )->setTimezone( 'UTC' );
 		try {

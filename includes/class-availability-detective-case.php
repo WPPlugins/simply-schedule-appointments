@@ -18,7 +18,7 @@ class SSA_Availability_Detective_Case {
 	 *
 	 * @since 4.3.8-beta7
 	 *
-	 * @var   Simply_Schedule_Appointments
+	 * @var   SSA_Appointment_Type_Object
 	 */
 	protected $appointment_type;
 	protected $period;
@@ -27,12 +27,18 @@ class SSA_Availability_Detective_Case {
 	public $all_suspects = array(
 		'appointment_type.min_booking_notice',
 		'appointment_type.max_booking_notice',
-		'appointment_type.booking_window',
 		'appointment_type.availability_window',
 		'appointment_type.max_per_day',
+        'appointment_type.separate_appointment_type_availability',
+		
+		// 'appointment_type.booking_window', // doesn't make sense, this is all frontend
+		// 'appointment_type.buffers', // TODO
+		// 'appointment_type.capacity', // TODO maybe
 
-		'appointment_type.buffers',
-		'appointment_type.capacity',
+        'appointment_type.appointments',
+        'appointment_type.appointments.booked',
+        'appointment_type.appointments.pending_form',
+        'appointment_type.appointments.pending_payment',
 
 		'staff',
 		// 'staff.appointment_type.buffers',
@@ -57,6 +63,7 @@ class SSA_Availability_Detective_Case {
 	public $suspects = array(
 		'blackout_dates',
 		'google_calendar',
+		'staff'
 	);
 	public $prime_suspects = array();
 	public $interrogation_room = array();
@@ -191,16 +198,23 @@ class SSA_Availability_Detective_Case {
 			return $case;
 		}
 
+		$query_args = $case->get_interrogation_room_query_args();
+		$detecting_appointments = isset($query_args['appointment_type.appointments']) && 
+		($query_args['appointment_type.appointments.pending_payment'] || 
+		$query_args['appointment_type.appointments.pending_form'] || 
+		$query_args['appointment_type.appointments.booked']);
+
 		$interrogation = new SSA_Availability_Query(
 			$case->appointment_type,
 			$case->period,
-			$case->get_interrogation_room_query_args()
+			$query_args
 		);
-		if ( $interrogation->is_prospective_appointment_bookable( $case->appointment ) ) {			
-			$case = $case->declare_innocent();
+
+		if ( $interrogation->is_prospective_appointment_bookable( $case->appointment ) ) {	
+			$case = $detecting_appointments? $case->declare_guilty():$case->declare_innocent();
 		} else {
 			$new_suspects = $case->get_uncleared_suspects_in_interrogation_room();
-			$case = $case->declare_guilty();
+			$case = $detecting_appointments? $case->declare_innocent():$case->declare_guilty();
 			foreach ($new_suspects as $group) {
 				if ( in_array( $group, $case->already_investigated ) ) {
 					continue;

@@ -26,7 +26,9 @@ class SSA_Availability_Query {
 
 	protected $appointment_type;
 
-	protected $args = array(
+	protected $args;
+
+	const args = array(
 		// 'staff_ids_all_required' => array(),
 		// 'staff_ids_some_required' => array(),
 		// 'staff_required_count' => 1,
@@ -50,14 +52,30 @@ class SSA_Availability_Query {
 		'appointment_type.max_booking_notice' => true,
         'appointment_type.availability_window' => true,
         'appointment_type.max_per_day' => true,
+		'appointment_type.separate_appointment_type_availability' => true,
+		
         // 'appointment_type.booking_window' => true,
         // 'appointment_type.buffers' => true,
         // 'appointment_type.capacity' => true,
+
+		'appointment_type.appointments' => true,
+		'appointment_type.appointments.booked' => true,
+		'appointment_type.appointments.pending_form' => true,
+		'appointment_type.appointments.pending_payment' => true,
 		
 		'blackout_dates' => true,
 		'google_calendar' => true,
 		'staff' => true,
 	);
+
+
+	public static function get_default_args() {
+		$args = self::args;
+		unset( $args['cache_level_write'] );
+		unset( $args['cache_level_read'] );
+
+		return $args;
+	}
 
 	protected $schedule;
 	protected $staff_schedules;
@@ -81,7 +99,7 @@ class SSA_Availability_Query {
 		SSA_Appointment_Type_Object $appointment_type, Period $period, $args = array()
 	) {
 		$this->period = $period;
-		$this->args = array_merge( $this->args, $args );
+		$this->args = array_merge( self::args, $args );
 
 		$this->appointment_type = $appointment_type;
 	}
@@ -499,7 +517,7 @@ class SSA_Availability_Query {
 		// Other Appointment Types Shared Availability
 		$developer_settings = ssa()->developer_settings->get();
 		$separate_appointment_type_availability = $developer_settings['separate_appointment_type_availability'];
-		if ( $separate_appointment_type_availability ) {
+		if ( empty( $this->args['appointment_type.separate_appointment_type_availability']) || $separate_appointment_type_availability ) {
 			return true;
 		}
 

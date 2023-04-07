@@ -165,7 +165,8 @@
     'paymentReceived' => __( 'Payment Received:', 'simply-schedule-appointments' ),
     'paymentDue' => __( 'Payment Due:', 'simply-schedule-appointments' ),
     'paymentFailed' => __( 'Unable to process payment. Please try again.', 'simply-schedule-appointments' ),
-    'paypalDelayHeader' => __( 'Things are taking longer than expected', 'simply-schedule-appointments' ),
+    'paymentDelayHeader' => __( 'Things are taking longer than expected', 'simply-schedule-appointments' ),
     'paypalDelayText' => __( 'PayPal is taking a little longer than usual to process your payment. Don\'t worry - we\'ll hold your appointment time for you. This usually resolves within a few minutes, or in rare cases, a few hours. Once your payment is processed, you\'ll receive an email confirmation of this appointment. If you don\'t receive that, please get in touch.', 'simply-schedule-appointments' ),
+    'stripeDelayText' => __( 'Stripe is taking a little longer than usual to process your payment. Don\'t worry - we\'ll hold your appointment time for you. This usually resolves within a few minutes, or in rare cases, a few hours. Once your payment is processed, you\'ll receive an email confirmation of this appointment. If you don\'t receive that, please get in touch.', 'simply-schedule-appointments' ),
   ),
 );

@@ -107,7 +107,6 @@ class SSA_Hooks {
 			'end_date' => '',
 			'title' => '',
 			'description' => '',
-			'price_full' => '',
 			'payment_received' => '',
 			'status' => '',
 		);

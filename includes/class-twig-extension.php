@@ -11,16 +11,16 @@
  *
  * @since 3.2.3
  */
-class SSA_Twig_Extension extends Twig_Extension {
+class SSA_Twig_Extension extends Twig\Extension\AbstractExtension {
 	public function getFilters() {
 		return [
-			new Twig_SimpleFilter('date', array( $this, 'date_format_filter' ), array('needs_environment' => true) ),
-			new Twig_SimpleFilter('internationalize', array( $this, 'internationalize_filter' ), array('needs_environment' => true) ),
-			new Twig_SimpleFilter('link', array( $this, 'link' ), array('needs_environment' => true) ),
+			new Twig\TwigFilter('date', array( $this, 'date_format_filter' ), array('needs_environment' => true) ),
+			new Twig\TwigFilter('internationalize', array( $this, 'internationalize_filter' ), array('needs_environment' => true) ),
+			new Twig\TwigFilter('link', array( $this, 'link' ), array('needs_environment' => true) ),
 		];
 	}
 
-	public function date_format_filter( Twig_Environment $env, $date, $format = null, $timezone = null ) {
+	public function date_format_filter( Twig\Environment $env, $date, $format = null, $timezone = null ) {
 
 		if ( empty( $format ) ) {
 			// Let's use a smart default
@@ -64,11 +64,11 @@ class SSA_Twig_Extension extends Twig_Extension {
 
 	}
 
-	public function internationalize_filter( Twig_Environment $env, $string ) {
+	public function internationalize_filter( Twig\Environment $env, $string ) {
 		return __( $string, 'simply-schedule-appointments' );
 	}
 
-	public function link( Twig_Environment $env, $string, $label ) {
+	public function link( Twig\Environment $env, $string, $label ) {
 		return '<a href="'.$string.'">'.$label.'</a>';
 	}
 

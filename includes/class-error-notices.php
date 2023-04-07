@@ -327,9 +327,28 @@ class SSA_Error_Notices {
 				'link'			=> 'https://simplyscheduleappointments.com/guides/',
 				'link_message' 	=> 'Go to simplyscheduleappointments.com',
 				'callback'	=> 'check_for_twilio_if_enabled'
-
+			),
+			'stripe_invalid_webhook_secret'	=> array(
+				'id'			=> 'stripe_invalid_webhook_secret',
+				'type'			=> 'warning',
+				'priority' 		=> 10,
+				'message'		=> __( 'Looks like your webhook secret value is setup incorrectly. Please make sure you copy the correct secret from your Stripe dashboard', 'simply-schedule-appointments' ),
+				'link'			=> 'https://dashboard.stripe.com/account/webhooks/',
+				'link_message' 	=> 'Go to Stripe Webhook Settings',
+				'callback'	=> 'check_for_stripe_if_enabled'
 			)
 		);
+	}
+
+
+	public function check_for_stripe_if_enabled( $id = '' ) {
+		if ( empty( $id ) ) {
+			return;
+		}
+
+		if( ! class_exists( 'SSA_Stripe' ) || ! $this->plugin->settings_installed->is_enabled( 'stripe' ) ) {
+			$this->delete_error_notice( $id );
+		}
 	}
 
 	/**

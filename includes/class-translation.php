@@ -22,6 +22,7 @@ class SSA_Translation {
 	protected $plugin = null;
 
 	public $project_slug='wp-plugins/simply-schedule-appointments';
+	// use the set_programmatic_locale setter to also reload the SSA text domain when overriding locale
 	public $programmatic_locale; // if this value is set, it will override everything (necessary for execution of background jobs, setting it for a notification, etc)
 
 	/**
@@ -47,6 +48,14 @@ class SSA_Translation {
 		add_action( 'rest_api_init', array( $this, 'register_delete_locale_endpoint' ) );
 	}
 
+	public function set_programmatic_locale( $locale = null ){
+		
+		$this->programmatic_locale = $locale;
+		// reload SSA translation domain so that the programmatic_locale takes effect
+		load_plugin_textdomain( 'simply-schedule-appointments', false, dirname( ssa()->basename ) . '/languages' );
+	}
+	
+	
 	public function filter_wp_locale( $locale ) {
 		$lang = self::get_locale( false );
 
