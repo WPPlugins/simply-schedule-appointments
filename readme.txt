@@ -4,7 +4,7 @@ Donate link:       https://simplyscheduleappointments.com
 Tags:              appointments, booking, scheduling, booking calendar, appointment booking, schedule, coaching, booking system, booking plugin, consultations, time slots, calendly
 Requires at least: 5.1
 Tested up to:      6.2.1
-Stable tag:        1.6.5.2
+Stable tag:        1.6.5.4
 Requires PHP:      7.2
 License:           GPLv2
 License URI:       http://www.gnu.org/licenses/gpl-2.0.html
@@ -225,6 +225,22 @@ See our guide on [how to get started](https://simplyscheduleappointments.com/gui
 10. Final Confirmation on the Booking Form.
 
 == Changelog ==
+###1.6.5.4 ###
+* Fixed: Save to Calendar button not shown with some Stripe appointments
+* Fixed: stripe_code error on some appointments
+* Improved: testing for Stripe webhooks
+
+###1.6.5.3 ###
+* Added: Formidable Forms merge tags 
+* Added: Beta feature for showing an appointment's history
+* Added: Beta feature to reschedule appointments as an admin
+* Improved: Logging for Stripe when payments fail
+* Fixed: Error with lazy loading
+* Fixed: Stripe payments could be booked without explicitly choosing "Pay Later" option
+* Fixed: Error with Google Calendar checking for conflicts
+* Fixed: Deprecated warning in dashboard widget
+* Fixed: Unexpected behavior when downgrading from Pro edition using payments to Basic edition
+
 ###1.6.5.2 ###
 * Improved: Updated Guzzle library
 * Improved: Updated timezone database

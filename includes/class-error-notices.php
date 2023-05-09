@@ -102,6 +102,12 @@ class SSA_Error_Notices {
 	 * @return void
 	 */
 	public function check_perfmatters_lazy_loading_settings(){
+		// check if perfmatters deactivated
+		if ( ! is_plugin_active( 'perfmatters/perfmatters.php' ) ) {
+			$this->delete_error_notice('perfmatters_plugin_lazy_loading_enabled');
+			return;
+		}
+		
 		global $perfmatters_settings_page;
 		if ( empty( $perfmatters_settings_page ) ) {
 			$this->delete_error_notice('perfmatters_plugin_lazy_loading_enabled');
@@ -121,7 +127,7 @@ class SSA_Error_Notices {
 		}
 
 		// ssa_booking_iframe has been added successfully to lazy_loading_exclusions
-		if( in_array( 'ssa_booking_iframe', $perfmatters_options['lazyload']['lazy_loading_exclusions'] ) ) {
+		if( is_array( $perfmatters_options['lazyload']['lazy_loading_exclusions'] ) && in_array( 'ssa_booking_iframe', $perfmatters_options['lazyload']['lazy_loading_exclusions'] ) ) {
 			$this->delete_error_notice('perfmatters_plugin_lazy_loading_enabled');
 			return;
 		}

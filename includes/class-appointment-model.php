@@ -47,6 +47,7 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 	public function hooks() {
 		add_filter( 'ssa/appointment/before_insert', array( $this, 'cleanup_customer_information' ), 5, 1 );
 		add_filter( 'ssa/appointment/before_update', array( $this, 'cleanup_customer_information' ), 5, 1 );
+		add_filter( 'ssa/appointment/before_update', array( $this, 'prevent_canceling_a_reserved_appointment' ), 1, 2 );
 
 		add_filter( 'ssa/appointment/before_insert', array( $this, 'default_appointment_status' ), 5, 1 );
 
@@ -71,6 +72,18 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 
 	public static function get_canceled_statuses() {
 		return array( 'canceled' );
+	}
+
+	public static function is_a_canceled_status( $status ) {
+		return in_array( $status, self::get_canceled_statuses() );
+	}
+
+	public static function get_abandoned_statuses() {
+		return array( 'abandoned' );
+	}
+
+	public static function is_an_abandoned_status( $status ) {
+		return in_array( $status, self::get_abandoned_statuses() );
 	}
 
 	public static function get_unavailable_statuses() {
@@ -98,6 +111,33 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 		$data['customer_information'] = array_merge( $data_before['customer_information'], $data['customer_information'] );
 
 		return $data;
+	}
+
+	/**
+	 * A reserved appointment ( pending_payment or pending_form ) should only be marked as abandoned
+	 * Check if status before is either pending_payment or pending_form
+	 * Check if status after is canceled
+	 * If so, change canceled to abandoned
+	 *
+	 * @param array $data_after
+	 * @param array $data_before
+	 * @return array
+	 */
+	public function prevent_canceling_a_reserved_appointment( $data_after = array(), $data_before = array() ) {
+		if ( empty( $data_before['status'] ) || empty( $data_after['status'] ) ) {
+			return $data_after;
+		}
+
+		if ( ! SSA_Appointment_Model::is_a_reserved_status( $data_before['status'] ) ) {
+			return $data_after;
+		}
+
+		if ( SSA_Appointment_Model::is_a_canceled_status( $data_after['status'] ) ) {
+			$data_after['status'] = 'abandoned';
+		}
+
+		return $data_after;
+
 	}
 
 	public function cleanup_customer_information( $data ) {
@@ -671,7 +711,19 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 
 			return $is_period_available;
 	}
-
+	
+	public function get_item( $request ) {
+		$response = parent::get_item( $request );
+		$params  = $request->get_params();
+		
+		if( !empty( $params['fetch'] )){
+			$appointment_object     = new SSA_Appointment_Object( $response->data['data']['id'] );
+			$response->data['data'] = $appointment_object->get_data( 0, $params['fetch'] );
+		}
+		
+		return $response;
+	}
+	
 	public function create_item( $request ) {
 		$params = $request->get_params();
 		$params = shortcode_atts(
@@ -1642,5 +1694,4 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 		$appointment_object = new SSA_Appointment_Object( $id );
 		return $appointment_object->get_label_id();
 	}
-
 }

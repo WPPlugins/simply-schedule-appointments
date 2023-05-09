@@ -13,7 +13,7 @@
  */
 class SSA_Revision_Model extends SSA_Db_Model {
 	protected $slug    = 'revision';
-	protected $version = '3.7.4';
+	protected $version = '3.7.5';
 	/**
 	 * Parent plugin class.
 	 *
@@ -43,8 +43,11 @@ class SSA_Revision_Model extends SSA_Db_Model {
 	 * @since  6.1.0
 	 */
 	public function hooks() {
-		add_action( 'ssa/appointment/after_insert', array( $this, 'insert_revision_appointment_after_insert' ), 10, 2 );
-		add_action( 'ssa/appointment/after_update', array( $this, 'insert_revision_appointment_after_insert' ), 10, 3 );
+		add_action( 'ssa/appointment/booked', array( $this, 'insert_revision_booked_appointment' ), 10, 3 );
+		add_action( 'ssa/appointment/edited', array( $this, 'insert_revision_edited_appointment' ), 10, 3 );
+		add_action( 'ssa/appointment/abandoned', array( $this, 'insert_revision_abandoned_appointment' ), 10, 3 );
+		add_action( 'ssa/appointment/canceled', array( $this, 'insert_revision_canceled_appointment' ), 10, 3 );
+		add_action( 'ssa/appointment/pending', array( $this, 'insert_revision_pending_appointment' ), 10, 3 );
 		// scheduled cleanup
 		add_action( 'init', array( $this, 'schedule_async_actions' ) );
 		add_action( 'ssa/revisions/cleanup', array( $this, 'cleanup_revisions' ), 10, 0 );
@@ -223,6 +226,20 @@ class SSA_Revision_Model extends SSA_Db_Model {
 			'cache_key'        => false,
 		),
 
+		// action_title ( Appointment Canceled, Appointment Booked, etc...)
+		'action_title'				=> array(
+			'field'            => 'action_title',
+			'label'            => 'Action Title',
+			'default_value'    => '',
+			'format'           => '%s',
+			'mysql_type'       => 'TINYTEXT',
+			'mysql_length'     => false,
+			'mysql_unsigned'   => false,
+			'mysql_allow_null' => false,
+			'mysql_extra'      => '',
+			'cache_key'        => false,
+		),
+
 		// event summary
 		'action_summary'      => array(
 			'field'            => 'action_summary',
@@ -332,6 +349,9 @@ class SSA_Revision_Model extends SSA_Db_Model {
 			$where .= ' AND sub_context="' . sanitize_text_field( $args['sub_context'] ) . '"';
 		}
 
+		// Only query where the action_title is set, this will help querying after the revisions table had been updated
+		$where .= " AND `action_title` IS NOT NULL AND `action_title` != ''";
+
 		return $where;
 
 	}
@@ -375,8 +395,9 @@ class SSA_Revision_Model extends SSA_Db_Model {
 				'result'         => $result,
 				'appointment_id' => $appointment_id,
 				'action'         => $action,
-				'action_summary' => $action_summary . ' for appointment ID {{ appointment_id }}',
-				'summary_vars'   => array( 'appointment_id' => $appointment_id ),
+				'action_title'	 => $this->get_action_title( $action, $result ),
+				'action_summary' => $action_summary,
+				'summary_vars'   => array(),
 				'context'        => 'gcal',
 				'sub_context'    => 'sync',
 			),
@@ -384,64 +405,105 @@ class SSA_Revision_Model extends SSA_Db_Model {
 		);
 	}
 
-	public function insert_revision_appointment_after_insert( $appointment_id, $data_after, $data_before = null ) {
-		if ( isset( $data_after['status'] ) ) {
-			
-			// default customer information
-			$customer_information = [
-				'Name'=>'A logged out user',
-				'Email'=>'default@example.com'
-			];
-			
-			// extract needed customer information
-			if ( isset( $data_after['customer_information'] ) ) {
-				$customer_information = $data_after['customer_information'];
-			} elseif ( isset( $data_before['customer_information'] ) ) {
-				$customer_information = $data_before['customer_information'];
-			}
+	public function insert_revision_abandoned_appointment( $appointment_id, $data_after, $data_before = null ) {
+		$params = array(
+			'result'				 => 'success',
+			'action'				 => 'abandoned',
+			'appointment_id' => $appointment_id,
+			'data_after' 		 => $data_after,
+			'data_before'		 => $data_before
+		);
+		$this->insert_revision_appointment( $params );
+	}
 
-			// below: hints for WP.org to pick up phrases for translation
-			// __( '{{ user }} changed the appointment status to {{ action }}', 'simply-schedule-appointments' );
-			$revision = array(
-				'result'         => 'success',
-				'appointment_id' => $appointment_id,
-				'action'         => $data_after['status'],
-				'action_summary' => '{{ user }} changed the appointment status to {{ action }}',
-				'summary_vars'   => array(
-					'user'   => isset( $customer_information['Name'] )? $customer_information['Name'] : 'A logged out user',
-					'action' => $data_after['status'],
-				),
-				'context'        => 'booking',
-			);
+	public function insert_revision_edited_appointment( $appointment_id, $data_after, $data_before = null ) {
+		$params = array(
+			'result'				 => 'success',
+			'action'				 => 'edited',
+			'appointment_id' => $appointment_id,
+			'data_after' 		 => $data_after,
+			'data_before'		 => $data_before
+		);
+		$this->insert_revision_appointment( $params );
+	}
 
-			// in the revision_meta
-			// only set meta_value_before if it has a value.
-			// because if the field is set to null, the db will not insert the record.
-			$revision_meta = array();
+	public function insert_revision_booked_appointment( $appointment_id, $data_after, $data_before = null ) {
+		$params = array(
+			'result'				 => 'success',
+			'action'				 => 'booked',
+			'appointment_id' => $appointment_id,
+			'data_after' 		 => $data_after,
+			'data_before'		 => $data_before
+		);
+		$this->insert_revision_appointment( $params );
+	}
 
-			// append appointment status changes
-			$status_meta = array(
-					'meta_key'          => 'status',
-					'meta_value'        => $data_after['status'],
-			);
-			if ( isset( $data_before['status'] ) ) {
-				$status_meta['meta_value_before'] = $data_before['status'];
-			}
-			$revision_meta[] = $status_meta;
+	public function insert_revision_canceled_appointment( $appointment_id, $data_after, $data_before = null ) {
+		$params = array(
+			'result'				 => 'success',
+			'action'				 => 'canceled',
+			'appointment_id' => $appointment_id,
+			'data_after' 		 => $data_after,
+			'data_before'		 => $data_before
+		);
+		$this->insert_revision_appointment( $params );
+	}
 
-			// append appointment raw data changes
-			$raw_data_meta = array(
-					'meta_key'          => 'raw_data',
-					'meta_value'        => $data_after,
-			);
-			if ( isset( $data_before ) ) {
-				$raw_data_meta['meta_value_before'] = $data_before;
-			}
-			$revision_meta[] = $raw_data_meta;
+	public function insert_revision_pending_appointment( $appointment_id, $data_after, $data_before = null ) {
+		$params = array(
+			'result'				 => 'success',
+			'action'				 => $data_after['status'], // pending_form or pending_payment
+			'appointment_id' => $appointment_id,
+			'data_after' 		 => $data_after,
+			'data_before'		 => null
+		);
+		$this->insert_revision_appointment( $params );
+	}
 
-			// insert revision
-			$this->insert_revision( $revision, $revision_meta );
+	public function insert_revision_appointment( $params ) {
+
+		// below: hints for WP.org to pick up phrases for translation
+		// __( '{{ user }} changed the appointment status to {{ action }}', 'simply-schedule-appointments' );
+		$revision = array(
+			'result'         => $params['result'],
+			'appointment_id' => $params['appointment_id'],
+			'action'         => $params['action'],
+			'action_title'	 => $this->get_action_title( $params['action'] ),
+			'action_summary' => '{{ user }} changed the appointment status to {{ action }}',
+			'summary_vars'   => array(
+				'user'   => $this->get_user_name(),
+				'action' => $params['action'],
+			),
+			'context'        => 'booking',
+		);
+
+		// in the revision_meta
+		// only set meta_value_before if it has a value.
+		// because if the field is set to null, the db will not insert the record.
+		$revision_meta = array();
+
+		// append appointment status changes
+		$status_meta = array(
+				'meta_key'          => 'status',
+				'meta_value'        => $params['data_after']['status'],
+		);
+		if ( isset( $params['data_before']['status'] ) ) {
+			$status_meta['meta_value_before'] = $params['data_before']['status'];
 		}
+		$revision_meta[] = $status_meta;
+
+		// append appointment raw data changes
+		$raw_data_meta = array(
+				'meta_key'          => 'raw_data',
+				'meta_value'        => $params['data_after'],
+		);
+		if ( isset( $params['data_before'] ) ) {
+			$raw_data_meta['meta_value_before'] = $params['data_before'];
+		}
+		$revision_meta[] = $raw_data_meta;
+
+		// insert revision
+		$this->insert_revision( $revision, $revision_meta );
 	}
 
 	// signarture of function that renders the action summary
@@ -504,6 +566,45 @@ class SSA_Revision_Model extends SSA_Db_Model {
 		return $revision_id;
 	}
 
+	public function prepare_item_for_response( $item, $recursive = 0 ) {
+		$item = parent::prepare_item_for_response( $item, $recursive );
+
+		if ( $recursive >= 0 ) {
+			$item['action_title'] = __( $item['action_title'], 'simply-schedule-appointments' );
+			$item['action_summary_populated'] = $this->popuplate_action_summary_for_response( $item );
+		}
+
+		return $item;
+	}
+
+	public function get_action_title( $action, $result = 'success' ) {
+		// Only get/edit action titles here
+		$action_titles = array(
+			'synced_successfully' => 'Appointment Synced',
+			'failed_to_sync' => 'Appointment Failed to Sync',
+			'booked' => 'Appointment Booked',
+			'canceled' => 'Appointment Canceled',
+			'rescheduled' => 'Appointment Rescheduled',
+			'edited'	=> 'Appointment Edited',
+			'abandoned' => 'Appointment Abandoned',
+			'pending_payment' => 'Appointment\'s Payment Pending',
+			'pending_form' => 'Appointment\'s Form Pending',
+		);
+
+		// Update the array below whenever needed
+		if ( in_array( $action, array( 'sync_appointment_to_calendar' ) ) ) {
+			return $result === 'success' ? $action_titles['synced_successfully'] : $action_titles['failed_to_sync'];
+		}
+
+		if ( isset( $action_titles[ $action ] ) ) {
+			return $action_titles[$action];
+		}
+
+		// We shouldn't really end up here
+		ssa_debug_log( "Action does not exist in get_action_title\n", 10 );
+		return 'Unknown Action';
+	}
+
 	public function create_item_permissions_check( $request ) {
 			// only ssa code should interact with this class
 			return false;
@@ -518,6 +619,75 @@ class SSA_Revision_Model extends SSA_Db_Model {
 	public function update_item_permissions_check( $request ) {
 			// only ssa code should interact with this class
 			return false;
+	}
+
+	/**
+	 * Check and return the logged in user name
+	 * Otherwise return 'A logged out user'
+	 *
+	 * @param array $data
+	 * @return string
+	 */
+	public function get_user_name() {
+
+		$current_user = wp_get_current_user();
+
+		// We don't have a logged in user
+		if ( empty( $current_user->ID ) ) {
+			return __( 'A logged out user', 'simply-schedule-appointments');
+		}
+
+		// First check if who's booking/editing is a staff member
+		if( class_exists( 'SSA_Staff_Model' ) ) {
+			$staff_id = $this->plugin->staff_model->get_staff_id_for_user_id( $current_user->ID );
+
+			if( ! empty( $staff_id ) ) {
+				$staff = new SSA_Staff_Object( $staff_id );
+				return $staff->display_name;
+			}
+		}
+
+		if( ! empty( $current_user->display_name ) ) {
+			return $current_user->display_name;
+		}
+
+		if( ! empty( $current_user->user_login ) ) {
+			return $current_user->user_login;
+		}
+
+		// Just in case if all have failed
+		return __( 'A logged out user', 'simply-schedule-appointments');
+
+	}
+
+	public function popuplate_action_summary_for_response( $item ) {
+		/* translators: If found, between double curly braces {{ Should not be translated }}. Actions: booked, canceled, pending_payment.. */
+		$action_summary = esc_html__( $item['action_summary'], 'simply-schedule-appointments' );
+		$summary_vars = $item['summary_vars'];
+
+		// Regular expression to match placeholders wrapped inside double curly braces
+		$pattern = '/{{\s*(.*?)\s*}}/';
+
+		// Check if the action_summary contains placeholders
+		if ( preg_match( $pattern, $action_summary ) ) {
+				// Replace the placeholders with actual values
+				$action_summary = preg_replace_callback($pattern, function($matches) use ($summary_vars) {
+						$placeholder = $matches[1];
+						// Check if the placeholder corresponds to a valid variable name
+						if ( isset( $summary_vars[ $placeholder ] ) ) {
+								if ( $placeholder === 'action' ) {
+									// Only allow translations for actions
+									return __( $summary_vars[ $placeholder ], 'simply-schedule-appointments' );
+								}
+								return $summary_vars[ $placeholder ];
+						} else {
+								// Placeholder does not correspond to a valid variable name
+								return $matches[0]; // return the original placeholder
+						}
+				}, $action_summary );
+		}
+		return $action_summary;
+
 	}
 
 }

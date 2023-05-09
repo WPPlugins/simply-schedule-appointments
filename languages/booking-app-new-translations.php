@@ -80,6 +80,7 @@
     'cancelConfirmCancel' => __( 'Keep Appointment', 'simply-schedule-appointments' ),
     'cancelConfirmOkay' => __( 'Cancel Appointment', 'simply-schedule-appointments' ),
     'cancelationNote' => __( 'Cancelation Note', 'simply-schedule-appointments' ),
+    'reschedulingNote' => __( 'Rescheduling Note', 'simply-schedule-appointments' ),
     'past' => __( 'This appointment is in the past. It cannot be edited.', 'simply-schedule-appointments' ),
     'canceled' => __( 'This appointment has been canceled', 'simply-schedule-appointments' ),
     'reschedule' => __( 'Reschedule', 'simply-schedule-appointments' ),
@@ -88,6 +89,27 @@
     'changeTime' => __( 'Change selected time', 'simply-schedule-appointments' ),
     'new' => __( 'Schedule a new appointment', 'simply-schedule-appointments' ),
     'next' => __( 'What would you like to do next?', 'simply-schedule-appointments' ),
+  ),
+  'reschedulingDialog' => 
+  array (
+    'title' => __( 'Would you like to leave a rescheduling note?', 'simply-schedule-appointments' ),
+    'text' => __( 'This appointment will be rescheduled to', 'simply-schedule-appointments' ),
+    'textfieldLabel' => __( 'Rescheduling Note', 'simply-schedule-appointments' ),
+    'textfieldHelpText' => __( 'This note will be visible to your customer and will be sent with any notifications you have set up.', 'simply-schedule-appointments' ),
+    'actions' => 
+    array (
+      'cancel' => __( 'Cancel', 'simply-schedule-appointments' ),
+      'addNote' => __( 'Add Note', 'simply-schedule-appointments' ),
+    ),
+    'review' => 
+    array (
+      'none' => __( 'None', 'simply-schedule-appointments' ),
+      'screenReader' => 
+      array (
+        'edit' => __( 'Edit rescheduling note', 'simply-schedule-appointments' ),
+        'add' => __( 'Add rescheduling note', 'simply-schedule-appointments' ),
+      ),
+    ),
   ),
   'errors' => 
   array (

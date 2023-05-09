@@ -749,3 +749,175 @@ function ssa_get_all_active_plugins(){
 	}
 	return $output;
 }
+
+
+function ssa_evaluate_datetime_merge_tag( $start_date, $modifier, $date_timezone ){
+	$modifier_string = explode( ':', $modifier, 3);
+	// by default format as day of the week
+	$formatted_value = ssa_datetime( $start_date )->setTimezone(  $date_timezone )->format( 'l' );
+
+	if( $modifier_string[1] === 'format' ){
+		// if a format string is included, format accordingly
+		$date_format = str_replace( 'y', 'Y', $modifier_string[2] );
+		$date_format = str_replace( 'h', 'H', $date_format );
+		$formatted_value = ssa_datetime( $start_date )->setTimezone(  $date_timezone )->format( $date_format );
+	}
+	
+	$formatted_value = SSA_Utils::translate_formatted_date( $formatted_value );
+	return $formatted_value;
+}
+
+function ssa_evaluate_merge_tag ( $appointment_id, $modifier ) {
+	
+	try {
+		$appointment_obj = new SSA_Appointment_Object( $appointment_id );
+		$start_date      = $appointment_obj->start_date;
+	} catch ( Exception $e ) {
+		// failed to get appointment from appointment_id
+		return '';
+	}
+	// get settings
+	$settings = ssa()->settings->get();
+
+	if ( 'business_start_date' === explode( ':', $modifier )[0] ) {
+		$date_timezone    = new DateTimeZone( $settings['global']['timezone_string'] );
+		return ssa_evaluate_datetime_merge_tag( $start_date, $modifier, $date_timezone );
+	}
+	
+	if ( 'customer_start_date' === explode( ':', $modifier )[0] && count( explode( ':', $modifier ) ) > 1 ) {
+		return ssa_evaluate_datetime_merge_tag( $start_date, $modifier, $appointment_obj->get_customer_timezone() );
+	}
+
+	if ( 'instructions' === $modifier ) {
+		return $appointment_obj->get_appointment_type()->instructions;
+	}
+	
+	if ( 'public_edit_url' === $modifier ) {
+		return $appointment_obj->get_public_edit_url();
+	}
+
+	if ( 'appointment_type_slug' === $modifier ) {
+		$appointment_type = $appointment_obj->get_appointment_type();
+		return $appointment_type->get_slug();
+	}
+
+	if ( 'appointment_type_title' === $modifier ) {
+		$appointment_type = $appointment_obj->get_appointment_type();
+		return $appointment_type->get_title();
+	}
+
+	if ( 'web_meeting_url' === $modifier ) {
+		return $appointment_obj->__get( 'web_meeting_url' );
+	}
+
+	if ( 'add_to_calendar_link_ics' === $modifier ) {
+		$token = ssa()->appointment_model->get_id_token( $appointment_id );
+		return add_query_arg(
+			array(
+				'token' => $token,
+			),
+			$appointment_obj->get_ics_download_url( 'customer' )
+		);
+	}
+
+	if ( 'add_to_calendar_link_gcal' === $modifier ) {
+		return $appointment_obj->get_gcal_add_link( 'customer' );
+	}
+
+	if ( 'team_member_name' === $modifier ) {
+		$members = $appointment_obj->get_staff_members();
+
+		if ( empty( $members ) ) {
+			return '';
+		}
+
+		// loop through members and get a list of names.
+		$names = array();
+		foreach ( $members as $member ) {
+			$names[] = $member->get_name();
+		}
+
+		if ( count( $names ) > 1 ) {
+			$last  = array_pop( $names );
+			$text  = implode( ', ', $names );
+			$text .= ' and ' . $last;
+
+			return $text;
+		} else {
+			return $names[0];
+		}
+	}
+
+	if ( 'team_member_email' === $modifier ) {
+		$members = $appointment_obj->get_staff_members();
+
+		if ( empty( $members ) ) {
+			return '';
+		}
+
+		// loop through members and get a list of emails.
+		$emails = array();
+		foreach ( $members as $member ) {
+			$emails[] = $member->get_email();
+		}
+
+		if ( count( $emails ) > 1 ) {
+			$last  = array_pop( $emails );
+			$text  = implode( ', ', $emails );
+			$text .= ' and ' . $last;
+
+			return $text;
+		} else {
+			return $emails[0];
+		}
+	}
+
+	$ssa = ssa();
+
+	if (
+		'start_date_only' === $modifier ||
+		'start_time_only' === $modifier
+	) {
+		$business_start_date = ssa_datetime( $start_date );
+
+		if ( 'start_date_only' === $modifier ) {
+			$format = SSA_Utils::get_localized_date_only_format_from_settings();
+			$format = SSA_Utils::localize_default_date_strings( $format );
+		} else {
+			$format = SSA_Utils::get_localized_time_only_format_from_settings();
+			$format = SSA_Utils::localize_default_date_strings( $format ) . ' (T)';
+		}
+
+		$formatted_value = $ssa->utils->get_datetime_as_local_datetime( $business_start_date, $appointment_id )->format( $format );
+		$formatted_value = SSA_Utils::translate_formatted_date( $formatted_value );
+		return $formatted_value;
+	}
+
+	if (
+		'customer_start_date' === $modifier ||
+		'customer_start_date_only' === $modifier ||
+		'customer_start_time_only' === $modifier
+	) {
+		if ( 'customer_start_date' === $modifier ) {
+			$format = SSA_Utils::get_localized_date_format_from_settings();
+			$format = SSA_Utils::localize_default_date_strings( $format ) . ' (T)';
+		} elseif ( 'customer_start_date_only' === $modifier ) {
+			$format = SSA_Utils::get_localized_date_only_format_from_settings();
+			$format = SSA_Utils::localize_default_date_strings( $format );
+		} elseif ( 'customer_start_time_only' === $modifier ) {
+			$format = SSA_Utils::get_localized_time_only_format_from_settings();
+			$format = SSA_Utils::localize_default_date_strings( $format ) . ' (T)';
+		}
+
+		$formatted_value = ssa_datetime( $start_date )->setTimezone( $appointment_obj->get_customer_timezone() )->format( $format );
+		$formatted_value = SSA_Utils::translate_formatted_date( $formatted_value );
+		return $formatted_value;
+	}
+
+	$local_start_date = $ssa->utils->get_datetime_as_local_datetime( $start_date );
+	$format           = SSA_Utils::get_localized_date_format_from_settings();
+	$format           = SSA_Utils::localize_default_date_strings( $format ) . ' (T)';
+	$formatted_value  = $local_start_date->format( $format );
+	$formatted_value  = SSA_Utils::translate_formatted_date( $formatted_value );
+	return $formatted_value;
+}

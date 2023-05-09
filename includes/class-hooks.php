@@ -41,14 +41,37 @@ class SSA_Hooks {
 	public function hooks() {
 		// maybe do_action( 'ssa/appointment/booked' ):
 		add_action( 'ssa/appointment/after_insert', array( $this, 'maybe_do_appointment_booked_hook' ), 1000, 2 );
+		add_action( 'ssa/appointment/after_insert', array( $this, 'maybe_do_appointment_pending_hook' ), 1000, 2 );
 		add_action( 'ssa/appointment/after_update', array( $this, 'maybe_do_appointment_booked_hook' ), 1000, 4 );
 
 		// maybe do_action( 'ssa/appointment/customer_information_edited' );
 		add_action( 'ssa/appointment/after_update', array( $this, 'maybe_do_appointment_customer_information_edited_hook' ), 10, 4 );
 		add_action( 'ssa/appointment/after_update', array( $this, 'maybe_do_appointment_edited_hook' ), 10, 4 );
+		add_action( 'ssa/appointment/after_update', array( $this, 'maybe_do_appointment_abandoned_hook' ), 10, 4 );
 
 		// maybe do_action( 'ssa/appointment/canceled' );
 		add_action( 'ssa/appointment/after_update', array( $this, 'maybe_do_appointment_canceled_hook' ), 10, 4 );
+	}
+
+
+
+	public function maybe_do_appointment_pending_hook ( $appointment_id, $data, $data_before = array(), $response = null ) {
+		if ( empty( $appointment_id ) ) {
+			ssa_debug_log( 'ssa/appointment/after_insert called with $appointment_id = 0', 10 );
+			ssa_debug_log( $data, 10 );
+			return;
+		}
+
+		if ( empty( $data ) || empty( $data['status'] ) ) {
+			return;
+		}
+
+		if ( ! SSA_Appointment_Model::is_a_reserved_status( $data['status'] ) ) {
+			return;
+		}
+
+		do_action( 'ssa/appointment/pending', $appointment_id, $data,  $data_before, $response );
+
 	}
 
 	public function maybe_do_appointment_booked_hook( $appointment_id, $data, $data_before = array(), $response = null ) {
@@ -58,11 +81,11 @@ class SSA_Hooks {
 			return;
 		}
 
-		if ( empty( $data['status'] ) || $data['status'] !== 'booked' ) {
+		if ( empty( $data['status'] ) || ! SSA_Appointment_Model::is_a_booked_status( $data['status'] ) ) {
 			return;
 		}
 
-		if ( !empty( $data_before['status'] ) && $data_before['status'] === 'booked' ) {
+		if ( ! empty( $data_before['status'] ) && SSA_Appointment_Model::is_a_booked_status( $data_before['status'] ) ) {
 			return;
 		}
 
@@ -82,7 +105,7 @@ class SSA_Hooks {
 			return; // we don't want to send a customer_information_edited hook if anything besides customer information changed (eg. Google Calendar ID)
 		}
 
-		if ( $data_after['status'] === 'canceled' && $data_before['status'] === 'booked' ) {
+		if ( SSA_Appointment_Model::is_a_canceled_status( $data_after['status'] ) && SSA_Appointment_Model::is_a_booked_status( $data_before['status'] ) ) {
 			return; // we don't want to send a customer_information_edited hook when a canceled one will be sent instead (this should be redundant, but just in case)
 		}
 		
@@ -94,11 +117,11 @@ class SSA_Hooks {
 			return; // we don't want to send a hook if we don't have the pieces we need
 		}
 
-		if ( $data_after['status'] === 'canceled' && $data_before['status'] === 'booked' ) {
-			return; // we don't want to send a hook when a canceled one will be sent instead (this should be redundant, but just in case)
+		if ( $data_before['status'] !== $data_after['status'] ) {
+			return; // Bail if the status has been changed
 		}
 
-		$fields_to_watch = array(
+		$default_fields_to_watch = array(
 			'appointment_type_id' => '',
 			'author_id' => '',
 			'customer_id' => '',
@@ -108,8 +131,16 @@ class SSA_Hooks {
 			'title' => '',
 			'description' => '',
 			'payment_received' => '',
-			'status' => '',
+			'staff_ids' => '',
 		);
+
+		// Check if the fields to watch are set already in both data_after & data_before
+		$fields_to_watch = array();
+		foreach ($default_fields_to_watch as $key => $value) {
+			if( isset( $data_after[ $key ] ) && isset( $data_before[ $key ] ) ) {
+				$fields_to_watch[ $key ] = $value;
+			}
+		}
 
 		$before_hash = md5( json_encode( shortcode_atts( $fields_to_watch, $data_before ) ) );
 		$after_hash = md5( json_encode( shortcode_atts( $fields_to_watch, $data_after ) ) );
@@ -126,11 +157,32 @@ class SSA_Hooks {
 			return; // we don't want to send a hook if we don't have the pieces we need
 		}
 
-		if ( $data_after['status'] !== 'canceled' || $data_before['status'] !== 'booked' ) {
+		if ( ! SSA_Appointment_Model::is_a_canceled_status( $data_after['status'] ) ) {
+			return;
+		}
+
+		if ( ! SSA_Appointment_Model::is_a_booked_status( $data_before['status'] ) ) {
 			return; // we only want to send a webhook when an appointment goes from booked -> canceled
 		}
 		
 		do_action( 'ssa/appointment/canceled', $appointment_id, $data_after, $data_before, $response );
+	}
+
+	public function maybe_do_appointment_abandoned_hook( $appointment_id, $data_after, $data_before, $response ) {
+		if ( empty( $appointment_id ) || empty( $data_before['status'] ) || empty( $data_after['status'] ) ) {
+			return; // we don't want to send a hook if we don't have the pieces we need
+		}
+
+		if ( ! SSA_Appointment_Model::is_a_reserved_status( $data_before['status'] ) ) {
+			return; // Since status before should be either pending_payment or pending_form
+		}
+		
+		if ( ! SSA_Appointment_Model::is_an_abandoned_status( $data_after['status'] ) ) {
+			return;
+		}
+
+		do_action( 'ssa/appointment/abandoned', $appointment_id, $data_after, $data_before, $response );
+
 	}
 
 }

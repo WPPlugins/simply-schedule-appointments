@@ -265,13 +265,15 @@ class SSA_Templates {
 		}
 
 		// Include booking page variables
-		$meta = $this->plugin->appointment_model->get_metas( (int)$vars['appointment_id'], array( 'booking_url', 'booking_post_id', 'booking_title', 'cancelation_note', 'canceled_by_user_id' ) );
+		$meta = $this->plugin->appointment_model->get_metas( (int)$vars['appointment_id'], array( 'booking_url', 'booking_post_id', 'booking_title', 'cancelation_note', 'canceled_by_user_id', 'rescheduling_note', 'rescheduled_by_user_id' ) );
 
 		$vars['booking_url'] = isset( $meta['booking_url'] ) ? $meta['booking_url'] : null;
 		$vars['booking_post_id'] = isset( $meta['booking_post_id'] ) ? $meta['booking_post_id'] : null;
 		$vars['booking_title'] = isset( $meta['booking_title'] ) ? $meta['booking_title'] : null;
 		$vars['cancelation_note'] = isset( $meta['cancelation_note'] ) ? $meta['cancelation_note'] : null;
-		$vars['canceled_by_name'] = isset( $meta['canceled_by_user_id'] ) ? $this->get_canceled_by_name( $meta['canceled_by_user_id'] ) :  null;
+		$vars['canceled_by_name'] = isset( $meta['canceled_by_user_id'] ) ? $this->get_user_name_from_user_id( $meta['canceled_by_user_id'] ) :  null;
+		$vars['rescheduling_note'] = isset( $meta['rescheduling_note'] ) ? $meta['rescheduling_note'] : null;
+		$vars['rescheduled_by_name'] = isset( $meta['rescheduled_by_user_id'] ) ? $this->get_user_name_from_user_id( $meta['rescheduled_by_user_id'] ) :  null;
 		$vars['location'] = isset($vars['Appointment']['web_meeting_url'] ) ? $vars['Appointment']['web_meeting_url'] : '';
 
 		// List of attendees
@@ -538,7 +540,7 @@ class SSA_Templates {
 	 * @param string $user_id
 	 * @return string
 	 */
-	public function get_canceled_by_name( $user_id = null ){
+	public function get_user_name_from_user_id( $user_id = null ){
 		if( empty( $user_id ) ) {
 			return __( 'A logged out user', 'simply-schedule-appointments' );
 		}

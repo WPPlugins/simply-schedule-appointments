@@ -161,7 +161,30 @@ class SSA_Support_Status_Api extends WP_REST_Controller {
 				),
 			)
 		);
+
+		register_rest_route( $namespace, '/user/check', array(
+			'methods'             => WP_REST_Server::READABLE,
+			'callback'            => array( $this, 'check_user_login_status' ),
+			'permission_callback' => '__return_true',
+		) );
+
 	}
+
+	public function check_user_login_status( $request ) {
+
+		$data = array(
+			'is_user_logged_in' => is_user_logged_in(),
+		);
+		
+		$response = array(
+			'response_code' => 200,
+			'error' => '',
+			'data' => $data
+		);
+
+		return new WP_REST_Response( $response, 200 );
+	}
+
 
 	public function create_support_ticket( $request ) {
 		$params = $request->get_params();

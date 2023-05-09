@@ -9,6 +9,7 @@
     'cancel' => __( 'Cancel', 'simply-schedule-appointments' ),
     'canceled' => __( 'Canceled', 'simply-schedule-appointments' ),
     'abandoned' => __( 'Abandoned', 'simply-schedule-appointments' ),
+    'abandon' => __( 'Mark as Abandoned', 'simply-schedule-appointments' ),
     'towp' => __( 'Back to WordPress dashboard', 'simply-schedule-appointments' ),
     'learnMore' => __( 'Learn more', 'simply-schedule-appointments' ),
     'selected' => __( 'selected', 'simply-schedule-appointments' ),
@@ -465,6 +466,11 @@
         'label' => __( 'Booking App V2 (Beta)', 'simply-schedule-appointments' ),
         'help' => __( 'Set the Booking App V2 as the default booking app.', 'simply-schedule-appointments' ),
       ),
+      'display_appointment_revisions' => 
+      array (
+        'label' => __( 'Appointments Revisions', 'simply-schedule-appointments' ),
+        'help' => __( 'Display appointments revisions in appointment details view.', 'simply-schedule-appointments' ),
+      ),
       'separate_appointment_type_availability' => 
       array (
         'label' => __( 'Give appointment types independent availability', 'simply-schedule-appointments' ),
@@ -846,6 +852,8 @@
         'add_to_calendar_link.gcal' => __( 'The link to add the appointment to your Google Calendar.', 'simply-schedule-appointments' ),
         'cancelation_note' => __( 'An optional note added when canceling the appointment', 'simply-schedule-appointments' ),
         'canceled_by_name' => __( 'The name of the user who canceled the appointment', 'simply-schedule-appointments' ),
+        'rescheduling_note' => __( 'An optional note added when rescheduling the appointment', 'simply-schedule-appointments' ),
+        'rescheduled_by_name' => __( 'The name of the user who rescheduled the appointment', 'simply-schedule-appointments' ),
       ),
       'triggers' => 
       array (
@@ -1542,6 +1550,8 @@
   ),
   'appointments' => 
   array (
+    'appointment' => __( 'Appointment', 'simply-schedule-appointments' ),
+    'appointmentHistory' => __( 'Appointment History', 'simply-schedule-appointments' ),
     'cancel' => __( 'Cancel this appointment', 'simply-schedule-appointments' ),
     'abandon' => __( 'Mark as abandoned', 'simply-schedule-appointments' ),
     'book' => __( 'Mark as booked', 'simply-schedule-appointments' ),
@@ -1625,6 +1635,7 @@
       ),
       'expires' => __( 'Exp.', 'simply-schedule-appointments' ),
     ),
+    'loadingHistory' => __( 'Loading appointment history', 'simply-schedule-appointments' ),
     'statuses' => 
     array (
       'booked' => __( 'Booked', 'simply-schedule-appointments' ),
@@ -1632,6 +1643,17 @@
       'pending_payment' => __( 'Pending Payment', 'simply-schedule-appointments' ),
       'canceled' => __( 'Canceled', 'simply-schedule-appointments' ),
       'abandoned' => __( 'Abandoned', 'simply-schedule-appointments' ),
+    ),
+    'actions' => 
+    array (
+      'booked' => __( 'Booked', 'simply-schedule-appointments' ),
+      'pending_form' => __( 'Pending Form Submission', 'simply-schedule-appointments' ),
+      'pending_payment' => __( 'Pending Payment', 'simply-schedule-appointments' ),
+      'canceled' => __( 'Canceled', 'simply-schedule-appointments' ),
+      'abandoned' => __( 'Abandoned', 'simply-schedule-appointments' ),
+      'rescheduled' => __( 'Rescheduled', 'simply-schedule-appointments' ),
+      'edited' => __( 'Edited', 'simply-schedule-appointments' ),
+      'sync_appointment_to_calendar' => __( 'Synced', 'simply-schedule-appointments' ),
     ),
     'smsStatuses' => 
     array (

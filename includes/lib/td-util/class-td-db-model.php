@@ -273,7 +273,9 @@ abstract class TD_DB_Model extends TD_API_Model {
 
 		// Set default values
 		$data = array_merge( $this->get_field_defaults(), $data );
-		unset( $data[$this->primary_key] );
+		if ( isset( $data[$this->primary_key] ) && empty( $data[$this->primary_key] ) ) {
+			unset( $data[$this->primary_key] );
+		}
 
 		if ( !empty( $schema['author_id'] ) ) {
 			$author_id = get_current_user_id();
@@ -335,6 +337,9 @@ abstract class TD_DB_Model extends TD_API_Model {
 
 		// Set default values
 		$data = array_merge( $this->get_field_defaults(), $data );
+		if ( isset( $data[$this->primary_key] ) && empty( $data[$this->primary_key] ) ) {
+			unset( $data[$this->primary_key] );
+		}
 
 		if ( !empty( $schema['author_id'] ) ) {
 			$author_id = get_current_user_id();
