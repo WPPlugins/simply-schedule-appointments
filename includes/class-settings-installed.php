@@ -50,7 +50,7 @@ class SSA_Settings_Installed extends SSA_Settings_Schema {
 		}
 
 		$this->schema = array(
-			'version' => '2020-09-14',
+			'version' => '2023-02-16',
 			'fields' => array(
 				
 			),
@@ -208,6 +208,12 @@ class SSA_Settings_Installed extends SSA_Settings_Schema {
 					'name' => 'zoom',
 					'get_function' => 'class_exists',
 					'get_input' => 'SSA_Zoom',
+				),
+
+				'booking_flows' => array(
+					'name' => 'booking_flows',
+					'get_function' => 'class_exists',
+					'get_input' => 'SSA_Booking_Flows_Settings',
 				),
 
 			),

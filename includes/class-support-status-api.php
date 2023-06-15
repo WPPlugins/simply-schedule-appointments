@@ -201,6 +201,13 @@ class SSA_Support_Status_Api extends WP_REST_Controller {
 			unset( $params['include_active_plugins'] );
 		}
 
+		if ( ! empty( $params['include_settings'] ) ) {
+			$params['site_hash_for_debug_logs'] = SSA_Debug::get_site_unique_hash_for_debug_logs();
+			unset( $params['include_settings'] );
+		}
+
+		return;
+
 		$response = wp_remote_post( 'https://api.simplyscheduleappointments.com/support_ticket/', array(
 		    'sslverify' => false,
 			'headers' => array(

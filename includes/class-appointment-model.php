@@ -99,6 +99,37 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 		return ! self::is_a_unavailable_status();
 	}
 
+	/**
+	 * Check if an appointment got reassigned to another team member on update
+	 *
+	 * @param array $data_after
+	 * @param array $data_before
+	 * @return boolean
+	 */
+	public static function is_appointment_reassigned( $data_after, $data_before ) {
+
+		if ( ! class_exists( 'SSA_Staff' ) ) {
+			return false;
+		}
+
+		// Use isset since the staff_ids still could be empty when reassigned
+		if ( ! isset( $data_before["staff_ids"] ) || ! isset( $data_after["staff_ids"] ) ) {
+			return false;
+		}
+
+		if ( empty( $data_before["staff_ids"] ) && empty( $data_after["staff_ids"] ) ) {
+			return false;
+		}
+
+		$intersection = array_intersect( $data_before["staff_ids"], $data_after["staff_ids"] );
+
+		if ( count( $intersection ) === count( $data_before["staff_ids"] ) && count( $intersection ) === count( $data_after["staff_ids"] ) ) {
+				return false;
+		}
+
+		return true;
+	}
+
 	public function merge_customer_information( $data, $data_before, $appointment_id ) {
 		if ( empty( $data['customer_information'] ) ) {
 			return $data;
@@ -804,6 +835,26 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 		// if ( apply_filters( 'ssa/scalability/preemptively_clear_cache', false ) ) {
 		// $this->plugin->availability_cache_invalidation->invalidate_prospective_appointment( $prospective_appointment );
 		// }
+		
+		// extract meta data
+		// Store booking page information
+		if ( isset( $params['post_information'] ) ) {
+			$appointment_meta = array();
+
+			if ( isset( $params['post_information']['booking_url'] ) && ! empty( $params['post_information']['booking_url'] ) ) {
+				$appointment_meta['booking_url'] = esc_url( $params['post_information']['booking_url'] );
+			}
+			if ( isset( $params['post_information']['booking_post_id'] ) && ! empty( $params['post_information']['booking_post_id'] ) ) {
+				$appointment_meta['booking_post_id'] = intval( $params['post_information']['booking_post_id'] );
+			}
+			if ( isset( $params['post_information']['booking_title'] ) && ! empty( $params['post_information']['booking_title'] ) ) {
+				$appointment_meta['booking_title'] = html_entity_decode( urldecode( esc_attr( $params['post_information']['booking_title'] ) ) );
+			}
+			
+			if ( ! empty( $appointment_meta ) ) {
+				$params['meta_data'] = $appointment_meta;
+			}
+		}
 
 		// we've duplicated the code from class-td-api-model.php  so we use explicit (modified) $params, rather than the original $request object passed into the API so we can update the end date
 		$insert_id = $this->insert( $params );
@@ -852,25 +903,6 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 
 		$appointment_object     = new SSA_Appointment_Object( $response->data['data']['id'] );
 		$response->data['data'] = $appointment_object->get_data( 0, $params['fetch'] );
-
-		// Store booking page information
-		if ( isset( $params['post_information'] ) ) {
-			$appointment_meta = array();
-
-			if ( isset( $params['post_information']['booking_url'] ) && ! empty( $params['post_information']['booking_url'] ) ) {
-				$appointment_meta['booking_url'] = esc_url( $params['post_information']['booking_url'] );
-			}
-			if ( isset( $params['post_information']['booking_post_id'] ) && ! empty( $params['post_information']['booking_post_id'] ) ) {
-				$appointment_meta['booking_post_id'] = intval( $params['post_information']['booking_post_id'] );
-			}
-			if ( isset( $params['post_information']['booking_title'] ) && ! empty( $params['post_information']['booking_title'] ) ) {
-				$appointment_meta['booking_title'] = html_entity_decode( urldecode( esc_attr( $params['post_information']['booking_title'] ) ) );
-			}
-
-			if ( ! empty( $appointment_meta ) ) {
-				$this->update_metas( $response->data['data']['id'], $appointment_meta );
-			}
-		}
 
 		// $response->data['data']['ics']['customer'] = $appointment_object->get_ics( 'customer' )['file_url'];
 
@@ -1084,6 +1116,72 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 				),
 			)
 		);
+
+		register_rest_route(
+			$namespace,
+			'/' . $base . '/availability/(?P<id>[\d]+)',
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this, 'availability' ),
+					'permission_callback' => array( $this, 'get_items_permissions_check' ),
+				),
+			)
+		);
+	}
+
+	/**
+	 * Check if the appointment time slot is still available
+	 * Needed when changing the status from canceled/abandoned to booked
+	 *
+	 * @since 6.4.17
+	 *
+	 * @param WP_REST_Request $request the Request object.
+	 * @return WP_REST_Response
+	 */
+	public function availability( WP_REST_Request $request ) {
+		$params = $request->get_params();
+		$appointment_obj  = new SSA_Appointment_Object( $params['id'] );
+
+		// Don't check for reserved statuses
+		if ( $appointment_obj->is_reserved() ) {
+			$data = array(
+				'result' => 'reserved',
+				'message' => __( 'This time slot is reserved for this appointment', 'simply-schedule-appointments' ),
+			);
+			$response = array(
+				'response_code' => 200,
+				'error'         => '',
+				'data'          => $data,
+			);
+	
+			return new WP_REST_Response( $response, 200 );
+		}
+
+
+		// check if a time slot is still available
+		$is_period_available = $this->is_prospective_appointment_available( $appointment_obj->get_appointment_type(), $appointment_obj->start_date_datetime );
+		
+		if ( empty( $is_period_available ) ) {
+			// time slot already booked
+			$data = array(
+				'result' => 'unavailable',
+				'message' => __( 'The time slot for this appointment was booked and is no longer available.', 'simply-schedule-appointments' ),
+				);
+		} else {
+			$data = array(
+				'result' => 'available',
+				'message' => __( 'The time slot for this appointment is still available.', 'simply-schedule-appointments' ),
+			);
+		}
+
+		$response = array(
+			'response_code' => 200,
+			'error'         => '',
+			'data'          => $data,
+		);
+
+		return new WP_REST_Response( $response, 200 );
 	}
 
 	public function verify_id_token( $appointment, $token_to_verify ) {
@@ -1477,7 +1575,7 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 			$meta_keys_and_values[ $key ] = esc_attr( trim( $value ) );
 		}
 
-		$this->update_metas( $appointment_id, $meta_keys_and_values );
+		$this->plugin->{$this->slug.'_meta_model'}->bulk_meta_update($this->slug."_id", $appointment_id, $meta_keys_and_values );
 
 		$response = array(
 			'response_code' => 200,
@@ -1557,38 +1655,6 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 		return $data['0']['meta_value'];
 	}
 
-	public function add_meta( $appointment_id, $meta_key, $meta_value ) {
-		$this->plugin->appointment_meta_model->insert(
-			array(
-				'appointment_id' => $appointment_id,
-				'meta_key'       => $meta_key,
-				'meta_value'     => $meta_value,
-			)
-		);
-	}
-
-	public function update_metas( $appointment_id, array $meta_keys_and_values ) {
-		// TODO: bulk delete in single SQL statement
-		// TODO: bulk insert in single SQL statement
-		foreach ( $meta_keys_and_values as $meta_key => $meta_value ) {
-			$this->update_meta( $appointment_id, $meta_key, $meta_value );
-		}
-	}
-
-	public function update_meta( $appointment_id, $meta_key, $meta_value ) {
-		$this->delete_meta( $appointment_id, $meta_key );
-		$this->add_meta( $appointment_id, $meta_key, $meta_value );
-	}
-
-	public function delete_meta( $appointment_id, $meta_key ) {
-		$this->plugin->appointment_meta_model->bulk_delete(
-			array(
-				'appointment_id' => $appointment_id,
-				'meta_key'       => $meta_key,
-			)
-		);
-	}
-
 	public function delete_abandoned( DateTimeImmutable $date_modified_max = null ) {
 		global $wpdb;
 		if ( empty( $date_modified_max ) ) {
@@ -1605,11 +1671,25 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 	}
 
 	public function update_rescheduled_to_appointment_id( $appointment_id, $data, $data_before = array() ) {
-		$rescheduled_from = $data['rescheduled_from_appointment_id'];
+		if ( empty( $data['rescheduled_from_appointment_id'] ) ) {
+			return;
+		}
+		
+		$rescheduled_from_appointment_id = $data['rescheduled_from_appointment_id'];
 
-		if ( $rescheduled_from ) {
+		if ( $rescheduled_from_appointment_id ) {
+			// Get Payment ID of Previous Appointment
+			$payments = $this->plugin->payment_model->query( array(
+				'appointment_id' => $rescheduled_from_appointment_id,
+			) );
+
+			foreach ($payments as $key => $payment) {
+				// Update Associated Payments to Point to New Appointment
+				$this->plugin->payment_model->update( $payment["id"], ["appointment_id" => $appointment_id] );
+			}
+
 			$this->update(
-				$rescheduled_from,
+				$rescheduled_from_appointment_id,
 				array(
 					'rescheduled_to_appointment_id' => $appointment_id,
 				)

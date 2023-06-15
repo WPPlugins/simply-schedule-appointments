@@ -15,7 +15,7 @@ use League\Period\Period;
  */
 class SSA_Appointment_Type_Model extends SSA_Db_Model {
 	protected $slug = 'appointment_type';
-	protected $version = '2.7.3';
+	protected $version = '2.7.15';
 
 	/**
 	 * Parent plugin class.
@@ -48,6 +48,57 @@ class SSA_Appointment_Type_Model extends SSA_Db_Model {
 		add_action( 'ssa/appointment_type/after_insert', array( $this, 'invalidate_appointment_type_cache'), 1000 );
 		add_action( 'ssa/appointment_type/after_update', array( $this, 'invalidate_appointment_type_cache'), 1000 );
 		add_action( 'ssa/appointment_type/after_delete', array( $this, 'invalidate_appointment_type_cache'), 1000 );
+		add_filter( 'ssa/appointment_type/prepare_item_for_response', array( $this, 'set_default_attributes' ), 100);
+		
+		add_action(  'ssa/settings/staff/updated', array( $this, 'recheck_appointment_types_capacity' ), 10, 2 );
+	}
+
+	
+	/**
+	 * resets capacity limits after staff feature is disabled
+	 *
+	 */
+	public function recheck_appointment_types_capacity( $settings, $old_settings){
+		if ( !empty( $old_settings['enabled'] ) && empty( $settings['enabled'] ) ) {
+			$appointment_types = $this->get_all_appointment_types();
+			foreach ( $appointment_types as $appointment_type ) {
+				if ( $appointment_type['capacity'] == 100000 ) {
+					$appointment_type_update_data = array(
+						'capacity' => 1,
+					);
+					$this->update( $appointment_type['id'], $appointment_type_update_data );
+				}
+			}
+		}
+		
+	}
+	
+	public function set_default_attributes( $item )
+	{
+		$default_booking_flow_settings = array(
+			'booking_flow' => 'expanded',
+			'fallback_booking_flow' => 'expanded',
+			'time_view' => 'time_of_day_columns',
+			'suggest_first_available' => 0,
+			'suggest_first_available_within_minutes' => 0,
+		);
+
+		// If First Time Creating Item
+		if ( empty( $item["booking_flow_settings"] ) ) {
+			$item["booking_flow_settings"] = $default_booking_flow_settings;
+		}
+
+		// If Edition is Downgraded to Basic or Plus (or using old booking app)
+		$developer_settings = $this->plugin->developer_settings->get();
+		if ( empty( $developer_settings['beta_booking_app'] ) ||  !$this->plugin->settings_installed->is_installed( 'booking_flows' ) ) {
+			$item["booking_flow_settings"] = $default_booking_flow_settings;
+			// If Booking Layout is Not Week or Month
+			if ($item['booking_layout'] !== 'week' && $item['booking_layout'] !== 'month' ) {
+				$item['booking_layout'] = 'week';
+			}
+		}
+
+		return $item;
 	}
 
 	protected $indexes = array(
@@ -595,7 +646,21 @@ class SSA_Appointment_Type_Model extends SSA_Db_Model {
 			'mysql_extra' => '',
 			'cache_key' => false,
 		),
-
+		'booking_flow_settings' => array(
+			'field' => 'booking_flow_settings',
+			'type' => 'array',
+			'label' => 'Booking Flow Settings',
+			'description' => 'Booking Flow Settings to use for this appointment type',
+			'default_value' => false,
+			'format' => '%s',
+			'mysql_type' => 'TEXT',
+			'mysql_length' => false,
+			'mysql_unsigned' => false,
+			'mysql_allow_null' => false,
+			'mysql_extra' => '',
+			'cache_key' => false,
+			'encoder' => 'json',
+		),
 	);
 
 
@@ -686,7 +751,6 @@ class SSA_Appointment_Type_Model extends SSA_Db_Model {
 		return false;
 	}
 
-
 	/**
 	 * Check if a given request has access to create items
 	 *
@@ -700,7 +764,6 @@ class SSA_Appointment_Type_Model extends SSA_Db_Model {
 
 		return false;
 	}
-
 
 	/**
 	 * Check if a given request has access to create items

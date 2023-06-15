@@ -13,7 +13,7 @@
  */
 class SSA_Revision_Model extends SSA_Db_Model {
 	protected $slug    = 'revision';
-	protected $version = '3.7.5';
+	protected $version = '3.7.6';
 	/**
 	 * Parent plugin class.
 	 *
@@ -48,6 +48,14 @@ class SSA_Revision_Model extends SSA_Db_Model {
 		add_action( 'ssa/appointment/abandoned', array( $this, 'insert_revision_abandoned_appointment' ), 10, 3 );
 		add_action( 'ssa/appointment/canceled', array( $this, 'insert_revision_canceled_appointment' ), 10, 3 );
 		add_action( 'ssa/appointment/pending', array( $this, 'insert_revision_pending_appointment' ), 10, 3 );
+
+		// Add revision first assigned to team member 
+		add_action( 'ssa/appointment/after_insert', array( $this, 'maybe_insert_revision_assigned_appointment' ), 1000, 2 );
+
+		// Add revision record whenever an appointment is reassigned
+		add_action( 'ssa/appointment/after_update', array( $this, 'maybe_insert_revision_reassigned_appointment' ), 1000, 3 );
+
+
 		// scheduled cleanup
 		add_action( 'init', array( $this, 'schedule_async_actions' ) );
 		add_action( 'ssa/revisions/cleanup', array( $this, 'cleanup_revisions' ), 10, 0 );
@@ -295,6 +303,19 @@ class SSA_Revision_Model extends SSA_Db_Model {
 			'mysql_extra'      => '',
 			'cache_key'        => false,
 		),
+
+		'stack_trace' => array(
+			'field'            => 'stack_trace',
+			'label'            => 'Stack Trace',
+			'default_value'    => '',
+			'format'           => '%s',
+			'mysql_type'       => 'TEXT', 
+			'mysql_length'     => false,
+			'mysql_unsigned'   => false,
+			'mysql_allow_null' => true,
+			'mysql_extra'      => '', 
+			'cache_key'        => false, 
+		),
 	);
 
 
@@ -363,23 +384,53 @@ class SSA_Revision_Model extends SSA_Db_Model {
 	// Pattern: functions restructure the data available then pass it to insert_revision
 	// ==================================================================================
 
+	/**
+	 * When it's first assigned to a team member
+	 *
+	 * @param integer $appointment_id
+	 * @param array $data
+	 * @return void
+	 */
+	public function maybe_insert_revision_assigned_appointment( $appointment_id, $data_after, $data_before = null ) {
+
+		if ( empty( $data_after['staff_ids'] ) || ! empty( $data_before ) ) return;
+
+		$params = array(
+			'result'				 => 'success',
+			'action'				 => 'assigned',
+			'appointment_id' => $appointment_id,
+			'data_after' 		 => $data_after,
+			'data_before'		 => $data_before,
+			'staff_ids'			 => $data_after['staff_ids']
+		);
+		$this->insert_revision_appointment( $params );
+	}
+
+	public function maybe_insert_revision_reassigned_appointment( $appointment_id, $data_after, $data_before ) {
+
+		if ( SSA_Appointment_Model::is_appointment_reassigned( $data_after, $data_before ) ) {
+			$params = array(
+				'result'				 => 'success',
+				'action'				 => 'reassigned',
+				'appointment_id' => $appointment_id,
+				'data_after' 		 => $data_after,
+				'data_before'		 => $data_before,
+				'staff_ids'			 => $data_after['staff_ids']
+			);
+			$this->insert_revision_appointment( $params );
+		}
+
+	}
 
 	public function insert_revision_gcal_after_sync( $result, $appointment_id, $action, $action_summary, $calendar_id, $calendar_event_id, $event = null ) {
 		$revision_meta = array(
-			array(
-				'meta_key'   => 'calendar_id',
-				'meta_value' => $calendar_id,
-			),
-			array(
-				'meta_key'   => 'calendar_event_id',
-				'meta_value' => $calendar_event_id,
-			),
-		);
+				'calendar_id' => $calendar_id,
+				'calendar_event_id' => $calendar_event_id,
+			);
 
-		( ! empty( $event ) ) && $revision_meta[] = array(
-			'meta_key'   => 'event',
-			'meta_value' => $event,
-		);
+		if ( ! empty( $event ) ) {
+			$revision_meta['event'] = $event;
+		}
 
 		// below: hints for WP.org to pick up phrases for translation
 		// __( 'Could not find existing event details for appointment ID {{ appointment_id }}', 'simply-schedule-appointments' );
@@ -428,9 +479,11 @@ class SSA_Revision_Model extends SSA_Db_Model {
 	}
 
 	public function insert_revision_booked_appointment( $appointment_id, $data_after, $data_before = null ) {
+		$action = empty( $data_before ) ? 'first_booked' : 'booked';
+		
 		$params = array(
 			'result'				 => 'success',
-			'action'				 => 'booked',
+			'action'				 => $action,
 			'appointment_id' => $appointment_id,
 			'data_after' 		 => $data_after,
 			'data_before'		 => $data_before
@@ -469,10 +522,11 @@ class SSA_Revision_Model extends SSA_Db_Model {
 			'appointment_id' => $params['appointment_id'],
 			'action'         => $params['action'],
 			'action_title'	 => $this->get_action_title( $params['action'] ),
-			'action_summary' => '{{ user }} changed the appointment status to {{ action }}',
+			'action_summary' => $this->get_action_summary( $params['action'] ),
 			'summary_vars'   => array(
-				'user'   => $this->get_user_name(),
-				'action' => $params['action'],
+				'user'   		=> $this->get_user_name(),
+				'staff' 		=> empty( $params['staff_ids'] ) ? array() : $params['staff_ids'],
+				'action' 		=> $params['action'],
 			),
 			'context'        => 'booking',
 		);
@@ -483,24 +537,22 @@ class SSA_Revision_Model extends SSA_Db_Model {
 		$revision_meta = array();
 
 		// append appointment status changes
-		$status_meta = array(
-				'meta_key'          => 'status',
-				'meta_value'        => $params['data_after']['status'],
-		);
-		if ( isset( $params['data_before']['status'] ) ) {
-			$status_meta['meta_value_before'] = $params['data_before']['status'];
+		if ( ! isset( $params['data_after']['status'] ) && isset( $params['data_before']['status'] ) ) {
+			// If status is not set we assume it didn't change
+			$params['data_after']['status'] = $params['data_before']['status'];
 		}
-		$revision_meta[] = $status_meta;
+
+		$revision_meta['status']['meta_value'] = $params['data_after']['status'];
+		
+		if ( isset( $params['data_before']['status'] ) ) {
+			$revision_meta['status']['meta_value_before'] = $params['data_before']['status'];
+		}
 
 		// append appointment raw data changes
-		$raw_data_meta = array(
-				'meta_key'          => 'raw_data',
-				'meta_value'        => $params['data_after'],
-		);
+		$revision_meta['raw_data']['meta_value'] = $params['data_after'];
 		if ( isset( $params['data_before'] ) ) {
-			$raw_data_meta['meta_value_before'] = $params['data_before'];
+			$revision_meta['raw_data']['meta_value_before'] = $params['data_before'];
 		}
-		$revision_meta[] = $raw_data_meta;
 
 		// insert revision
 		$this->insert_revision( $revision, $revision_meta );
@@ -546,22 +598,26 @@ class SSA_Revision_Model extends SSA_Db_Model {
 			return;
 		}
 
+		// Call & get the stack trace for each revision before insert
+		$stack_trace = ssa_get_stack_trace();
+
 		// merge with default values
 		$revision = wp_parse_args(
 			$revision,
 			array(
 				'user_id'      => get_current_user_id(),
 				'summary_vars' => array(),
+				'stack_trace'  => $this->parse_stack_trace_before_insert( $stack_trace )
 			)
 		);
-
+		
+		// pass on an array of meta data to be batch inserted under this revision's id in the meta table
+		if ( ! empty( $revision_meta ) ) {
+			$revision['meta_data'] = $revision_meta;
+		}
+		
 		// insert revision and get its id
 		$revision_id = $this->insert( $revision );
-
-		// pass on an array of meta data to be batch inserted under this revision's id in the meta table
-		if ( ! empty( $revision_meta ) && $revision_id ) {
-			$this->plugin->revision_meta_model->insert_revision_meta( $revision_id, $revision_meta );
-		}
 
 		return $revision_id;
 	}
@@ -582,6 +638,7 @@ class SSA_Revision_Model extends SSA_Db_Model {
 		$action_titles = array(
 			'synced_successfully' => 'Appointment Synced',
 			'failed_to_sync' => 'Appointment Failed to Sync',
+			'first_booked' => 'Appointment Booked',
 			'booked' => 'Appointment Booked',
 			'canceled' => 'Appointment Canceled',
 			'rescheduled' => 'Appointment Rescheduled',
@@ -589,6 +646,8 @@ class SSA_Revision_Model extends SSA_Db_Model {
 			'abandoned' => 'Appointment Abandoned',
 			'pending_payment' => 'Appointment\'s Payment Pending',
 			'pending_form' => 'Appointment\'s Form Pending',
+			'assigned' => 'Appointment Assigned',
+			'reassigned' => 'Appointment Reassigned',
 		);
 
 		// Update the array below whenever needed
@@ -679,6 +738,19 @@ class SSA_Revision_Model extends SSA_Db_Model {
 									// Only allow translations for actions
 									return __( $summary_vars[ $placeholder ], 'simply-schedule-appointments' );
 								}
+								if ( $placeholder === 'staff' ) {
+									$staff_ids = $summary_vars[ $placeholder ];
+									$staff_names = array();
+									
+									foreach ( $staff_ids as $staff_id ) {
+										$name = SSA_Staff_Model::get_staff_name_by_id( $staff_id );
+										array_push($staff_names, $name);
+									}
+									if ( empty( $staff_names ) ) {
+										return __( 'no one', 'simply-schedule-appointments' );
+									}
+									return implode(", ", $staff_names);
+								}
 								return $summary_vars[ $placeholder ];
 						} else {
 								// Placeholder does not correspond to a valid variable name
@@ -688,6 +760,57 @@ class SSA_Revision_Model extends SSA_Db_Model {
 		}
 		return $action_summary;
 
+	}
+
+	public function get_action_summary( $action = '' ) {
+		switch ( $action ) {
+			case 'first_booked':
+				return 'Appointment booked by {{ user }}';
+			case 'assigned':
+				return 'Appointment assigned to {{ staff }}';
+			case 'reassigned':
+				return 'Appointment reassigned to {{ staff }}';
+			case 'edited':
+				return 'Appointment edited by {{ user }}';
+			case 'booked':
+			case 'canceled':
+			case 'rescheduled':
+			case 'abandoned':
+			case 'pending_payment':
+			case 'pending_form':
+				return '{{ user }} changed the appointment status to {{ action }}';
+			default:
+				return '{{ user }} changed the appointment status to {{ action }}';
+		}
+	}
+
+	public function parse_stack_trace_before_insert( $string = '' ) {
+		$pattern = '/#(\d+)\s+(\S+).*called\s+at\s+\[(.*?)\]/';
+		preg_match_all( $pattern, $string, $matches, PREG_SET_ORDER );
+
+		$output = '';
+
+		foreach ( $matches as $match ) {
+			$order = $match[1];
+			$functionName = $match[2];
+			$calledAt = $match[3];
+			
+			// Skip first two traces since these would always be for [0] -> ssa_get_stack_trace() and [1]-> SSA_Revision_Model->insert_revision
+			if ( $order <= 1 ) {
+				continue;
+			}
+			
+			// Skip traces over 18 level deep
+			if ( $order > 18 ) {
+				break;
+			}
+
+			$output .= "#$order ";
+			$output .= "$functionName..) ";
+			$output .= "Called At: $calledAt\n";
+		}
+
+		return $output;
 	}
 
 }

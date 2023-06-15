@@ -365,6 +365,10 @@ class SSA_Shortcodes {
 			'suggest_first_available' => '',
 			'suggest_first_available_within_minutes' => '',
 			'flow'					  => '',
+			'fallback_flow'			  => '',
+			'time_view'				  => '',
+			'date_view'				  => '',
+			'appointment_types_view'  => '',
 			'version'                 => '',
 
 			'accent_color'            => '',
@@ -414,8 +418,10 @@ class SSA_Shortcodes {
 
 		$atts = array( 'edit' => $appointment_id );
 
-		// else continue to show ssa_booking - consider appointment abandoned
-		if ( ! empty( $paypal_success ) || ! empty( $paypal_cancel ) ) {
+		if ( "1" === $paypal_cancel ) {
+			$atts = array_merge(array( 'view' => 'canceled_payment', 'payment_provider' => 'paypal' ), $atts);
+		} else if ( ! empty( $paypal_success ) || ! empty( $paypal_cancel ) ) {
+			// continue to show ssa_booking - consider appointment abandoned 
 			$atts = array_merge(array( 'view' => "confirm_payment", 'payment_provider' => 'paypal' ), $atts);
 		}
 
@@ -434,6 +440,11 @@ class SSA_Shortcodes {
 		$atts = apply_filters( 'ssa_booking_shortcode_atts', $atts );
 		$paypal_payment = isset($_GET['paypal_payment']) ? esc_attr($_GET['paypal_payment']): '';
 		$stripe_payment = isset($_GET['stripe_payment']) ? esc_attr($_GET['stripe_payment']): '';
+		
+		if(isset($_GET["paypal_cancel"]) && "1" === $_GET["paypal_cancel"]){
+			$_GET["paypal_cancel"] = true;
+			return $this->ssa_confirmation();
+		}
 		
 		if($paypal_payment){
 			$_GET["paypal_payment"] = 0;

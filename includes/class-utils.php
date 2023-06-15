@@ -921,3 +921,11 @@ function ssa_evaluate_merge_tag ( $appointment_id, $modifier ) {
 	$formatted_value  = SSA_Utils::translate_formatted_date( $formatted_value );
 	return $formatted_value;
 }
+
+function ssa_get_stack_trace() {
+	ob_start();
+	debug_print_backtrace();
+	$trace = ob_get_contents();
+	ob_end_clean();
+	return $trace;
+}

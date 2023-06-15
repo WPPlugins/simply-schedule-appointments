@@ -207,7 +207,7 @@ class SSA_Bootstrap {
 	 * @return array
 	 */
 	public function get_guides_edition_support( $use_slug = false ) {
-		$version_num = (int) $this->plugin->get_current_edition();
+		$version_num = $this->plugin->get_current_edition();
 
 		$version_index = $version_num - 1;
 		$version_map   = array(

@@ -37,11 +37,34 @@ foreach ($ssa_appointment_types as $appointment_type_key => $appointment_type) {
     $ssa_appointment_types[$appointment_type_key]['availability_end_date'] = esc_attr( $_GET['availability_end_date'] );
   }
 
-  if ( ! empty( $_GET['suggest_first_available'] ) ) {
-    $ssa_appointment_types[$appointment_type_key]['suggest_first_available'] = filter_var( esc_attr( $_GET['suggest_first_available'] ), FILTER_VALIDATE_BOOLEAN );
+  if ( ! empty( $_GET['suggest_first_available_within_minutes'] ) && $ssa->settings_installed->is_installed( 'booking_flows' ) ) {
+    $ssa_appointment_types[$appointment_type_key]['booking_flow_settings']['suggest_first_available_within_minutes'] = (int) esc_attr( $_GET['suggest_first_available_within_minutes'] );
   }
-  if ( ! empty( $_GET['suggest_first_available_within_minutes'] ) ) {
-    $ssa_appointment_types[$appointment_type_key]['suggest_first_available_within_minutes'] = (int) esc_attr( $_GET['suggest_first_available_within_minutes'] );
+
+  if ( ! empty( $_GET['flow'] ) && $ssa->settings_installed->is_installed( 'booking_flows' ) ) {
+    $ssa_appointment_types[$appointment_type_key]['booking_flow_settings']['booking_flow'] = esc_attr( $_GET['flow'] );
+    if ($_GET['flow'] != 'first_available' ) {
+      $ssa_appointment_types[$appointment_type_key]['booking_flow_settings']['suggest_first_available'] = false;
+    }else{
+      $ssa_appointment_types[$appointment_type_key]['booking_flow_settings']['suggest_first_available'] = true;
+    }
+  }
+
+  if ( ! empty( $_GET['fallback_flow'] ) && $ssa->settings_installed->is_installed( 'booking_flows' )  ) {
+    $ssa_appointment_types[$appointment_type_key]['booking_flow_settings']['fallback_booking_flow'] = esc_attr( $_GET['fallback_flow'] );
+  }
+
+  if ( ! empty( $_GET['date_view'] ) ) {
+    $date_view = esc_attr( $_GET['date_view']);
+    if( $ssa->settings_installed->is_installed( 'booking_flows' ) ) {
+      $ssa_appointment_types[$appointment_type_key]['booking_layout'] = $date_view;
+    } elseif ( $date_view === "month" || $date_view === "week" ){
+        $ssa_appointment_types[$appointment_type_key]['booking_layout'] = $date_view;
+    }
+  }
+  
+  if ( ! empty( $_GET['time_view'] ) && $ssa->settings_installed->is_installed( 'booking_flows' )  ) {
+    $ssa_appointment_types[$appointment_type_key]['booking_flow_settings']['time_view'] = esc_attr( $_GET['time_view'] );
   }
 }
 
@@ -352,7 +375,7 @@ function ssa_get_language_attributes( $doctype = 'html' ) {
   <script type='text/javascript' src='<?php echo $ssa->url( 'booking-app-new/dist/static/js/manifest.js?ver='.$ssa::VERSION ); ?>'></script>
   <script type='text/javascript' src='<?php echo $ssa->url( 'booking-app-new/dist/static/js/chunk-vendors.js?ver='.$ssa::VERSION ); ?>'></script>
   <script type='text/javascript' src='<?php echo $ssa->url( 'booking-app-new/dist/static/js/app.js?ver='.$ssa::VERSION ); ?>'></script>
-  <script type='text/javascript' src='<?php echo $ssa->url( 'assets/js/iframe-inner.js?ver='.$ssa::VERSION ); ?>'></script>
+  <script type='text/javascript' data-cfasync='false' src='<?php echo $ssa->url( 'assets/js/iframe-inner.js?ver='.$ssa::VERSION ); ?>'></script>
   <?php do_action( 'ssa_booking_footer' ); ?>
   </body>
 </html>

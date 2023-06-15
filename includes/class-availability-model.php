@@ -686,7 +686,7 @@ class SSA_Availability_Model extends SSA_Db_Model {
 				}
 	
 				// Appointment Type
-				if ( !$found_appt_type_reason && !$found_appointment_reason && in_array( 'appointment_type', $case->culprits ) ) {
+				if ( !$found_appointment_reason && in_array( 'appointment_type', $case->culprits ) ) {
 					$response['reasons'][] = array(
 						'reason' => 'appointment_type',
 						'reason_title' => __( 'Appointment Type settings', 'simply-schedule-appointments' ),
@@ -695,6 +695,16 @@ class SSA_Availability_Model extends SSA_Db_Model {
 						'ssa_path' => '',
 					);
 				}
+			}
+
+			if ( in_array( 'staff', $case->culprits ) ) {
+				$response['reasons'][] = array(
+					'reason' => 'staff_appointments',
+					'reason_title' => __( 'Team Member', 'simply-schedule-appointments' ),
+					'reason_description' => __( 'The date and time you selected is unavailable because there are no team members available.', 'simply-schedule-appointments' ),
+					'help_center_url' => '',
+					'ssa_path' => '',
+				);
 			}
 
 			if ( in_array( 'blackout_dates', $case->culprits ) ) {

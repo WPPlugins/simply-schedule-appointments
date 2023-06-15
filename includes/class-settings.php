@@ -119,7 +119,7 @@ class SSA_Settings {
 		return $this->settings;
 	}
 
-	public function remove_unauthorized_settings_for_current_user( $settings ) {
+	public function remove_unauthorized_settings_for_current_user( $settings, $replace_tokens = true ) {
 		foreach ($settings as $module_slug => $module_settings) {
 			if ( empty( $module_settings ) || ! is_array( $module_settings ) ) {
 				continue;
@@ -136,6 +136,15 @@ class SSA_Settings {
 
 				if ( empty( $module_schema['fields'] ) ) {
 					continue;
+				}
+				
+				// this is only doable with fields that the frontend will never need to write, read, or update
+				// it will not work for something like Stripe keys
+				if( true == $replace_tokens && isset( $module_schema['fields'][$field_slug]['writeonly_secret'] ) && true == $module_schema['fields'][$field_slug]['writeonly_secret'] ){
+					if( !empty( $settings[$module_slug][$field_slug] ) ){
+						$settings[$module_slug][$field_slug]="redacted-writeonly-secret";
+						continue;
+					}
 				}
 
 					if ( ! empty( $module_schema['fields'][$field_slug]['required_capability'] ) ) {
@@ -255,6 +264,8 @@ class SSA_Settings {
 
 	public function update_section( $section_key, $new_settings ) {
 
+		$new_settings = $this->cleanup_writeonly_secret_values( $section_key, $new_settings );
+
 		$validation = $this->plugin->{$section_key.'_settings'}->validate( $new_settings );
 		if ( is_wp_error( $validation ) ) {
 			// we have an error with the inputs
@@ -326,8 +337,18 @@ class SSA_Settings {
 
 		return $this->settings;
 	}
-
-
+	
+	public function cleanup_writeonly_secret_values( $section_key, $settings ){
+		$schema = $this->get_schema()[$section_key]['fields'];
+		if( is_array( $settings ) ){
+			foreach ( $settings as $field => $value ) {
+			if ( isset( $schema[ $field ]['writeonly_secret'] ) && true == $schema[ $field ]['writeonly_secret'] && 'redacted-writeonly-secret' == $value){
+					unset( $settings[$field] );
+				}
+			}
+		}
+		return $settings;
+	}
 }
 
 abstract class SSA_Settings_Schema {
@@ -440,5 +461,5 @@ abstract class SSA_Settings_Schema {
 			return $wp_error;
 		}
 	}
-
 }
+

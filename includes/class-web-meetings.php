@@ -39,7 +39,9 @@ class SSA_Web_Meetings {
 	 * @since  4.3.3-beta3
 	 */
 	public function hooks() {
-		add_filter( 'ssa/appointment/before_insert', array( $this, 'set_custom_web_meeting_url' ) );
+		add_filter( 'ssa/appointment/before_insert', array( $this, 'set_custom_web_meeting_url' ), 100 );
+		add_filter( 'ssa/appointment/before_update', array( $this, 'maybe_update_web_meeting_url_when_reassigned' ), 10, 3 );
+
 	}
 
 	/**
@@ -112,8 +114,44 @@ class SSA_Web_Meetings {
 				// If no staff member has a web meeting url AND we have a default staff url set, use it.
 				$data['web_meeting_url'] = trim( $appointment_type['web_meetings']['url'] );
 			}
+
+		} elseif (
+			'staff' === $appointment_type['web_meetings']['provider'] && // if staff is the provider.
+			in_array( $appointment_type['staff']['required'], array( 'any', 'all' ), true ) && // if any or all staff members are required.
+			empty( $data['staff_ids'] ) // if the appointment has NO staff members assigned.
+		) {
+			if ( ! empty( $appointment_type['web_meetings']['url'] ) ) {
+				$data['web_meeting_url'] = trim( $appointment_type['web_meetings']['url'] );
+			} else {
+				$data['web_meeting_url'] = '';
+			}
+			return $data;
 		}
 
 		return $data;
 	}
+
+	/**
+	 * Update web meeting url when an appointment is reassigned to another team member
+	 *
+	 * @param array $data
+	 * @param array $data_before
+	 * @param string|integer $appointment_id
+	 * @return array
+	 */
+	public function maybe_update_web_meeting_url_when_reassigned( $data, $data_before, $appointment_id ) {
+
+		if ( ! SSA_Appointment_Model::is_appointment_reassigned( $data, $data_before ) ) {
+			return $data;
+		}
+
+		if ( empty( $data_before['appointment_type_id'] ) ) {
+			return $data; 
+		}
+
+		$data['appointment_type_id'] = $data_before['appointment_type_id'];
+
+		return $this->set_custom_web_meeting_url( $data );
+	}
+
 }

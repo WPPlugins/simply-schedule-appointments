@@ -25,6 +25,8 @@
     'editAsCustomer' => __( 'Edit as Customer', 'simply-schedule-appointments' ),
     'reschedule' => __( 'Reschedule', 'simply-schedule-appointments' ),
     'retry' => __( 'Retry', 'simply-schedule-appointments' ),
+    'saveChanges' => __( 'Save Changes', 'simply-schedule-appointments' ),
+    'cancel' => __( 'Cancel', 'simply-schedule-appointments' ),
   ),
   'time' => 
   array (
@@ -64,6 +66,7 @@
     'troubleSaving' => __( 'We were unable to save your changes', 'simply-schedule-appointments' ),
     'cantDeleteType' => __( 'Unable to delete appointment type', 'simply-schedule-appointments' ),
     'cantDeleteStaff' => __( 'Unable to delete staff', 'simply-schedule-appointments' ),
+    'staffUnavailable' => __( 'The following team member(s) are no longer available for this appointment', 'simply-schedule-appointments' ),
     'moreInfo' => __( 'More info', 'simply-schedule-appointments' ),
     'noAppointmentTypes' => __( 'First things first - set up your first appointment type.', 'simply-schedule-appointments' ),
     'noPermission' => __( 'What the fox?', 'simply-schedule-appointments' ),
@@ -143,6 +146,8 @@
       'paymentsMessage' => __( 'Take payments online at the time of booking', 'simply-schedule-appointments' ),
       'staff' => __( 'Team Members', 'simply-schedule-appointments' ),
       'staffMessage' => __( 'Which team members can take appointments of this type?', 'simply-schedule-appointments' ),
+      'bookingFlow' => __( 'Booking Flow', 'simply-schedule-appointments' ),
+      'bookingFlowMessage' => __( 'Choose the sequence of the booking steps', 'simply-schedule-appointments' ),
     ),
     'googleCalendar' => 
     array (
@@ -360,6 +365,7 @@
       'editTypes' => __( 'Edit Appointment Types', 'simply-schedule-appointments' ),
       'booking_window_error' => __( 'The booking end date must be after the booking start date', 'simply-schedule-appointments' ),
       'availability_window_error' => __( 'The availability end date must be after the availability start date', 'simply-schedule-appointments' ),
+      'perDayLimitError' => __( 'The per day booking limit must be a number greater than zero.', 'simply-schedule-appointments' ),
       'saved' => __( 'Settings saved.', 'simply-schedule-appointments' ),
     ),
     'blackout' => 
@@ -1251,11 +1257,39 @@
     'slug' => __( 'Slug', 'simply-schedule-appointments' ),
     'current' => __( '(current)', 'simply-schedule-appointments' ),
     'slugError' => __( 'Slug is required for appointment types', 'simply-schedule-appointments' ),
-    'bookingLayout' => __( 'Booking view', 'simply-schedule-appointments' ),
+    'bookingLayout' => __( 'Booking Layout', 'simply-schedule-appointments' ),
+    'bookingFlow' => __( 'Main Booking Flow', 'simply-schedule-appointments' ),
+    'fallBackBookingFlow' => __( 'Fallback Flow', 'simply-schedule-appointments' ),
     'bookingLayouts' => 
     array (
       'week' => __( 'Weekly', 'simply-schedule-appointments' ),
       'month' => __( 'Monthly', 'simply-schedule-appointments' ),
+    ),
+    'bookingFlows' => 
+    array (
+      'expanded' => __( 'Expanded', 'simply-schedule-appointments' ),
+      'express' => __( 'Express', 'simply-schedule-appointments' ),
+      'first_available' => __( 'First Available', 'simply-schedule-appointments' ),
+    ),
+    'dateView' => __( 'Date Views', 'simply-schedule-appointments' ),
+    'dateViews' => 
+    array (
+      'week' => __( 'Weekly', 'simply-schedule-appointments' ),
+      'month' => __( 'Monthly', 'simply-schedule-appointments' ),
+      'only_available' => __( 'Only available dates', 'simply-schedule-appointments' ),
+    ),
+    'timeView' => __( 'Time Views', 'simply-schedule-appointments' ),
+    'timeViews' => 
+    array (
+      'time_of_day_columns' => __( 'Time of day columns', 'simply-schedule-appointments' ),
+      'single_column' => __( 'Single Column', 'simply-schedule-appointments' ),
+    ),
+    'appointmentOptions' => __( 'Appointment options', 'simply-schedule-appointments' ),
+    'steps' => 
+    array (
+      'date' => __( 'Date', 'simply-schedule-appointments' ),
+      'time' => __( 'Time', 'simply-schedule-appointments' ),
+      'appointmentOptions' => __( 'Appointment Options', 'simply-schedule-appointments' ),
     ),
     'labels' => 
     array (
@@ -1335,6 +1369,9 @@
     'buffer_help' => __( 'The amount of time that should be left free before and after an appointment.', 'simply-schedule-appointments' ),
     'buffer_before' => __( 'How much time should be left free before an appointment of this type?', 'simply-schedule-appointments' ),
     'buffer_after' => __( 'How much time should be left free after an appointment of this type?', 'simply-schedule-appointments' ),
+    'first_available_within_help' => __( 'How much time before we resort to fallback flow?', 'simply-schedule-appointments' ),
+    'first_available_within' => __( 'First Available within', 'simply-schedule-appointments' ),
+    'first_available_notification' => __( 'The below flow is displayed when first available appointment is not within the time limit set', 'simply-schedule-appointments' ),
     'limitmax' => __( 'Limit the number of appointments of this type that can be booked in a day?', 'simply-schedule-appointments' ),
     'max_event_count' => __( 'Max number of appointments of this type to book per day', 'simply-schedule-appointments' ),
     'notice' => __( 'Notice required', 'simply-schedule-appointments' ),
@@ -1569,14 +1606,23 @@
     'emptyAll' => __( 'There are no appointments that match', 'simply-schedule-appointments' ),
     'emptyUpcoming' => __( 'There are no upcoming appointments scheduled.', 'simply-schedule-appointments' ),
     'pastEmpty' => __( 'No appointments have passed yet.', 'simply-schedule-appointments' ),
+    'keepStatus' => __( 'Keep status', 'simply-schedule-appointments' ),
+    'close' => __( 'Close', 'simply-schedule-appointments' ),
+    'confirmStatusChange' => __( 'Confirm change', 'simply-schedule-appointments' ),
     'cancelConfirm' => __( 'Cancel this appointment?', 'simply-schedule-appointments' ),
     'cancelConfirmOk' => __( 'Cancel appointment', 'simply-schedule-appointments' ),
     'cancelConfirmCancel' => __( 'Keep appointment', 'simply-schedule-appointments' ),
     'cancelationNote' => __( 'Cancelation note', 'simply-schedule-appointments' ),
+    'changeStatusTitle' => __( 'Change the status for this appointment.', 'simply-schedule-appointments' ),
+    'changeToBooked' => __( 'Marking this appointment booked will reserve the time slot and send any notifications you have set up.', 'simply-schedule-appointments' ),
+    'changeToCanceled' => __( 'Marking this appointment canceled will release the time slot and send any notifications you have set up.', 'simply-schedule-appointments' ),
+    'changeToAbandoned' => __( 'Marking this appointment abandoned will release this slot from being reserved and make it available for others to book again.', 'simply-schedule-appointments' ),
+    'loadingSettings' => __( 'Loading settings', 'simply-schedule-appointments' ),
     'visibleToCustomers' => __( 'This note will be visible to your customers.', 'simply-schedule-appointments' ),
     'markAsAbandonConfirm' => __( 'Abandon this appointment?', 'simply-schedule-appointments' ),
     'markAsAbandonconfirmOK' => __( 'Abandon appointment', 'simply-schedule-appointments' ),
     'markAsBookedConfirm' => __( 'Mark this appointment as booked?', 'simply-schedule-appointments' ),
+    'markAs' => __( 'Mark appointment as', 'simply-schedule-appointments' ),
     'markAsBookedConfirmOK' => __( 'Book appointment', 'simply-schedule-appointments' ),
     'bypassPaymentWarning' => __( 'This booking is still waiting on payment confirmation. If the payment fails after manually overriding the pending status, you\'re responsible for canceling this scheduled time or following up with the user to collect payment.', 'simply-schedule-appointments' ),
     'learnMorePending' => __( ' Learn more about appointment status.', 'simply-schedule-appointments' ),
@@ -1646,6 +1692,7 @@
     ),
     'actions' => 
     array (
+      'first_booked' => __( 'First Booked', 'simply-schedule-appointments' ),
       'booked' => __( 'Booked', 'simply-schedule-appointments' ),
       'pending_form' => __( 'Pending Form Submission', 'simply-schedule-appointments' ),
       'pending_payment' => __( 'Pending Payment', 'simply-schedule-appointments' ),
@@ -1654,6 +1701,8 @@
       'rescheduled' => __( 'Rescheduled', 'simply-schedule-appointments' ),
       'edited' => __( 'Edited', 'simply-schedule-appointments' ),
       'sync_appointment_to_calendar' => __( 'Synced', 'simply-schedule-appointments' ),
+      'reassigned' => __( 'Reassigned', 'simply-schedule-appointments' ),
+      'assigned' => __( 'Assigned', 'simply-schedule-appointments' ),
     ),
     'smsStatuses' => 
     array (
@@ -1712,6 +1761,22 @@
     'webMeetings' => 
     array (
       'label' => __( 'Web Meeting:', 'simply-schedule-appointments' ),
+    ),
+    'editStaffDialog' => 
+    array (
+      'editTeam' => __( 'Edit Team Members', 'simply-schedule-appointments' ),
+      'editForAppointment' => __( 'Edit Team Members for Appointment', 'simply-schedule-appointments' ),
+      'checkingAvailability' => __( 'Checking team members availability', 'simply-schedule-appointments' ),
+      'noMembersAssigned' => __( 'No team members will be assigned to this appointment.', 'simply-schedule-appointments' ),
+      'selectUnavailableWarning' => __( 'Selecting an unavailable team member may result in scheduling conflicts with their calendar.', 'simply-schedule-appointments' ),
+      'assignTeamMember' => __( 'Assign team members', 'simply-schedule-appointments' ),
+      'displayAll' => __( 'Allow team members from other appointment types', 'simply-schedule-appointments' ),
+      'notAssignedWithThisType' => __( 'Not assigned to this appointment type', 'simply-schedule-appointments' ),
+      'inactive' => __( 'Inactive', 'simply-schedule-appointments' ),
+      'unavailable' => __( 'Unavailable', 'simply-schedule-appointments' ),
+      'currentlyAssigned' => __( 'Currently Assigned', 'simply-schedule-appointments' ),
+      'currentAppointmentType' => __( 'Current Appointment type', 'simply-schedule-appointments' ),
+      'otherAppointmentTypes' => __( 'Other Appointment types', 'simply-schedule-appointments' ),
     ),
   ),
   'help' => 

@@ -39,10 +39,14 @@ foreach ($ssa_appointment_types as $appointment_type_key => $appointment_type) {
 }
 
 
-
 if ( ! empty( $_GET['types'] ) ) {
-  $restricted_types = esc_attr( $_GET['types'] );
-  $restricted_types = explode( ',', $restricted_types );
+  $params_types = esc_attr( $_GET['types'] );
+} else if ( ! empty( $params['types'] ) ) {
+  $params_types = $params['types'];
+}
+
+if ( ! empty( $params_types ) ) {
+  $restricted_types = explode( ',', $params_types );
   $ssa_appointment_types = array_filter( $ssa_appointment_types, function( $appointment_type ) use ( $restricted_types ) {
     if ( empty( $appointment_type['id'] ) || empty( $appointment_type['slug'] ) ) {
       return false;
@@ -326,7 +330,7 @@ function ssa_get_language_attributes( $doctype = 'html' ) {
   <script type='text/javascript' src='<?php echo $ssa->url( 'booking-app/dist/static/js/manifest.js?ver='.$ssa::VERSION ); ?>'></script>
   <script type='text/javascript' src='<?php echo $ssa->url( 'booking-app/dist/static/js/chunk-vendors.js?ver='.$ssa::VERSION ); ?>'></script>
   <script type='text/javascript' src='<?php echo $ssa->url( 'booking-app/dist/static/js/app.js?ver='.$ssa::VERSION ); ?>'></script>
-  <script type='text/javascript' src='<?php echo $ssa->url( 'assets/js/iframe-inner.js?ver='.$ssa::VERSION ); ?>'></script>
+  <script type='text/javascript' data-cfasync='false' src='<?php echo $ssa->url( 'assets/js/iframe-inner.js?ver='.$ssa::VERSION ); ?>'></script>
   <?php do_action( 'ssa_booking_footer' ); ?>
   </body>
 </html>

@@ -254,7 +254,75 @@ abstract class TD_DB_Model extends TD_API_Model {
 		$field       = esc_sql( $field );
 		return $wpdb->get_var( $wpdb->prepare( "SELECT $field FROM {$this->get_table_name()} WHERE $field_where = %s LIMIT 1;", $field_value ) );
 	}
-
+	
+	/**
+	 * @param string $foreign_key
+	 * @param int $foreign_id
+	 * @param array $meta_data
+	 */
+	public function bulk_meta_update ( $foreign_key, $foreign_id, $meta_data ){
+		foreach( $meta_data as $meta_key => $meta_value ){
+			$this->meta_insert( $foreign_key, $foreign_id, $meta_key, $meta_value );
+		}
+	}
+	
+	/**
+	 * @param string $foreign_key
+	 * @param int $foreign_id
+	 */
+	public function bulk_meta_delete ( $foreign_key, $foreign_id ){
+		$this->bulk_delete(
+			array(
+				$foreign_key =>  $foreign_id,
+			)
+		);
+	}
+	
+	/**
+	 * @param string $foreign_key
+	 * @param int $foreign_id
+	 * @param string $meta_key
+	 * @param mixed $meta_value
+	 */
+	public function meta_insert ( $foreign_key, $foreign_id, $meta_key, $meta_value ){
+		$this->delete_meta( $foreign_key, $foreign_id, $meta_key );
+		$this->add_meta( $foreign_key, $foreign_id, $meta_key, $meta_value );
+	}
+	
+	/**
+	 * @param string $foreign_key
+	 * @param int $foreign_id
+	 * @param string $meta_key
+	 */
+	public function delete_meta ( $foreign_key, $foreign_id, $meta_key ){
+		$this->bulk_delete(
+			array(
+				$foreign_key =>  $foreign_id,
+				'meta_key' => $meta_key,
+			)
+		);
+	}
+	
+	/**
+	 * @param string $foreign_key
+	 * @param int $foreign_id
+	 * @param string $meta_key
+	 * @param mixed $meta_value
+	 */
+	public function add_meta ( $foreign_key, $foreign_id, $meta_key, $meta_value ){
+		$meta_record = array(
+			$foreign_key =>  $foreign_id,
+			'meta_key' => $meta_key,
+			'meta_value'     => isset($meta_value['meta_value']) ? $meta_value['meta_value'] : $meta_value,
+		);
+		
+		if( isset( $meta_value['meta_value_before'] ) ) {
+			$meta_record['meta_value_before'] = $meta_value['meta_value_before'];
+		}
+		
+		$this->insert( $meta_record );
+	}
+	
 	/**
 	 * Insert a new row
 	 *
@@ -856,6 +924,7 @@ abstract class TD_DB_Model extends TD_API_Model {
 
 		require_once( ABSPATH . 'wp-admin/includes/upgrade.php' );
 
+		$update_queries = array();
 		$sql = "CREATE TABLE " . $this->get_table_name() . " (\n";
 		foreach ($schema as $key => $field) {
 			$new_line = $field['field'] . ' ';
@@ -871,10 +940,14 @@ abstract class TD_DB_Model extends TD_API_Model {
 				$new_line .= 'NOT NULL ';
 			}
 			if ( $field['default_value'] !== false ) {
-				if ($field['default_value'] === NULL ) {
-					$new_line .= 'DEFAULT NULL ';
+				if($field['mysql_type'] !== 'TINYTEXT') {
+					if ($field['default_value'] === NULL ) {
+						$new_line .= 'DEFAULT NULL ';
+					} else {
+						$new_line .= "DEFAULT '".$field['default_value']."'";
+					}
 				} else {
-					$new_line .= "DEFAULT '".$field['default_value']."'";
+					$update_queries[] = "UPDATE " . $this->get_table_name() . " SET $key = '". $field['default_value'] ."' WHERE $key = ''; ";
 				}
 			}
 			if ( !empty( $field['mysql_extra'] ) ) {
@@ -901,6 +974,17 @@ abstract class TD_DB_Model extends TD_API_Model {
 		$confirm_results = $wpdb->get_results( $confirm_query );
 		if ( empty( $wpdb->last_error ) ) {
 			update_option( $this->get_table_name() . '_db_version', $this->get_version() );
+			foreach ($update_queries as $query) {
+				$wpdb->query($query);
+				$last_query = $wpdb->last_query;
+				$last_error = $wpdb->last_error;
+				if ( empty( $wpdb->last_error ) ) {
+					continue;
+				}
+				error_log( 'Failed to update default values of table `'.$this->get_table_name().'`' );
+				error_log( 'last_query: ' . $last_query );
+				error_log( 'last_error: ' . $last_error );
+			}
 			return true;
 		}
 

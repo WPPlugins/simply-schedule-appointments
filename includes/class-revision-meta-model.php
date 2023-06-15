@@ -147,26 +147,6 @@ class SSA_Revision_Meta_Model extends SSA_Db_Model {
 		return $where;
 	}
 
-	// takes an array of arrays, each having at least a meta_key and meta_value fields
-	public function insert_revision_meta( $revision_id, $revision_meta = array() ) {
-		// TODO ideally this should batch insert
-		foreach ( $revision_meta as $revision_meta_entry ) {
-			// if meta_value_before is set but null, the insert will fail
-			if ( ! isset( $revision_meta_entry['meta_key'] ) || ! isset( $revision_meta_entry['meta_value'] ) ) {
-				ssa_debug_log( 'must have meta_key and meta_value to create revision meta records', 10 );
-				ssa_debug_log( print_r( $revision_meta_entry, true ), 10 ); //phpcs:ignore
-				return;
-			}
-			$revision_meta_entry = wp_parse_args(
-				$revision_meta_entry,
-				array(
-					'revision_id'       => $revision_id,
-				)
-			);
-			$this->insert( $revision_meta_entry );
-		}
-	}
-
 	public function create_item_permissions_check( $request ) {
 		// only ssa code should interact with this class
 		return false;

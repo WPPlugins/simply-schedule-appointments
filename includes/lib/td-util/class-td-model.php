@@ -142,6 +142,12 @@ abstract class TD_Model {
 
 		$insert_id = $this->db_insert( $data, $type = '' );
 
+		if( isset( $data['meta_data'] ) ){
+			// insert corresponding records into meta table
+			$this->plugin->{$this->slug.'_meta_model'}->bulk_meta_update( $this->slug."_id", $insert_id, $data['meta_data'] );
+			unset( $data['meta_data'] );
+		}
+
 		$tag = $this->namespace_wp_hook( 'after_insert' );
 		do_action( $tag, $insert_id, $data );
 
@@ -174,6 +180,12 @@ abstract class TD_Model {
 
 		$response = $this->db_update( $row_id, $data );
 
+		if( isset( $data['meta_data'] ) ){
+			// update corresponding records in meta table
+			$this->plugin->{$this->slug.'_meta_model'}->bulk_meta_update( $this->slug."_id", $row_id, $data['meta_data'] );
+			unset( $data['meta_data'] );
+		}
+		
 		$tag = $this->namespace_wp_hook( 'after_update' );
 		do_action( $tag, $row_id, $data, $data_before, $response );
 
@@ -203,6 +215,9 @@ abstract class TD_Model {
 		}
 
 		$response = $this->db_delete( $row_id, $force_delete );
+
+		// delete corresponding records in meta table
+		$this->plugin->{$this->slug.'_meta_model'}->bulk_meta_delete( $row_id );
 
 		$tag = $this->namespace_wp_hook( 'after_delete' );
 		do_action( $tag, $row_id, $force_delete, $response );

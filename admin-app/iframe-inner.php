@@ -83,7 +83,7 @@ function ssa_get_language_attributes( $doctype = 'html' ) {
 					</div>
 				</div>
 		</div>' ?>
-  
+
   <script type="text/javascript">
     var ssa = <?php echo json_encode( $ssa->bootstrap->get_api_vars() ); ?>;
     var ssa_appointment_type_labels = <?php echo json_encode( $ssa_appointment_type_labels ); ?>;
@@ -99,7 +99,7 @@ function ssa_get_language_attributes( $doctype = 'html' ) {
   <script type='text/javascript' src='<?php echo $ssa->url( 'admin-app/dist/static/js/manifest.js?ver='.$ssa::VERSION ); ?>'></script>
   <script type='text/javascript' src='<?php echo $ssa->url( 'admin-app/dist/static/js/chunk-vendors.js?ver='.$ssa::VERSION ); ?>'></script>
   <script type='text/javascript' src='<?php echo $ssa->url( 'admin-app/dist/static/js/app.js?ver='.$ssa::VERSION ); ?>'></script>
-  <script type='text/javascript' src='<?php echo $ssa->url( 'assets/js/iframe-inner.js?ver='.$ssa::VERSION ); ?>'></script>
+  <script type='text/javascript' data-cfasync='false' src='<?php echo $ssa->url( 'assets/js/iframe-inner.js?ver='.$ssa::VERSION ); ?>'></script>
   <?php do_action( 'ssa_admin_footer' ); ?>
   </body>
 </html>

@@ -4,11 +4,10 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInitff9f2fe357cf7a74a91fcb3050eef8cd
+class ComposerStaticInit59e100dc5f7ff1aecd4604e7d0d00d24
 {
     public static $files = array (
         '7b11c4dc42b3b3023073cb14e519683c' => __DIR__ . '/..' . '/ralouphie/getallheaders/src/getallheaders.php',
-        'c964ee0ededf28c96ebd9db5099ef910' => __DIR__ . '/..' . '/guzzlehttp/promises/src/functions_include.php',
         '6e3fae29631ef280660b3cdad06f25a8' => __DIR__ . '/..' . '/symfony/deprecation-contracts/function.php',
         '320cde22f66dd4f5d3fd621d3e88b98f' => __DIR__ . '/..' . '/symfony/polyfill-ctype/bootstrap.php',
         '0e6d7bf4a5811bfa5cf40c5ccd6fae6a' => __DIR__ . '/..' . '/symfony/polyfill-mbstring/bootstrap.php',
@@ -149,10 +148,10 @@ class ComposerStaticInitff9f2fe357cf7a74a91fcb3050eef8cd
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInitff9f2fe357cf7a74a91fcb3050eef8cd::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInitff9f2fe357cf7a74a91fcb3050eef8cd::$prefixDirsPsr4;
-            $loader->prefixesPsr0 = ComposerStaticInitff9f2fe357cf7a74a91fcb3050eef8cd::$prefixesPsr0;
-            $loader->classMap = ComposerStaticInitff9f2fe357cf7a74a91fcb3050eef8cd::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit59e100dc5f7ff1aecd4604e7d0d00d24::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit59e100dc5f7ff1aecd4604e7d0d00d24::$prefixDirsPsr4;
+            $loader->prefixesPsr0 = ComposerStaticInit59e100dc5f7ff1aecd4604e7d0d00d24::$prefixesPsr0;
+            $loader->classMap = ComposerStaticInit59e100dc5f7ff1aecd4604e7d0d00d24::$classMap;
 
         }, null, ClassLoader::class);
     }

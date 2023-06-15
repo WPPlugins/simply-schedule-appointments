@@ -32,6 +32,7 @@ class SSA_Upgrade {
 		'6.4.5', // Fix missing appointment types
 		'6.4.9', // Handle upgrade to new class-error-notices logic
 		'6.5.1', // Add cancelation_note to the admin and customers canceled notifications
+		'6.5.4', // Enforce encrypting stripe keys and secrets
 	);
 
 	/**
@@ -93,12 +94,12 @@ class SSA_Upgrade {
 		// On this case, we still want to run the logic to make sure that all fields are properly updated.
 		if ( ! $stored_version ) {
 			// if no stored version, and current version is "Free", run the logic to update fields to the free version.
-			if ( '1' === $current_version_num ) {
+			if ( 1 === $current_version_num ) {
 				do_action( 'ssa_downgrade_paid_to_free' );
 			}
 
 			// if no stored version, and current version is "Paid" run the logic to update fields to paid version.
-			if ( '1' < $current_version_num ) {
+			if ( 1 < $current_version_num ) {
 				do_action( 'ssa_upgrade_free_to_paid' );
 			}
 
@@ -115,7 +116,7 @@ class SSA_Upgrade {
 		}
 
 		// if stored version was "Paid" and the user downgraded to the free version, run the logic to update fields again.
-		if ( '1' < $stored_version_num && '1' === $current_version_num ) {
+		if ( '1' < $stored_version_num && 1 === $current_version_num ) {
 			do_action( 'ssa_downgrade_paid_to_free' );
 		}
 
@@ -1128,6 +1129,23 @@ class SSA_Upgrade {
 		$this->plugin->notifications_settings->update( $notifications_settings );
 
 		$this->record_version( '6.5.1' );
+
+	}
+
+	/**
+	 * Get and save stripe settings to enforce stripe settings encryption
+	 *
+	 * @param string $from_version
+	 * @return void
+	 */
+	public function migrate_to_version_6_5_4( $from_version ) {
+
+		if ( class_exists( 'SSA_Stripe_Settings' ) ) {
+			$stripe_settings = $this->plugin->stripe_settings->get();
+			$this->plugin->stripe_settings->update( $stripe_settings );
+		}
+
+		$this->record_version( '6.5.4' );
 
 	}
 
