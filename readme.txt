@@ -3,8 +3,8 @@ Contributors:      croixhaug, nataliemac, simplyscheduleappointments
 Donate link:       https://simplyscheduleappointments.com
 Tags:              appointments, booking, scheduling, booking calendar, appointment booking, schedule, coaching, booking system, booking plugin, consultations, time slots, calendly
 Requires at least: 5.1
-Tested up to:      6.2.1
-Stable tag:        1.6.5.8
+Tested up to:      6.2.2
+Stable tag:        1.6.5.10
 Requires PHP:      7.2
 License:           GPLv2
 License URI:       http://www.gnu.org/licenses/gpl-2.0.html
@@ -230,139 +230,80 @@ See our guide on [how to get started](https://simplyscheduleappointments.com/gui
 9. Schedule an Appointment using the built-in Booking Form.
 10. Final Confirmation on the Booking Form.
 
-== Changelog ==
-###1.6.5.7 ###
-* Added: Ability to reassign which team members are assigned to an appointment
-* Improved: Paypal handling if customer clicks the cancellation link
+=== Changelog ===
 
-###1.6.5.6 ###
-* Improved: Compatibility with MemberPress and SSA Team Member role
-* Fixed: Capacity bug involving group appointments and team members
-* Fixed: Per day limit field disappearing in admin when editing an appointment type 
-* Fixed: Compatibility with Cloudflare Rocket loader feature
+== 1.6.5.10 - 2023-06-16 ==
 
-###1.6.5.5 ###
-* Added: Tawian currency to payment integrations
-* Improved: Stripe Settings validation
-* Improved: Availability Detective error messaging
-* Improved: Security for Zoom and Stripe integration
-* Fixed: Pay later option resulting in pending_payment status
-* Fixed: Availability bug with many blackout dates in a row
+= URGENT Fix for support tickets not being sent to support team ( =
+- This problem affected 1.6.5.8 and SSA-VERSION-PREFIX.6.5.9. If you sent us a support ticket within the plugin from those versions, we are very sorry, but we did not receive it. This release fixes the problem and we've added measures to ensure it doesn't happen again in the future.
+== 1.6.5.9 - 2023-06-15 ==
 
-###1.6.5.4 ###
-* Fixed: Save to Calendar button not shown with some Stripe appointments
-* Fixed: stripe_code error on some appointments
-* Improved: testing for Stripe webhooks
+= Fixes =
 
-###1.6.5.3 ###
-* Added: Formidable Forms merge tags 
-* Added: Beta feature for showing an appointment's history
-* Added: Beta feature to reschedule appointments as an admin
-* Improved: Logging for Stripe when payments fail
-* Fixed: Error with lazy loading
-* Fixed: Stripe payments could be booked without explicitly choosing "Pay Later" option
-* Fixed: Error with Google Calendar checking for conflicts
-* Fixed: Deprecated warning in dashboard widget
-* Fixed: Unexpected behavior when downgrading from Pro edition using payments to Basic edition
+- Reintroduced deprecated add_meta() function to avoid fatal errors on sites using it
+- 
+- Fixed: iframe Appointment field preview disappears in GravityForms editor
+- 
 
-###1.6.5.2 ###
-* Improved: Updated Guzzle library
-* Improved: Updated timezone database
-* Fixed: Google authorization with manual keys
-* Fixed: Timezone resetting to admin's local browser timezone
+= Features and Improvements =
 
-== 1.6.5.1 ==
-
-* Improved: Updated Twig library
-* Fixed: Month name not translating in email notifications
-* Fixed: Gravity Perks Unique ID not syncing to SSA
-* Fixed: Group Appointment Listings Not Working for Team Bookings
-* Fixed: Compatibility for sites where site_url differs from home_url
-* Fixed: Warning in Gravity Forms without a Name field
-
-== 1.6.5.0 ==
-
-* Added: Gravity Forms merge tag for Appointment Type instructions
-* Added: Stripe IDEAL payment gateway support
-* Added: Admin ability to manually override appointment status
-* Improved: Handling of deleted WP users
-* Improved: Availability Detective can now detect pending appointments
-* Improved: Gravity Forms integration handling for abandoned appointments
-* Improved: Updated 3rd party PHP libraries
-* Improved: Stripe integration now creates guest customers
-* Improved: UI for selecting appointment types in WP editor block
-* Fixed: Appointment types not loading if label is missing
-* Fixed: Mailchimp text label not saving changes
-* Fixed: Confirmation redirect page not displaying in dropdown
-* Fixed: Gravity Forms merge tags issue
+- Improved internationalization to add context for label string
 
 == 1.6.4.17 ==
 
-* Added: Ability to dynamically export to ICS subscription feed
-* Added: Gravity Forms merge tags for time/date formats
-* Fixed: iFrame resizing incorrectly within Gravity Forms
-* Fixed: Booking form cut off in some themes
+- Added: Ability to dynamically export to ICS subscription feed
+- Added: Gravity Forms merge tags for time/date formats
+- Fixed: iFrame resizing incorrectly within Gravity Forms
+- Fixed: Booking form cut off in some themes
 
 == 1.6.4.16 ==
 
-* Added: Admins can now leave a note when canceling an appointment
-* Fixed: Edge case where user could accidentally select a much longer duration than intended
+- Added: Admins can now leave a note when canceling an appointment
+- Fixed: Edge case where user could accidentally select a much longer duration than intended
 
 == 1.6.4.15 ==
 
-* Fixed: Database issue affecting appointment types on some servers
+- Fixed: Database issue affecting appointment types on some servers
 
 == 1.6.4.14 ==
 
-* Improved: Performance of Appointment Types and fixed label_ids on databases with low memory limits
-* Improved: Added team members to upcoming appointments wp-admin dashboard widget
-* Fixed: Formidable forms without AJAX not running SSA script properly
+- Improved: Performance of Appointment Types and fixed label_ids on databases with low memory limits
+- Improved: Added team members to upcoming appointments wp-admin dashboard widget
+- Fixed: Formidable forms without AJAX not running SSA script properly
 
 == 1.6.4.11 ==
 
-* Added: Web_meeting_password field to list of notification variables
-* Added: Automatically detect/set contrast mode for dark background colors
-* Added: Submenu to directly jump to Team management
-* Improved: Appointment Booking block UX
-* Fixed: Navigating monthly view in some situations
-* Fixed: Appointment.payment_status not rendering accurately in notifications
-* Fixed: Availability calculations affecting appointment types with capacity 2 and before/after buffers
+- Added: Web_meeting_password field to list of notification variables
+- Added: Automatically detect/set contrast mode for dark background colors
+- Added: Submenu to directly jump to Team management
+- Improved: Appointment Booking block UX
+- Fixed: Navigating monthly view in some situations
+- Fixed: Appointment.payment_status not rendering accurately in notifications
+- Fixed: Availability calculations affecting appointment types with capacity 2 and before/after buffers
 
 == 1.6.4.10 ==
 
-* Added: Team submenu to the Appointment menu in wp-admin
-* Improved: Handling of Gravity/Formidable forms submitted after a long delay
-* Fixed: label_id error affecting some servers
-* Fixed: Changing business timezone was not clearing availability cache
+- Added: Team submenu to the Appointment menu in wp-admin
+- Improved: Handling of Gravity/Formidable forms submitted after a long delay
+- Fixed: label_id error affecting some servers
+- Fixed: Changing business timezone was not clearing availability cache
 
 == 1.6.4.6 ==
 
-* Fixed: Performance issue on sites with large number of WP users
-* Fixed: Stripe payment information not showing up after new Stripe API changes
+- Fixed: Performance issue on sites with large number of WP users
+- Fixed: Stripe payment information not showing up after new Stripe API changes
 
 == 1.6.4.4 ==
 
-* Added: Support for Japanese Yen as a payment method
-* Improved: Notifications and Webhooks properly display generated Zoom and Webex meetings
-* Improved: Clear appointment information after an appointment type has been updated
-* Improved: Warn about conflict with All-In-One Security conflicts
-* Improved: Mailchimp integration
-* Improved: Text color accessibility
-* Improved: Export/Import handling of edge cases
-* Fixed: Instructions field label missing in appointment type editor
-* Fixed: Embedding with label shortcode breaking Stripe payment return URL
-* Fixed: Stripe payment errors in some regions
-
-== 1.6.4.3 ==
-
-* Improved: Filter appointments by label
-* Improved: Critical errors are now highlighted in the admin app
-* Improved: Formidable Forms conditional logic involving SSA fields
-* Fixed: Alignment of pending status in admin app
-* Fixed: Handling of id 0 database records on MS SQL Server
-* Fixed: Unable to load appointment details in admin app on some appointments booked through Gravity Forms
-* Fixed: Stripe compatibility with 2022-11-15 API changes (causing successful payments, but abandoned appointments)
-* Fixed: Error with Formidable Forms field values mapping to SSA incorrectly
-* Fixed: Conflict with ssa_locale and TranslatePress
+- Added: Support for Japanese Yen as a payment method
+- Improved: Notifications and Webhooks properly display generated Zoom and Webex meetings
+- Improved: Clear appointment information after an appointment type has been updated
+- Improved: Warn about conflict with All-In-One Security conflicts
+- Improved: Mailchimp integration
+- Improved: Text color accessibility
+- Improved: Export/Import handling of edge cases
+- Fixed: Instructions field label missing in appointment type editor
+- Fixed: Embedding with label shortcode breaking Stripe payment return URL
 
 
+For older changelog entries, please see the [additional changelog.txt file](https://plugins.svn.wordpress.org/simply-schedule-appointments/trunk/CHANGELOG.md) delivered with the plugin.

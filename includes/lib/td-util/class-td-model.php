@@ -144,7 +144,7 @@ abstract class TD_Model {
 
 		if( isset( $data['meta_data'] ) ){
 			// insert corresponding records into meta table
-			$this->plugin->{$this->slug.'_meta_model'}->bulk_meta_update( $this->slug."_id", $insert_id, $data['meta_data'] );
+			$this->plugin->{$this->slug.'_meta_model'}->bulk_meta_update( $insert_id, $data['meta_data'] );
 			unset( $data['meta_data'] );
 		}
 
@@ -182,7 +182,7 @@ abstract class TD_Model {
 
 		if( isset( $data['meta_data'] ) ){
 			// update corresponding records in meta table
-			$this->plugin->{$this->slug.'_meta_model'}->bulk_meta_update( $this->slug."_id", $row_id, $data['meta_data'] );
+			$this->plugin->{$this->slug.'_meta_model'}->bulk_meta_update( $row_id, $data['meta_data'] );
 			unset( $data['meta_data'] );
 		}
 		

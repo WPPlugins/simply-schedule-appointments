@@ -457,7 +457,7 @@ class SSA_Availability_Functions {
 				}
 
 				
-				$bookable_period = Period::createFromDuration($start_datetime, new DateInterval('PT'.$appointment_type['duration'].'M'));
+				$bookable_period = Period::after($start_datetime, new DateInterval('PT'.$appointment_type['duration'].'M'));
 
 				/* Does this potential appointment end within min/max datetime? */
 				if ( !empty( $end_date_min_datetime ) && $bookable_period->getEndDate() < $end_date_min_datetime ) {

@@ -255,22 +255,25 @@ abstract class TD_DB_Model extends TD_API_Model {
 		return $wpdb->get_var( $wpdb->prepare( "SELECT $field FROM {$this->get_table_name()} WHERE $field_where = %s LIMIT 1;", $field_value ) );
 	}
 	
+	public function get_meta_foreign_key(){
+		return str_replace("_meta", "", $this->slug."_id");
+	}
+	
 	/**
-	 * @param string $foreign_key
 	 * @param int $foreign_id
 	 * @param array $meta_data
 	 */
-	public function bulk_meta_update ( $foreign_key, $foreign_id, $meta_data ){
+	public function bulk_meta_update ( $foreign_id, $meta_data ){
 		foreach( $meta_data as $meta_key => $meta_value ){
-			$this->meta_insert( $foreign_key, $foreign_id, $meta_key, $meta_value );
+			$this->update_meta( $foreign_id, $meta_key, $meta_value );
 		}
 	}
 	
 	/**
-	 * @param string $foreign_key
 	 * @param int $foreign_id
 	 */
-	public function bulk_meta_delete ( $foreign_key, $foreign_id ){
+	public function bulk_meta_delete ( $foreign_id ){
+		$foreign_key = $this->get_meta_foreign_key();
 		$this->bulk_delete(
 			array(
 				$foreign_key =>  $foreign_id,
@@ -279,22 +282,21 @@ abstract class TD_DB_Model extends TD_API_Model {
 	}
 	
 	/**
-	 * @param string $foreign_key
 	 * @param int $foreign_id
 	 * @param string $meta_key
 	 * @param mixed $meta_value
 	 */
-	public function meta_insert ( $foreign_key, $foreign_id, $meta_key, $meta_value ){
-		$this->delete_meta( $foreign_key, $foreign_id, $meta_key );
-		$this->add_meta( $foreign_key, $foreign_id, $meta_key, $meta_value );
+	public function update_meta ( $foreign_id, $meta_key, $meta_value ){
+		$this->delete_meta( $foreign_id, $meta_key );
+		$this->add_meta( $foreign_id, $meta_key, $meta_value );
 	}
 	
 	/**
-	 * @param string $foreign_key
 	 * @param int $foreign_id
 	 * @param string $meta_key
 	 */
-	public function delete_meta ( $foreign_key, $foreign_id, $meta_key ){
+	public function delete_meta ( $foreign_id, $meta_key ){
+		$foreign_key = $this->get_meta_foreign_key();
 		$this->bulk_delete(
 			array(
 				$foreign_key =>  $foreign_id,
@@ -304,12 +306,12 @@ abstract class TD_DB_Model extends TD_API_Model {
 	}
 	
 	/**
-	 * @param string $foreign_key
 	 * @param int $foreign_id
 	 * @param string $meta_key
 	 * @param mixed $meta_value
 	 */
-	public function add_meta ( $foreign_key, $foreign_id, $meta_key, $meta_value ){
+	public function add_meta ( $foreign_id, $meta_key, $meta_value ){
+		$foreign_key = $this->get_meta_foreign_key();
 		$meta_record = array(
 			$foreign_key =>  $foreign_id,
 			'meta_key' => $meta_key,

@@ -956,7 +956,7 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 				return 'invalid_start_date';
 			}
 
-			$bookable_period    = Period::createFromDuration( $start_date, $appointment_type->get_duration_interval() );
+			$bookable_period    = Period::after( $start_date, $appointment_type->get_duration_interval() );
 			$params['end_date'] = $bookable_period->getEndDate()->format( 'Y-m-d H:i:s' );
 		}
 		$item_id = $request['id'];
@@ -1454,7 +1454,7 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 		}
 
 		$appointment_type = $this->plugin->appointment_type_model->get( $data['appointment_type_id'] );
-		$bookable_period  = Period::createFromDuration( $start_date, new DateInterval( 'PT' . $appointment_type['duration'] . 'M' ) );
+		$bookable_period  = Period::after( $start_date, new DateInterval( 'PT' . $appointment_type['duration'] . 'M' ) );
 		$data['end_date'] = $bookable_period->getEndDate()->format( 'Y-m-d H:i:s' );
 		if ( false !== strpos( $data['customer_timezone'], 'Etc/' ) ) {
 			$data['customer_timezone'] = '';
@@ -1537,6 +1537,21 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 		return $item;
 	}
 
+	/**
+	 * DEPRECATED: Alias function for backward compatibility.
+	 *
+	 * This function is deprecated and should not be used in new code.
+	 * It is provided only for backward compatibility with older versions.
+	 * Please use the recommended alternative bulk_meta_update() instead.
+	 *
+	 * @deprecated Deprecated since version 6.5.8
+	 *
+	 * @see bulk_meta_update()
+	 */
+	public function update_metas( $appointment_id, array $meta_keys_and_values ) {
+		return $this->bulk_meta_update( $appointment_id, $meta_keys_and_values  );
+	}
+
 	public function get_item_meta( $request ) {
 		$params         = $request->get_params();
 		$appointment_id = esc_attr( $params['id'] );
@@ -1575,7 +1590,7 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 			$meta_keys_and_values[ $key ] = esc_attr( trim( $value ) );
 		}
 
-		$this->plugin->{$this->slug.'_meta_model'}->bulk_meta_update($this->slug."_id", $appointment_id, $meta_keys_and_values );
+		$this->plugin->{$this->slug.'_meta_model'}->bulk_meta_update( $appointment_id, $meta_keys_and_values );
 
 		$response = array(
 			'response_code' => 200,

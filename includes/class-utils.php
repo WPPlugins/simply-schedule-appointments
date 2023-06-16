@@ -373,6 +373,10 @@ class SSA_Utils {
 	    );
 
 	    $moment_format = strtr($php_date_format, $replacements);
+		
+		if( isset( $_GET["ssa_locale"] )){
+			$moment_format = apply_filters( 'ssa/moment_format', $moment_format, $_GET["ssa_locale"] );
+		}
 
 	    return $moment_format;
 	}

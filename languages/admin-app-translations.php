@@ -1253,7 +1253,7 @@
     'duration' => __( 'Duration', 'simply-schedule-appointments' ),
     'durationType' => __( 'Duration Units', 'simply-schedule-appointments' ),
     'negativeDuration' => __( 'Duration should not be negative.', 'simply-schedule-appointments' ),
-    'label' => __( 'Label', 'simply-schedule-appointments' ),
+    'label' => _x( 'Label', 'Appointment type label', 'simply-schedule-appointments' ),
     'slug' => __( 'Slug', 'simply-schedule-appointments' ),
     'current' => __( '(current)', 'simply-schedule-appointments' ),
     'slugError' => __( 'Slug is required for appointment types', 'simply-schedule-appointments' ),
@@ -1422,7 +1422,7 @@
       'back' => __( 'Back to Appointment Types', 'simply-schedule-appointments' ),
       'reorder' => __( 'Reorder', 'simply-schedule-appointments' ),
       'saveOrder' => __( 'Save order', 'simply-schedule-appointments' ),
-      'labels' => __( 'Labels', 'simply-schedule-appointments' ),
+      'labels' => _x( 'Labels', 'Appointment types labels Menu', 'simply-schedule-appointments' ),
       'clearLabelFilter' => __( 'Clear filter', 'simply-schedule-appointments' ),
     ),
     'customer_information' => 
@@ -1448,7 +1448,7 @@
       ),
       'labels' => 
       array (
-        'label' => __( 'Label', 'simply-schedule-appointments' ),
+        'label' => _x( 'Label', 'Input field label', 'simply-schedule-appointments' ),
         'required' => __( 'Required', 'simply-schedule-appointments' ),
         'type' => __( 'Type', 'simply-schedule-appointments' ),
         'icon' => __( 'Icon', 'simply-schedule-appointments' ),

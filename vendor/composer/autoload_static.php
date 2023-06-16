@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit59e100dc5f7ff1aecd4604e7d0d00d24
+class ComposerStaticInit8cd7113c1814898e24e6f6177d8f5334
 {
     public static $files = array (
         '7b11c4dc42b3b3023073cb14e519683c' => __DIR__ . '/..' . '/ralouphie/getallheaders/src/getallheaders.php',
@@ -13,6 +13,7 @@ class ComposerStaticInit59e100dc5f7ff1aecd4604e7d0d00d24
         '0e6d7bf4a5811bfa5cf40c5ccd6fae6a' => __DIR__ . '/..' . '/symfony/polyfill-mbstring/bootstrap.php',
         '25072dd6e2470089de65ae7bf11d3109' => __DIR__ . '/..' . '/symfony/polyfill-php72/bootstrap.php',
         '37a3dc5111fe8f707ab4c132ef1dbc62' => __DIR__ . '/..' . '/guzzlehttp/guzzle/src/functions_include.php',
+        '794a8c4f11f45485d800443266f99e7a' => __DIR__ . '/..' . '/league/period/src/functions_include.php',
         '2e6c046487ee809dd2716777039e842c' => __DIR__ . '/../..' . '/includes/third-party/google/google/apiclient/src/aliases.php',
         '1e92193be1057319b2001532bf187d5a' => __DIR__ . '/../..' . '/includes/third-party/google/guzzlehttp/guzzle/src/functions.php',
         'f04ed3adf8c502607a7b972bfeb1e62b' => __DIR__ . '/../..' . '/includes/third-party/google/guzzlehttp/psr7/src/functions_include.php',
@@ -148,10 +149,10 @@ class ComposerStaticInit59e100dc5f7ff1aecd4604e7d0d00d24
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit59e100dc5f7ff1aecd4604e7d0d00d24::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit59e100dc5f7ff1aecd4604e7d0d00d24::$prefixDirsPsr4;
-            $loader->prefixesPsr0 = ComposerStaticInit59e100dc5f7ff1aecd4604e7d0d00d24::$prefixesPsr0;
-            $loader->classMap = ComposerStaticInit59e100dc5f7ff1aecd4604e7d0d00d24::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit8cd7113c1814898e24e6f6177d8f5334::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit8cd7113c1814898e24e6f6177d8f5334::$prefixDirsPsr4;
+            $loader->prefixesPsr0 = ComposerStaticInit8cd7113c1814898e24e6f6177d8f5334::$prefixesPsr0;
+            $loader->classMap = ComposerStaticInit8cd7113c1814898e24e6f6177d8f5334::$classMap;
 
         }, null, ClassLoader::class);
     }

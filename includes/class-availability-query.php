@@ -145,7 +145,7 @@ class SSA_Availability_Query {
 		$args = array_merge( $this->args, $args );
 
 		$chunk_interval = new DateInterval( 'P7D' );
-		$maximum_chunk_period = $this->period->withDuration( $chunk_interval );
+		$maximum_chunk_period = $this->period->withDurationAfterStart( $chunk_interval );
 		if ( $this->period->durationGreaterThan( $maximum_chunk_period ) ) {
 			$schedule = new SSA_Availability_Schedule();
 			foreach ( $this->period->split( $chunk_interval ) as $chunk_period ) {

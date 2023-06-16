@@ -336,35 +336,42 @@
         },
         {
             "name": "league/period",
-            "version": "3.4.0",
-            "version_normalized": "3.4.0.0",
+            "version": "4.12.0",
+            "version_normalized": "4.12.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/thephpleague/period.git",
-                "reference": "280b54d737b4d9d804d19f865a6496b82d1cee2a"
+                "reference": "766e9dddabbbef7d9655efd857ce977f8541b596"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/thephpleague/period/zipball/280b54d737b4d9d804d19f865a6496b82d1cee2a",
-                "reference": "280b54d737b4d9d804d19f865a6496b82d1cee2a",
+                "url": "https://api.github.com/repos/thephpleague/period/zipball/766e9dddabbbef7d9655efd857ce977f8541b596",
+                "reference": "766e9dddabbbef7d9655efd857ce977f8541b596",
                 "shasum": ""
             },
             "require": {
-                "php": ">=5.5.9"
+                "ext-json": "*",
+                "php": "^7.2.0 || ^8.0"
             },
             "require-dev": {
-                "friendsofphp/php-cs-fixer": "^1.10",
-                "phpunit/phpunit": "^4.0"
+                "friendsofphp/php-cs-fixer": "^v2.19 || ~v3.4.0",
+                "phpstan/phpstan": "^1.0.0",
+                "phpstan/phpstan-phpunit": "^1.0.0",
+                "phpstan/phpstan-strict-rules": "^1.0.0",
+                "phpunit/phpunit": "^8.0 || ^9.0"
             },
-            "time": "2017-11-17T11:28:33+00:00",
+            "time": "2022-02-21T08:41:21+00:00",
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-master": "3.2-dev"
+                    "dev-master": "4.x-dev"
                 }
             },
             "installation-source": "dist",
             "autoload": {
+                "files": [
+                    "src/functions_include.php"
+                ],
                 "psr-4": {
                     "League\\Period\\": "src"
                 }
@@ -381,22 +388,38 @@
                     "role": "Developer"
                 }
             ],
-            "description": "A time range immutable value object",
+            "description": "Time range API for PHP",
             "homepage": "http://period.thephpleague.com",
             "keywords": [
+                "boundaries",
+                "calendar",
+                "collection",
                 "date",
                 "dateinterval",
                 "dateperiod",
                 "datetime",
+                "gap",
+                "intersections",
                 "interval",
+                "period",
                 "range",
-                "time"
+                "schedule",
+                "sequence",
+                "time",
+                "timeline",
+                "unions"
             ],
             "support": {
-                "forum": "https://groups.google.com/forum/#!forum/thephpleague",
+                "docs": "https://period.thephpleague.com",
                 "issues": "https://github.com/thephpleague/period/issues",
-                "source": "https://github.com/thephpleague/period/tree/master"
+                "source": "https://github.com/thephpleague/period"
             },
+            "funding": [
+                {
+                    "url": "https://github.com/sponsors/nyamsprod",
+                    "type": "github"
+                }
+            ],
             "install-path": "../league/period"
         },
         {
@@ -1020,17 +1043,17 @@
         },
         {
             "name": "woocommerce/action-scheduler",
-            "version": "3.6.0",
-            "version_normalized": "3.6.0.0",
+            "version": "3.6.1",
+            "version_normalized": "3.6.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/woocommerce/action-scheduler.git",
-                "reference": "1373570a9ee03a0be31c73df086d1e4343a27347"
+                "reference": "7fd383cad3d64b419ec81bcd05bab44355a6e6ef"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/woocommerce/action-scheduler/zipball/1373570a9ee03a0be31c73df086d1e4343a27347",
-                "reference": "1373570a9ee03a0be31c73df086d1e4343a27347",
+                "url": "https://api.github.com/repos/woocommerce/action-scheduler/zipball/7fd383cad3d64b419ec81bcd05bab44355a6e6ef",
+                "reference": "7fd383cad3d64b419ec81bcd05bab44355a6e6ef",
                 "shasum": ""
             },
             "require-dev": {
@@ -1039,7 +1062,7 @@
                 "wp-cli/wp-cli": "~2.5.0",
                 "yoast/phpunit-polyfills": "^1.0"
             },
-            "time": "2023-05-10T19:25:40+00:00",
+            "time": "2023-06-14T19:23:12+00:00",
             "type": "wordpress-plugin",
             "extra": {
                 "scripts-description": {
@@ -1057,7 +1080,7 @@
             "homepage": "https://actionscheduler.org/",
             "support": {
                 "issues": "https://github.com/woocommerce/action-scheduler/issues",
-                "source": "https://github.com/woocommerce/action-scheduler/tree/3.6.0"
+                "source": "https://github.com/woocommerce/action-scheduler/tree/3.6.1"
             },
             "install-path": "../woocommerce/action-scheduler"
         }
