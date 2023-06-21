@@ -4,7 +4,7 @@ Donate link:       https://simplyscheduleappointments.com
 Tags:              appointments, booking, scheduling, booking calendar, appointment booking, schedule, coaching, booking system, booking plugin, consultations, time slots, calendly
 Requires at least: 5.1
 Tested up to:      6.2.2
-Stable tag:        1.6.5.10
+Stable tag:        1.6.5.11
 Requires PHP:      7.2
 License:           GPLv2
 License URI:       http://www.gnu.org/licenses/gpl-2.0.html
@@ -197,7 +197,7 @@ The Plus, Professional, and Business Editions are paid versions of the Simply Sc
 
 To contact our support team, submit your message through our [WordPress support forum](https://wordpress.org/support/plugin/simply-schedule-appointments/#new-topic-0). Or, send us a message through the `Contact support team` button within the plugin. Lastly, you can also submit your message through our website's [Contact page](https://simplyscheduleappointments.com/contact/).
 
-[https://vimeo.com/827031203]
+[vimeo https://vimeo.com/827031203]
 
 = How does Simply Schedule Appointments compare to Calendly? =
 
@@ -232,10 +232,16 @@ See our guide on [how to get started](https://simplyscheduleappointments.com/gui
 
 === Changelog ===
 
-== 1.6.5.10 - 2023-06-16 ==
+== 1.6.5.11 - 2023-06-21 ==
 
-= URGENT Fix for support tickets not being sent to support team ( =
-- This problem affected 1.6.5.8 and SSA-VERSION-PREFIX.6.5.9. If you sent us a support ticket within the plugin from those versions, we are very sorry, but we did not receive it. This release fixes the problem and we've added measures to ensure it doesn't happen again in the future.
+= Fixes =
+
+- Fixed issue loading booking app when using availability window
+
+= Features and Improvements =
+
+- Gravity Forms integration now allows filtering by appointment type label
+
 == 1.6.5.9 - 2023-06-15 ==
 
 = Fixes =
@@ -294,16 +300,6 @@ See our guide on [how to get started](https://simplyscheduleappointments.com/gui
 - Fixed: Stripe payment information not showing up after new Stripe API changes
 
 == 1.6.4.4 ==
-
-- Added: Support for Japanese Yen as a payment method
-- Improved: Notifications and Webhooks properly display generated Zoom and Webex meetings
-- Improved: Clear appointment information after an appointment type has been updated
-- Improved: Warn about conflict with All-In-One Security conflicts
-- Improved: Mailchimp integration
-- Improved: Text color accessibility
-- Improved: Export/Import handling of edge cases
-- Fixed: Instructions field label missing in appointment type editor
-- Fixed: Embedding with label shortcode breaking Stripe payment return URL
 
 
 For older changelog entries, please see the [additional changelog.txt file](https://plugins.svn.wordpress.org/simply-schedule-appointments/trunk/CHANGELOG.md) delivered with the plugin.

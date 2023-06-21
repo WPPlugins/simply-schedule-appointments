@@ -38,6 +38,23 @@ foreach ($ssa_appointment_types as $appointment_type_key => $appointment_type) {
   }
 }
 
+// Check for $_GET['label'] if set, and convert it to $_GET['types']
+if( ! empty( $_GET['label'] ) ) {
+  $label = sanitize_text_field( esc_attr( $_GET['label'] ) );
+  $ids = $ssa->shortcodes->convert_label_to_appt_types_ids( $label );
+  if ( empty( $ids ) ) {
+    $error_message = '<h3>' . __('Sorry, no appointment types available for this label, please check back later.', 'simply-schedule-appointments') . '</h3>';
+    if( current_user_can( 'ssa_manage_site_settings' ) ) {
+    $error_message .= '<code>' . sprintf( __('The specified appointment type label \'%1$s\' can\'t be found, or has no appointment types available %2$s (this message only viewable to site administrators)', 'simply-schedule-appointments'),
+              $label,
+              '</code>' );
+    }
+    return $error_message;
+  } else {
+    $_GET['types'] = $ids;
+  
+  }
+}
 
 if ( ! empty( $_GET['types'] ) ) {
   $params_types = esc_attr( $_GET['types'] );

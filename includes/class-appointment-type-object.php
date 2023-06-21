@@ -392,12 +392,17 @@ class SSA_Appointment_Type_Object {
 			$availability_start_date,
 			$availability_end_date
 		) );
+		
 		$schedule = new SSA_Availability_Schedule();
 		if ( empty( $blocked_periods ) ) {
 			return $schedule;
 		}
 
 		foreach ( $blocked_periods as $blocked_period ) {
+			if( is_null( $blocked_period ) ){
+				continue;
+			}
+			
 			if ( ! $blocked_period->overlaps( $period ) ) {
 				continue;
 			}

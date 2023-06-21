@@ -68,6 +68,23 @@ foreach ($ssa_appointment_types as $appointment_type_key => $appointment_type) {
   }
 }
 
+// Check for $_GET['label'] if set, and convert it to $_GET['types']
+if( ! empty( $_GET['label'] ) ) {
+    $label = sanitize_text_field( esc_attr( $_GET['label'] ) );
+    $ids = $ssa->shortcodes->convert_label_to_appt_types_ids( $label );
+    if ( empty( $ids ) ) {
+        $error_message = '<h3>' . __('Sorry, no appointment types available for this label, please check back later.', 'simply-schedule-appointments') . '</h3>';
+        if( current_user_can( 'ssa_manage_site_settings' ) ) {
+        $error_message .= '<code>' . sprintf( __('The specified appointment type label \'%1$s\' can\'t be found, or has no appointment types available %2$s (this message only viewable to site administrators)', 'simply-schedule-appointments'),
+                          $label,
+                          '</code>' );
+        }
+        return $error_message;
+    } else {
+      $_GET['types'] = $ids;
+  
+    }
+}
 
 if ( ! empty( $_GET['types'] ) ) {
   $restricted_types = esc_attr( $_GET['types'] );
@@ -175,11 +192,11 @@ function ssa_get_language_attributes( $doctype = 'html' ) {
 
       $ssa_styles = wp_parse_args( $styles_params, $ssa_styles );
 
-	  /* Use luminosity contrast of iframe background color to determine if the headings text color should be black or white */
-	  $iframe_bg_contrast_ratio = $ssa->styles->get_contrast_ratio( $ssa_styles['background'] );
-	  $iframe_bg_transparency = $ssa->styles->get_transparency( $ssa_styles['background'] );
+      /* Use luminosity contrast of iframe background color to determine if the headings text color should be black or white */
+      $iframe_bg_contrast_ratio = $ssa->styles->get_contrast_ratio( $ssa_styles['background'] );
+      $iframe_bg_transparency = $ssa->styles->get_transparency( $ssa_styles['background'] );
 
-	  /* Use luminosity contrast of accent color to determine if the accent color - book-day & time-select elements - should have black or white text */
+      /* Use luminosity contrast of accent color to determine if the accent color - book-day & time-select elements - should have black or white text */
       $contrast_ratio = $ssa->styles->get_contrast_ratio( $ssa_styles['accent_color'] );
 
       // Set accent contrast based on luminosity of the color
