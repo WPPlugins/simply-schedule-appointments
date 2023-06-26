@@ -1,10 +1,10 @@
-=== WordPress Appointment Booking Calendar — Simply Schedule Appointments Booking Plugin ===
+=== Appointment Booking Calendar — Simply Schedule Appointments Booking Plugin ===
 Contributors:      croixhaug, nataliemac, simplyscheduleappointments
 Donate link:       https://simplyscheduleappointments.com
 Tags:              appointments, booking, scheduling, booking calendar, appointment booking, schedule, coaching, booking system, booking plugin, consultations, time slots, calendly
 Requires at least: 5.1
 Tested up to:      6.2.2
-Stable tag:        1.6.5.11
+Stable tag:        1.6.5.12
 Requires PHP:      7.2
 License:           GPLv2
 License URI:       http://www.gnu.org/licenses/gpl-2.0.html
@@ -232,6 +232,19 @@ See our guide on [how to get started](https://simplyscheduleappointments.com/gui
 
 === Changelog ===
 
+== 1.6.5.12 - 2023-06-26 ==
+
+= Fixes =
+
+- Fixed: unwanted redirects after booking due to conflict with Jevelin theme
+
+= Features and Improvements =
+
+- Add filters for excluding Gravity Forms fields of certain type or certain id
+- 
+- Add CSS classes to admin app for more styling customization
+- 
+
 == 1.6.5.11 - 2023-06-21 ==
 
 = Fixes =
@@ -286,20 +299,6 @@ See our guide on [how to get started](https://simplyscheduleappointments.com/gui
 - Fixed: Navigating monthly view in some situations
 - Fixed: Appointment.payment_status not rendering accurately in notifications
 - Fixed: Availability calculations affecting appointment types with capacity 2 and before/after buffers
-
-== 1.6.4.10 ==
-
-- Added: Team submenu to the Appointment menu in wp-admin
-- Improved: Handling of Gravity/Formidable forms submitted after a long delay
-- Fixed: label_id error affecting some servers
-- Fixed: Changing business timezone was not clearing availability cache
-
-== 1.6.4.6 ==
-
-- Fixed: Performance issue on sites with large number of WP users
-- Fixed: Stripe payment information not showing up after new Stripe API changes
-
-== 1.6.4.4 ==
 
 
 For older changelog entries, please see the [additional changelog.txt file](https://plugins.svn.wordpress.org/simply-schedule-appointments/trunk/CHANGELOG.md) delivered with the plugin.

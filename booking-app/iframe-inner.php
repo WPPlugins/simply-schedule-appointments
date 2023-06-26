@@ -336,7 +336,7 @@ function ssa_get_language_attributes( $doctype = 'html' ) {
     var ssa_customer_information_defaults = <?php echo json_encode( $ssa->customer_information->get_defaults() ); ?>;
     var ssa_booking_url_settings = <?php echo json_encode( $ssa_booking_url_settings ) ?>;
     var ssa_token = '<?php echo isset( $_GET['token'] ) ? esc_attr( $_GET['token'] ) : '' ?>';
-    var ssa_embed_settings = <?php echo json_encode(array("redirect_post_id" => isset($_GET['redirect_post_id'])? esc_attr($_GET['redirect_post_id']): '', "redirect_url" => isset($_GET['redirect_post_id'])? get_permalink(esc_attr($_GET['redirect_post_id'])): '')); ?>;
+    var ssa_embed_settings = <?php echo json_encode (isset($_GET['redirect_post_id']) && !empty($_GET['redirect_post_id']) ? array("redirect_post_id" => esc_attr($_GET['redirect_post_id']), "redirect_url" => get_permalink(esc_attr($_GET['redirect_post_id']))):array("redirect_url"=>'',"redirect_post_id"=>'')); ?>;
   </script>
 
   <?php if ( $ssa->settings_installed->is_activated( 'stripe' ) ): ?>

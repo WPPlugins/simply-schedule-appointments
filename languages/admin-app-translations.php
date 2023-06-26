@@ -469,8 +469,8 @@
       ),
       'beta_booking_app' => 
       array (
-        'label' => __( 'Booking App V2 (Beta)', 'simply-schedule-appointments' ),
-        'help' => __( 'Set the Booking App V2 as the default booking app.', 'simply-schedule-appointments' ),
+        'label' => __( 'Try the new booking app', 'simply-schedule-appointments' ),
+        'help' => __( 'Improves performance and adds new features including Booking Flows, Resources, and the ability to select Team Members.', 'simply-schedule-appointments' ),
       ),
       'display_appointment_revisions' => 
       array (

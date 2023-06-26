@@ -37,6 +37,7 @@
     'type' => __( 'Select an appointment type', 'simply-schedule-appointments' ),
     'appointmentType' => __( 'Select an appointment type', 'simply-schedule-appointments' ),
     'view' => __( 'View your appointment', 'simply-schedule-appointments' ),
+    'express' => __( 'Select a date and time', 'simply-schedule-appointments' ),
   ),
   'booking' => 
   array (
