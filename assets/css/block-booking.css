@@ -27,3 +27,24 @@
 
 }
 
+.ssa_first_available_control_wrapper {
+	display: flex;
+	gap: 2px;
+}
+
+.ssa_first_available_control_wrapper .ssa_duration_unit {
+	min-width: 125px;
+
+}
+
+.ssa-bookingflow-tab-panel button:hover {
+	background-color: var(--ast-global-color-6, #e2e8f0);
+}
+
+.ssa-bookingflow-tab-panel button[aria-selected="true"]::after {
+	height: 3px;
+}
+
+.ssa-bookingflow-tab-panel div[role="tabpanel"] {
+	padding-top: 10px;
+}

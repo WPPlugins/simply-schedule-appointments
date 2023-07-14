@@ -4,7 +4,7 @@ Donate link:       https://simplyscheduleappointments.com
 Tags:              appointments, booking, scheduling, booking calendar, appointment booking, schedule, coaching, booking system, booking plugin, consultations, time slots, calendly
 Requires at least: 5.1
 Tested up to:      6.2.2
-Stable tag:        1.6.5.12
+Stable tag:        1.6.5.13
 Requires PHP:      7.2
 License:           GPLv2
 License URI:       http://www.gnu.org/licenses/gpl-2.0.html
@@ -232,6 +232,19 @@ See our guide on [how to get started](https://simplyscheduleappointments.com/gui
 
 === Changelog ===
 
+== 1.6.5.13 - 2023-07-04 ==
+
+= Fixes =
+
+- Fix availability bug on appointments with multiple team members
+
+= Features and Improvements =
+
+- Improve WP block editor to allow booking flow customizations
+- 
+- Associate gravity form bookings with appropriate WP user
+- 
+
 == 1.6.5.12 - 2023-06-26 ==
 
 = Fixes =
@@ -287,18 +300,6 @@ See our guide on [how to get started](https://simplyscheduleappointments.com/gui
 == 1.6.4.14 ==
 
 - Improved: Performance of Appointment Types and fixed label_ids on databases with low memory limits
-- Improved: Added team members to upcoming appointments wp-admin dashboard widget
-- Fixed: Formidable forms without AJAX not running SSA script properly
-
-== 1.6.4.11 ==
-
-- Added: Web_meeting_password field to list of notification variables
-- Added: Automatically detect/set contrast mode for dark background colors
-- Added: Submenu to directly jump to Team management
-- Improved: Appointment Booking block UX
-- Fixed: Navigating monthly view in some situations
-- Fixed: Appointment.payment_status not rendering accurately in notifications
-- Fixed: Availability calculations affecting appointment types with capacity 2 and before/after buffers
 
 
 For older changelog entries, please see the [additional changelog.txt file](https://plugins.svn.wordpress.org/simply-schedule-appointments/trunk/CHANGELOG.md) delivered with the plugin.

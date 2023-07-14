@@ -42,6 +42,19 @@ class SSA_Block_Booking {
 		add_action( 'init', array( $this, 'register_booking_block' ) );
 	}
 
+	public function is_new_booking_app() {
+		$developer_settings = $this->plugin->developer_settings->get();
+		return ! empty( $developer_settings ) && ! empty( $developer_settings['beta_booking_app'] );
+	}
+
+	public function should_render_booking_flow() {
+		return $this->plugin->settings_installed->is_installed( 'booking_flows' ) && $this->is_new_booking_app();
+	}
+
+	public function should_render_appointment_type_views() {
+		return $this->is_new_booking_app();
+	}
+
 	public function register_booking_block() {
 		if ( function_exists( 'register_block_type' ) ) {
 			wp_register_script(
@@ -69,10 +82,110 @@ class SSA_Block_Booking {
 
 			wp_localize_script( 'ssa-booking-block-js', 'ssaAppointmentTypeLabels', $ssa_appointment_label_key_values );
 
+			/* Booking flow */
+			if ( $this->should_render_booking_flow() ) {
+				$booking_flow_options = array(
+					'main_booking_flow' => array(
+						array(
+							'value' => 'appt_type_settings',
+							'label' => __('Choose appointment type settings', 'simply-schedule-appointments'),
+						),
+						array(
+							'value' => 'expanded',
+							'label' => __('Expanded', 'simply-schedule-appointments'),
+						),
+						array(
+							'value' => 'express',
+							'label' => __('Express', 'simply-schedule-appointments'),
+						),
+						array(
+							'value' => 'first_available',
+							'label' => __('First available', 'simply-schedule-appointments'),
+						),
+					),
+					'suggest_first_available' => array(
+						'duration' => array(
+							'value' => 0,
+							'label' => __('Duration', 'simply-schedule-appointments'),
+						),
+						'duration_unit' => array(
+							array(
+								'value' => 'minutes',
+								'label' => __('Minutes', 'simply-schedule-appointments'),
+							),
+							array(
+								'value' => 'hours',
+								'label' => __('Hours', 'simply-schedule-appointments'),
+							),
+							array(
+								'value' => 'days',
+								'label' => __('Days', 'simply-schedule-appointments'),
+							),
+							array(
+								'value' => 'weeks',
+								'label' => __('Weeks', 'simply-schedule-appointments'),
+							),
+						),
+					),
+					'fallback_flow' => array(
+						array(
+							'value' => 'expanded',
+							'label' => __('Expanded', 'simply-schedule-appointments'),
+						),
+						array(
+							'value' => 'express',
+							'label' => __('Express', 'simply-schedule-appointments'),
+						),
+					),
+					'date_view' => array(
+						array(
+							'value' => 'week',
+							'label' => __('Weekly', 'simply-schedule-appointments'),
+						),
+						array(
+							'value' => 'month',
+							'label' => __('Monthly', 'simply-schedule-appointments'),
+						),
+						array(
+							'value' => 'only_available',
+							'label' => __('Only available dates', 'simply-schedule-appointments'),
+						),
+					),
+					'time_view' => array(
+						array(
+							'value' => 'time_of_day_columns',
+							'label' => __('Time of day columns', 'simply-schedule-appointments'),
+						),
+						array(
+							'value' => 'single_column',
+							'label' => __('Single column', 'simply-schedule-appointments'),
+						),
+					)
+				);
+				wp_localize_script( 'ssa-booking-block-js', 'ssaBookingFlowOptions', $booking_flow_options );
+			}
+			/* End booking flow */
+
+			/* Appointment types view */
+			if ( $this->should_render_appointment_type_views() ) {
+				$appointment_types_views_options = array(
+					array(
+						'value' => 'cardList',
+						'label' => __('List', 'simply-schedule-appointments'),
+					),
+					array(
+						'value' => 'cardGrid',
+						'label' => __('Grid', 'simply-schedule-appointments'),
+					),
+				);
+				wp_localize_script( 'ssa-booking-block-js', 'ssaAppointmentTypesViewOptions', $appointment_types_views_options );
+			}
+			/* End appointment types view */
+
 			register_block_type( 'ssa/booking', array(
 				'editor_script' => 'ssa-booking-block-js',
 				'editor_style'  => 'ssa-booking-block-css',
-				'keywords' => array( 'ssa', 'appointments', 'simply' ),
+				'keywords' => array( 'ssa', 'appointments', 'simply', 'booking' ),
 				'attributes' => array (
 					'filter' => array (
 						'type' => 'string',
@@ -90,6 +203,49 @@ class SSA_Block_Booking {
 						'type' => 'string',
 						'default' => '',
 					),
+
+					/* Appointment type config */
+
+					'appointment_types_view' => array(
+						'type' => 'string',
+						'default' => 'cardList',
+					),
+
+					/* End appointment type config */
+
+					/* Booking flow config */
+
+					'suggest_first_available' => array (
+						'type' => 'string',
+						'default' => '',
+					),
+					'suggest_first_available_duration' => array (
+						'type' => 'number',
+						'default' => 1,
+					),
+					'suggest_first_available_duration_unit' =>  array(
+						'type' => 'string',
+						'default' => 'week',
+					),
+					'flow' => array (
+						'type' => 'string',
+						'default' => 'appt_type_settings',
+					),
+					'fallback_flow' => array (
+						'type' => 'string',
+						'default' => 'expanded',
+					),
+					'time_view' => array (
+						'type' => 'string',
+						'default' => 'time_of_day_columns',
+					),
+					'date_view' => array (
+						'type' => 'string',
+						'default' => 'week',
+					),
+
+					/* End booking flow config */
+
 					'accent_color' => array (
 						'type' => 'string',
 						'default' => '',
@@ -110,6 +266,29 @@ class SSA_Block_Booking {
 
 				'render_callback' => array( $this, 'render' ),
 			) );
+		}
+	}
+
+	function convertDurationToMinutes($duration, $unit) {
+		// Validate if the duration is an integer
+		$duration = filter_var($duration, FILTER_VALIDATE_INT);
+
+		// If duration is not a valid integer, null, zero, or a negative integer return an error or null
+		if ($duration === false || $duration <= 0) {
+			return null;
+		}
+
+		switch ($unit) {
+			case 'minutes':
+				return $duration;
+			case 'hours':
+				return $duration * 60;
+			case 'days':
+				return $duration * 60 * 24;
+			case 'weeks':
+				return $duration * 60 * 24 * 7;
+			default:
+				return null;
 		}
 	}
 
@@ -161,6 +340,54 @@ class SSA_Block_Booking {
 			$settings['padding_unit'] = $settings['padding_unit'] === 'percent'	? '%' : $settings['padding_unit'];
 
 			$attrs['padding'] = $settings['padding'] . $settings['padding_unit'];
+		}
+
+		/* Appointment types view */
+		if ( $this->should_render_appointment_type_views() ) {
+
+			if ( $settings['appointment_types_view'] && $settings['appointment_types_view'] !== '' ) {
+
+				$attrs['appointment_types_view'] = $settings['appointment_types_view'];
+			}
+		}
+
+		/* Booking Flow */
+		if ( $this->should_render_booking_flow() ) {
+
+			if ( $settings['flow'] !== 'appt_type_settings' && ! empty( $settings['flow'] ) ) {
+	
+				if ( $settings['flow'] === 'expanded' ) {
+					$attrs['flow']      = $settings['flow'];
+					$attrs['date_view'] = $settings['date_view'];
+					$attrs['time_view'] = $settings['time_view'];
+				}
+	
+				else if ( $settings['flow'] === 'express' ) {
+					$attrs['flow']      = $settings['flow'];
+					$attrs['time_view'] = $settings['time_view'];
+				}
+	
+				else if ( $settings['flow'] === 'first_available' ) {
+					$attrs['flow'] = $settings['flow'];
+					$attrs['suggest_first_available'] = true;
+	
+					// Only available within
+					$attrs['suggest_first_available_within_minutes'] = $this->convertDurationToMinutes(  $settings['suggest_first_available_duration'],  $settings['suggest_first_available_duration_unit'] );
+	
+					// Fallback flow
+					if ( $settings['fallback_flow'] === 'expanded' ) {
+						$attrs['fallback_flow'] = $settings['fallback_flow'];
+						$attrs['date_view']     = $settings['date_view'];
+						$attrs['time_view']     = $settings['time_view'];
+					}
+		
+					else if ( $settings['fallback_flow'] === 'express' ) {
+						$attrs['fallback_flow'] = $settings['fallback_flow'];
+						$attrs['time_view']     = $settings['time_view'];
+					}
+	
+				}
+			}
 		}
 		
 		return $this->plugin->shortcodes->ssa_booking( $attrs );

@@ -6,8 +6,19 @@ var el = wp.element.createElement,
 	RangeControl = wp.components.RangeControl,
 	InspectorControls = wp.blockEditor.InspectorControls,
 	PanelColorSettings = wp.blockEditor.PanelColorSettings,
-	PanelBody = wp.components.PanelBody;
-	Button = wp.components.Button;
+	PanelBody = wp.components.PanelBody,
+	NumberControl = wp.components.__experimentalNumberControl,
+	Button = wp.components.Button,
+	TabPanel = wp.components.TabPanel;
+
+if ( typeof ssaAppointmentTypesViewOptions === 'undefined' ) {
+	ssaAppointmentTypesViewOptions = null;
+}
+
+if ( typeof ssaBookingFlowOptions === 'undefined' ) {
+	ssaBookingFlowOptions = null
+}
+
 
 registerBlockType("ssa/booking", {
 	title: "Appointment Booking Form",
@@ -106,6 +117,31 @@ registerBlockType("ssa/booking", {
 				label: ssaAppointmentTypeLabels[key],
 			});
 		});
+
+		/* BOOKING FLOW */
+		let bookingFlowTabs = [
+			{
+				name: 'date',
+				title: 'Date View',
+				className: 'tab-date-view',
+			},
+			{
+				name: 'time',
+				title: 'Time View',
+				className: 'tab-time-view',
+			},
+		];
+
+		const displaybookingFlowTabs = () => {
+			if (props.attributes.flow === 'express') {
+				return bookingFlowTabs.filter(tab => tab.name !== 'date')
+			} else if (props.attributes.flow === 'first_available' && props.attributes.fallback_flow === 'express') {
+				return bookingFlowTabs.filter(tab => tab.name !== 'date')
+			}
+			return bookingFlowTabs;
+		}
+		/* END BOOKING FLOW */
+
 		return [
 			el(
 				"div",
@@ -123,7 +159,7 @@ registerBlockType("ssa/booking", {
 				{},
 				el(
 					PanelBody,
-					{ title: "Select Appointment types", initialOpen: true },
+					{ title: "Select Appointment types", initialOpen: false },
 					el(SelectControl, {
 						label: 'Filter by',
 						value: props.attributes.filter,
@@ -152,6 +188,100 @@ registerBlockType("ssa/booking", {
 					}) :
 					el('div', null, apptTypeCheckboxes)
 				),
+
+				/* Appointment types view */
+				ssaAppointmentTypesViewOptions && el(
+					PanelBody,
+					{ title: "Appointment types view", initialOpen: false },
+					el(SelectControl, {
+						label: "Appointment types view",
+						value: props.attributes.appointment_types_view,
+						options: ssaAppointmentTypesViewOptions,
+						onChange: function (value) {
+							props.setAttributes({ appointment_types_view: value });
+						},
+					}),
+				),
+				/* End Appointment types view */
+
+				/* Booking flow */
+				ssaBookingFlowOptions && el(
+					PanelBody,
+					{ title: "Booking Flow", initialOpen: false },
+					el(SelectControl, {
+						label: "Main Booking layout",
+						value: props.attributes.flow,
+						options: ssaBookingFlowOptions.main_booking_flow,
+						onChange: function (value) {
+							props.setAttributes({ flow: value });
+						},
+					}),
+					props.attributes.flow === 'first_available' && 	el(
+						'PanelBody',
+						{ title: "first_available", initialOpen: false },
+						el('div', {}, 'First available within:'),
+						el(
+							'div',
+							{ className: "ssa_first_available_control_wrapper" },
+							el(NumberControl, {
+								label:"Duration",
+								value: props.attributes.suggest_first_available_duration,
+								min:1,
+								onChange: function (value) {
+									props.setAttributes({ suggest_first_available_duration: value });
+								},
+							}),
+							el(SelectControl, {
+								label: "Duration Unit",
+								className: 'ssa_duration_unit',
+								value: props.attributes.suggest_first_available_duration_unit,
+								options: ssaBookingFlowOptions.suggest_first_available.duration_unit,
+								onChange: function (value) {
+									props.setAttributes({ suggest_first_available_duration_unit: value });
+								},
+							}),
+						),
+					),
+					props.attributes.flow === 'first_available' && el(SelectControl, {
+						label: "Fallback Flow",
+						value: props.attributes.fallback_flow,
+						options: ssaBookingFlowOptions.fallback_flow,
+						onChange: function (value) {
+							props.setAttributes({ fallback_flow: value });
+						},
+					}),
+					props.attributes.flow !== 'appt_type_settings' && el(TabPanel, {
+						className: 'ssa-bookingflow-tab-panel',
+						activeClass: 'active-tab',
+						tabs: displaybookingFlowTabs(),
+						orientation: 'horizontal',
+						// initialTabName: 'team_members', // the name of the tab that is selected by default
+						children: function(tab) {
+								switch (tab.name) {
+										case 'date':
+												return el(SelectControl, {
+													label: 'Date view',
+													value: props.attributes.date_view,
+													options: ssaBookingFlowOptions.date_view,
+													onChange: function (value) {
+														props.setAttributes({ date_view: value });
+													},
+												});
+										case 'time':
+											return el(SelectControl, {
+												label: 'Time view',
+												value: props.attributes.time_view,
+												options: ssaBookingFlowOptions.time_view,
+												onChange: function (value) {
+													props.setAttributes({ time_view: value });
+												},
+											});
+								}
+						},
+					}),
+				),
+				/* End Booking flow */
+
 				el(PanelColorSettings, {
 					title: "Colors",
 					colorSettings: [
