@@ -44,6 +44,7 @@ class SSA_Wp_Admin {
 	public function hooks() {
 		add_action( 'admin_menu', array( $this, 'register_admin_menu' ) );
 
+		add_action( 'admin_init', array( $this, 'ssa_gravity_forms_editor_styles' ), 10, 0 );
 		add_action( 'admin_init', array( $this, 'dashboard_upcoming_appointments_widget' ) );
 		add_action( 'admin_init', array( $this, 'maybe_redirect' ), 0 );
 		add_action( 'admin_init', array( $this, 'store_enqueued_styles_scripts' ), 0 );
@@ -54,6 +55,10 @@ class SSA_Wp_Admin {
 
 	}
 
+	public function ssa_gravity_forms_editor_styles() {
+		wp_enqueue_style( 'ssa_gravity_forms_editor_styles', $this->plugin->url( 'assets/css/ssa-gravity-forms-editor-styles.css' ), array(), Simply_Schedule_Appointments::VERSION );
+	}
+	
 	public function dashboard_upcoming_appointments_widget() {
 		wp_enqueue_style( 'dashboard_upcoming_appointments_widget_styles', $this->plugin->url( 'assets/css/dashboard-upcoming-appointments-widget.css' ), array(), Simply_Schedule_Appointments::VERSION );
 	}

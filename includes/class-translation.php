@@ -25,6 +25,10 @@ class SSA_Translation {
 	// use the set_programmatic_locale setter to also reload the SSA text domain when overriding locale
 	public $programmatic_locale; // if this value is set, it will override everything (necessary for execution of background jobs, setting it for a notification, etc)
 
+	public static $supported_rtl_locales = array(
+		'he_IL', // Hebrew
+	);
+
 	/**
 	 * Constructor.
 	 *
@@ -83,12 +87,13 @@ class SSA_Translation {
 			if ( empty( $return_default ) ) {
 				return; // prevent infinite loop
 			}
-			
-			if ( self::is_rtl() ) {
+
+			$locale = get_locale();
+
+			if ( self::is_rtl() && ! in_array( $locale, self::$supported_rtl_locales ) ) {
 				return 'en_US';
 			}
 
-			$locale = get_locale();
 			if ( empty( $locale ) ) {
 				$locale = 'en_US';
 			}

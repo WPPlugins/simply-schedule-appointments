@@ -521,7 +521,7 @@ abstract class TD_DB_Model extends TD_API_Model {
 			return $title;
 		}
 
-		$slug = trim( sanitize_title( $title ) );
+		$slug =  str_replace('%', '', trim( sanitize_title( $title ) ) );
 
 		$is_unique = false;
 		$original_slug = $slug;

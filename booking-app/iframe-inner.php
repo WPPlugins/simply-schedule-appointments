@@ -261,6 +261,30 @@ function ssa_get_language_attributes( $doctype = 'html' ) {
         border-color: <?php echo $ssa_styles['accent_color']; ?>;
       }
 
+      /* Booking app initial loading spinner */
+      html .ssa_booking_initial_spinner-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 600px;
+        margin: 0;
+      }
+
+      html .ssa_booking_initial_spinner-container .ssa_booking_initial_spinner {
+        border: 4px solid <?php echo $ssa_styles['background']; ?>;
+        border-top-color:  <?php echo $ssa_styles['accent_color']; ?>;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        animation: ssa_spin .8s cubic-bezier(1, 0.73, 0.39, 0.65)  infinite;
+      }
+
+      @keyframes ssa_spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+      }
+      /* End booking app initial loading spinner */
+
 
       /* Contrast Mode */
       /* show text in white if: background has enough contrast, or admin is using a somewhat transparent background color and has turned on contrast mode */
@@ -311,6 +335,9 @@ function ssa_get_language_attributes( $doctype = 'html' ) {
   </head>
   <body <?php body_class(); ?>>
     <?php echo '<div id="ssa-booking-app">
+        <div class="ssa_booking_initial_spinner-container">
+          <div class="ssa_booking_initial_spinner"></div>
+        </div>
         <noscript>
           <div class="unsupported">
             <div class="unsupported-container">

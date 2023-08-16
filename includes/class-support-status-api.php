@@ -213,6 +213,12 @@ class SSA_Support_Status_Api extends WP_REST_Controller {
 			),
 			'body' => json_encode( $params ),
 		) );
+		
+		$response_code = wp_remote_retrieve_response_code($response);
+		if( $response_code > 299 || $response_code < 200 ) {
+			return new WP_Error( 'failed_submission', __( 'Your support ticket failed to be sent, please send details to support@ssaplugin.com',  'simply-schedule-appointments' ) );
+		}
+		
 		$response = wp_remote_retrieve_body( $response );
 		if ( empty( $response ) ) {
 			return new WP_Error( 'empty_response', __( 'No response', 'simply-schedule-appointments' ) );

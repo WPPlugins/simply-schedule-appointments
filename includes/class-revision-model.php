@@ -59,6 +59,10 @@ class SSA_Revision_Model extends SSA_Db_Model {
 		// scheduled cleanup
 		add_action( 'init', array( $this, 'schedule_async_actions' ) );
 		add_action( 'ssa/revisions/cleanup', array( $this, 'cleanup_revisions' ), 10, 0 );
+
+		// Notifications
+		add_action( 'ssa/notification/scheduled', array( $this, 'insert_revision_on_notification_scheduled' ), 10, 9 );
+		add_action( 'ssa/notification/sent', array( $this, 'insert_revision_on_notification_sent' ), 10, 8 );
 	}
 
 	/**
@@ -527,6 +531,13 @@ class SSA_Revision_Model extends SSA_Db_Model {
 				'user'   		=> $this->get_user_name(),
 				'staff' 		=> empty( $params['staff_ids'] ) ? array() : $params['staff_ids'],
 				'action' 		=> $params['action'],
+				'action_noun'   => empty( $params['action_noun'] ) ? null : $params['action_noun'],
+				'action_verb'   => empty( $params['action_verb'] ) ? null : $params['action_verb'],
+				'recipient_type'=> isset($params['recipient_type']) ? $params['recipient_type'] : null,
+				'notification_type'=> isset($params['notification_type']) ? $params['notification_type'] : null,
+				'notification_date'=> isset($params['notification_date']) ? $params['notification_date'] : null,
+				'notification_time'=> isset($params['notification_time']) ? $params['notification_time'] : null,
+
 			),
 			'context'        => 'booking',
 		);
@@ -648,6 +659,12 @@ class SSA_Revision_Model extends SSA_Db_Model {
 			'pending_form' => 'Appointment\'s Form Pending',
 			'assigned' => 'Appointment Assigned',
 			'reassigned' => 'Appointment Reassigned',
+			'notification_scheduled' => 'Notification Scheduled',
+			'notification_with_duration' => 'Notification Scheduled',
+			'reminder' => 'Notification Scheduled',
+			'notification_sent' => 'Notification Sent',
+			'notification_not_sent' => 'Notification not Sent'
+			
 		);
 
 		// Update the array below whenever needed
@@ -779,6 +796,16 @@ class SSA_Revision_Model extends SSA_Db_Model {
 			case 'pending_payment':
 			case 'pending_form':
 				return '{{ user }} changed the appointment status to {{ action }}';
+			case 'notification_scheduled':
+				return 'The notification was scheduled to inform the {{ recipient_type }} that an {{ action_noun }} has been {{ action_verb }}.';
+			case 'notification_with_duration':
+				return 'The notification was scheduled to be sent on {{ notification_date }} at {{ notification_time }} to inform the {{ recipient_type }} that an {{ action_noun }} has been {{ action_verb }}.';
+			case 'reminder':
+				return 'The notification was scheduled to be sent on {{ notification_date }} at {{ notification_time }} to remind the {{ recipient_type }} about their appointment.';
+			case 'notification_sent':
+				return 'The notification was sent by {{ notification_type }} to inform the {{ recipient_type }} that an {{ action_noun }} has been {{ action_verb }}.';
+			case 'notification_not_sent':
+				return "The notification by {{ notification_type }},  to inform the {{ recipient_type }} that an {{ action_noun }} has been {{ action_verb }}, could not be sent";
 			default:
 				return '{{ user }} changed the appointment status to {{ action }}';
 		}
@@ -811,6 +838,64 @@ class SSA_Revision_Model extends SSA_Db_Model {
 		}
 
 		return $output;
+	}
+
+
+function insert_revision_on_notification_sent( $appointment_id, $response, $action_noun, $action_verb, $recipient_type,$notification_type,$data_after, $data_before) {
+	if ($response === true){
+		$res = 'success';
+		$action = 'notification_sent';
+	}
+	else{
+		$res = 'failure';
+		$action = 'notification_not_sent';
+	}
+    // Insert revision for notification sent
+    $params = array(
+        'result'            => $res,
+        'action'            => $action,
+        'appointment_id'    => $appointment_id,
+        'data_after'        => $data_after,
+        'data_before'       => $data_before,
+		'action_noun'       => $action_noun,
+		'action_verb'       => $action_verb,
+		'recipient_type'    => $recipient_type,
+		'notification_type' => $notification_type
+    );
+
+	$this->insert_revision_appointment( $params );
+	}
+
+function insert_revision_on_notification_scheduled( $appointment_id, $action_noun, $action_verb, $notification_date, $notification_time, $duration, $recipient_type, $data_after, $data_before) {
+	if($duration > 0){
+		if($action_noun == 'appointment_start'){
+			$action = 'reminder';
+		}else{
+			$action = 'notification_with_duration';
+		}
+	}else{
+		if($action_noun == 'appointment_start'){
+			return ;
+		}else{
+		$action = 'notification_scheduled';
+		}
+	}
+    // Insert revision for notification scheduled
+    $params = array(
+        'result'            => 'success',
+        'action'            => $action,
+        'appointment_id'    => $appointment_id,
+        'data_after'        => $data_after,
+        'data_before'       => $data_before,
+		'action_noun'       => $action_noun,
+		'action_verb'       => $action_verb,
+		'recipient_type'    => $recipient_type,
+		'notification_date'       => $notification_date,
+		'notification_time'       => $notification_time,
+    );
+
+	$this->insert_revision_appointment( $params );
+	$username = $this->get_user_name();
 	}
 
 }

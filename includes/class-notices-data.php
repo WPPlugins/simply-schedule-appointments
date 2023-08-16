@@ -50,6 +50,7 @@ class SSA_Notices_Data {
                 'current_edition_any' => array( '1' ), // if empty means no specific editions are required
                 'min_appt_count' => '5', // Does this notice require minimum booked appointment count for this site? 
                 'min_activated_days' => '', // Does it require a minimum activation day for SSA on this site
+                'activation_date_after' => '', // Does it require SSA to be installed after a certain date? Use: The ISO 8601 date format ('YYYY-MM-DD') for consistency
                 'active_plugin_any' => array(), // Require a third party plugin to be installed e.g. 'gravity forms'
                 'installed_feature_any' => array(), // They have the edition to use this feature, the files are there
                 'enabled_feature_any' => array(), // The feature is turned on in the admin-app
@@ -71,6 +72,7 @@ class SSA_Notices_Data {
                 'current_edition_any' => array( '2' ),
                 'min_appt_count' => '10',
                 'min_activated_days' => '',
+                'activation_date_after' => '',
                 'active_plugin_any' => array(),
                 'installed_feature_any' => array(),
                 'enabled_feature_any' => array(),
@@ -93,6 +95,7 @@ class SSA_Notices_Data {
                 'current_edition_any' => array( '3' ),
                 'min_appt_count' => '15',
                 'min_activated_days' => '',
+                'activation_date_after' => '',
                 'active_plugin_any' => array(),
                 'installed_feature_any' => array(),
                 'enabled_feature_any' => array(),
@@ -115,6 +118,7 @@ class SSA_Notices_Data {
                 'current_edition_any' => array( '1' ),
                 'min_appt_count' => '',
                 'min_activated_days' => '',
+                'activation_date_after' => '',
                 'active_plugin_any' => array(),
                 'installed_feature_any' => array(),
                 'enabled_feature_any' => array(),
@@ -137,6 +141,7 @@ class SSA_Notices_Data {
                 'current_edition_any' => array( '2', '3', '4' ),
                 'min_appt_count' => '',
                 'min_activated_days' => '',
+                'activation_date_after' => '',
                 'active_plugin_any' => array(),
                 'installed_feature_any' => array( 'zoom' ),
                 'enabled_feature_any' => array( 'zoom' ),
@@ -159,6 +164,7 @@ class SSA_Notices_Data {
                 'current_edition_any' => array( '3', '4' ),
                 'min_appt_count' => '',
                 'min_activated_days' => '',
+                'activation_date_after' => '',
                 'active_plugin_any' => array(),
                 'installed_feature_any' => array( 'sms' ),
                 'enabled_feature_any' => array( 'sms' ),
@@ -181,6 +187,7 @@ class SSA_Notices_Data {
                 'current_edition_any' => array( '1', '2' ),
                 'min_appt_count' => '',
                 'min_activated_days' => '',
+                'activation_date_after' => '',
                 'active_plugin_any' => array(),
                 'installed_feature_any' => array(),
                 'enabled_feature_any' => array(),
@@ -203,6 +210,7 @@ class SSA_Notices_Data {
                 'current_edition_any' => array( '1' ),
                 'min_appt_count' => '',
                 'min_activated_days' => '',
+                'activation_date_after' => '',
                 'active_plugin_any' => array(),
                 'installed_feature_any' => array(),
                 'enabled_feature_any' => array(),
@@ -225,6 +233,7 @@ class SSA_Notices_Data {
                 'current_edition_any' => array( '2', '3', '4' ),
                 'min_appt_count' => '',
                 'min_activated_days' => '',
+                'activation_date_after' => '',
                 'active_plugin_any' => array( 'gravityforms' ),
                 'installed_feature_any' => array(),
                 'enabled_feature_any' => array(),
@@ -247,6 +256,7 @@ class SSA_Notices_Data {
                 'current_edition_any' => array( '1' ),
                 'min_appt_count' => '',
                 'min_activated_days' => '',
+                'activation_date_after' => '',
                 'active_plugin_any' => array( 'gravityforms' ),
                 'installed_feature_any' => array(),
                 'enabled_feature_any' => array(),
@@ -258,6 +268,31 @@ class SSA_Notices_Data {
 
             )
         ),
+
+        array(
+            'id' => 'april-twenty-three-review-prompt',
+            'name' => 'april-twenty-three-review-prompt',
+            'description' => 'Promo to prompt users for review that only displays for users with more than hundred bookings & installation date after April 1st 2023',
+            'type' => array( 'celebration' ),
+            'active' => true,
+            'priority' => '15',
+            'requires' => array(
+                'current_edition_any' => array(),
+                'min_appt_count' => '100',
+                'min_activated_days' => '',
+                'activation_date_after' => '2023-04-01',
+                'active_plugin_any' => array(),
+                'installed_feature_any' => array(),
+                'enabled_feature_any' => array(),
+                'activated_feature_any' => array(),
+                'not_installed_feature_any' => array(),
+                'not_enabled_feature_any' => array(),
+                'not_activated_feature_any' => array(),
+                'current_user_can' => array( 'ssa_manage_site_settings' ),
+
+            )
+        ),
+        
     );
 
 

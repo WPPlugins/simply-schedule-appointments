@@ -221,6 +221,7 @@
       'tracking' => __( 'Conversion and Goal Tracking', 'simply-schedule-appointments' ),
       'webhooks' => __( 'Webhooks allow you to sync appointment data to CRM, newsletter tools, etc.', 'simply-schedule-appointments' ),
       'zoom' => __( 'Live Customer Support via Zoom', 'simply-schedule-appointments' ),
+      'bookingFlows' => __( 'Customizable booking flows (Choose from a selection of booking steps and layouts.)', 'simply-schedule-appointments' ),
     ),
     'proTextCta' => 
     array (
@@ -321,6 +322,24 @@
       'text1' => __( 'Prepare for Liftoff! Use the Gravity Forms integration to highly customize your booking forms with conditional logic, custom payments, coupon codes, multi-page forms, etc!', 'simply-schedule-appointments' ),
       'text2' => __( 'Simply Schedule Appointments is also fully compatible with popular Gravity Forms add-ons like User Registration, Webhooks, Zapier, and more!', 'simply-schedule-appointments' ),
       'textCta' => __( 'Learn about booking with Gravity Forms', 'simply-schedule-appointments' ),
+    ),
+    'AprilTwentyThreeReview' => 
+    array (
+      'title' => __( 'Congrats on 100 Bookings, Let Us Know What You Think!', 'simply-schedule-appointments' ),
+      'text1' => __( 'You have successfully booked 100 appointments using Simply Schedule Appointments so far. We hope you\'re enjoying using the plugin and that it\'s been helpful to your website!', 'simply-schedule-appointments' ),
+      'text2' => __( 'Your feedback is super important to us, as we\'re always trying to make the plugin better and hear your thoughts. Where would you say you\'re experience lies:', 'simply-schedule-appointments' ),
+      'leaveUsReview' => __( 'We\'d love it if you could leave us a review on WordPress.org letting us know how the plugin has improved your business', 'simply-schedule-appointments' ),
+      'letUsKnow' => __( 'Could you please let us know what needs to be improved? We answer every email and would love the chance to hear your thoughts.', 'simply-schedule-appointments' ),
+      'yippee' => __( 'Yippee!', 'simply-schedule-appointments' ),
+      'sorryToHear' => __( 'We\'re sorry to hear that...', 'simply-schedule-appointments' ),
+      'imgAltText' => __( 'Foxy holding balloons under a banner that says Congratulations', 'simply-schedule-appointments' ),
+      'actions' => 
+      array (
+        'fantastic' => __( 'Fantastic!', 'simply-schedule-appointments' ),
+        'better' => __( 'OK. It could be better.', 'simply-schedule-appointments' ),
+        'leaveReview' => __( 'Leave us a review', 'simply-schedule-appointments' ),
+        'shareFeedback' => __( 'Share your feedback', 'simply-schedule-appointments' ),
+      ),
     ),
     'availablePlus' => __( 'Available in Plus', 'simply-schedule-appointments' ),
     'availablePro' => __( 'Available in Pro', 'simply-schedule-appointments' ),
@@ -1153,6 +1172,9 @@
       'googleFonts' => __( 'View the Google Fonts library', 'simply-schedule-appointments' ),
       'customCSS' => __( 'Custom CSS', 'simply-schedule-appointments' ),
       'cssComment' => __( 'Enter your custom CSS here', 'simply-schedule-appointments' ),
+      'contractRatio' => __( 'Contrast ratio', 'simply-schedule-appointments' ),
+      'lowContractRatioWarn' => __( 'The contrast ratio between the accent color and the background color is too low for both normal and large text.', 'simply-schedule-appointments' ),
+      'highContractRatioTxt' => __( 'Your selected color combination meets accessibility guidelines and ensures readability for most users.', 'simply-schedule-appointments' ),
     ),
     'tracking' => 
     array (
@@ -1259,6 +1281,7 @@
     'slugError' => __( 'Slug is required for appointment types', 'simply-schedule-appointments' ),
     'bookingLayout' => __( 'Booking Layout', 'simply-schedule-appointments' ),
     'bookingFlow' => __( 'Main Booking Flow', 'simply-schedule-appointments' ),
+    'showEndTime' => __( 'Show end time for available appointment time slots', 'simply-schedule-appointments' ),
     'fallBackBookingFlow' => __( 'Fallback Flow', 'simply-schedule-appointments' ),
     'bookingLayouts' => 
     array (
@@ -1557,12 +1580,38 @@
       'setup' => __( 'Set up payments', 'simply-schedule-appointments' ),
       'paymentMethods' => __( 'Payment Methods', 'simply-schedule-appointments' ),
       'paymentMethodsError' => __( 'You must specify at least one method to accept payments', 'simply-schedule-appointments' ),
+      'requiredPaymentTitle' => __( 'Require Payments', 'simply-schedule-appointments' ),
       'requiredPayment' => __( 'Is payment required to book an appointment?', 'simply-schedule-appointments' ),
       'required' => __( 'Required: Customer must submit a valid payment to reserve an appointment time', 'simply-schedule-appointments' ),
       'optional' => __( 'Optional: Customer may reserve an appointment time without payment but has the option to pay', 'simply-schedule-appointments' ),
       'none' => __( 'No payment required', 'simply-schedule-appointments' ),
-      'refundPolicy' => __( 'Refund policy', 'simply-schedule-appointments' ),
+      'refundPolicy' => __( 'Cancelation & Refund Policy', 'simply-schedule-appointments' ),
       'refundPolicyHelp' => __( 'This will be shown to your customers when booking and included in their confirmation email message', 'simply-schedule-appointments' ),
+      'refundPolicySection' => 
+      array (
+        'title' => __( 'Refund & Cancelation Policy', 'simply-schedule-appointments' ),
+        'required' => 
+        array (
+          'textEmptyError' => __( 'Text field cannot be empty if required', 'simply-schedule-appointments' ),
+          'labelEmptyError' => __( 'Label field cannot be empty', 'simply-schedule-appointments' ),
+          'switchLabel' => __( 'Require Refund & Cancelation Policy Agreement', 'simply-schedule-appointments' ),
+          'checkboxMessage' => __( 'This will display a required checkbox in the customer information screen with a default label message \'I agree\'. You can always change the label here.', 'simply-schedule-appointments' ),
+          'defaultLabel' => __( 'I agree', 'simply-schedule-appointments' ),
+          'checkboxLabel' => __( 'Checkbox Label', 'simply-schedule-appointments' ),
+          'helperText' => __( 'Enter the text that users will see next to the agreement checkbox. For example: I agree to the Refund & Cancelation Policy.', 'simply-schedule-appointments' ),
+        ),
+        'display' => 
+        array (
+          'title' => __( 'Where to display the cancelation & refund policy', 'simply-schedule-appointments' ),
+          'default' => __( 'Default', 'simply-schedule-appointments' ),
+          'options' => 
+          array (
+            'customerInformationScreen' => __( 'Customer Information Screen', 'simply-schedule-appointments' ),
+            'confirmationScreen' => __( 'Confirmation Screen', 'simply-schedule-appointments' ),
+            'editRescheduleScreen' => __( 'Edit & Reschedule Screen', 'simply-schedule-appointments' ),
+          ),
+        ),
+      ),
     ),
     'notifications' => 
     array (

@@ -473,7 +473,7 @@ class SSA_Appointment_Object {
 		// Remove all html tags and turn paragraphs or <br> into line breaks.
 		// Required to avoid html issues with Google Calendar and other calendar apps.
 		$description = str_replace( array_keys( $clear_map ), array_values( $clear_map ), $description );
-		$description = wp_strip_all_tags( $description );
+		$description = strip_tags( $description, '<a>' );
 
 		return $description;
 	}

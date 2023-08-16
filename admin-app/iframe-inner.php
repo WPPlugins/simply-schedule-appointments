@@ -3,7 +3,7 @@
 $ssa = ssa();
 $ssa_settings = $ssa->settings->get();
 $ssa_settings = $ssa->settings->remove_unauthorized_settings_for_current_user( $ssa_settings );
-$ssa_appointment_types = $ssa->appointment_type_model->query();
+$ssa_appointment_types = $ssa->appointment_type_model->get_all_appointment_types();
 $ssa_appointment_type_labels = $ssa->appointment_type_label_model->query();
 $pinned_notices = $ssa->notices->get_pinned_notices();
 $error_notices = $ssa->error_notices->get_error_notices();

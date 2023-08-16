@@ -3,8 +3,8 @@ Contributors:      croixhaug, nataliemac, simplyscheduleappointments
 Donate link:       https://simplyscheduleappointments.com
 Tags:              appointments, booking, scheduling, booking calendar, appointment booking, schedule, coaching, booking system, booking plugin, consultations, time slots, calendly
 Requires at least: 5.1
-Tested up to:      6.2.2
-Stable tag:        1.6.5.13
+Tested up to:      6.3.1
+Stable tag:        1.6.5.16
 Requires PHP:      7.2
 License:           GPLv2
 License URI:       http://www.gnu.org/licenses/gpl-2.0.html
@@ -232,6 +232,26 @@ See our guide on [how to get started](https://simplyscheduleappointments.com/gui
 
 === Changelog ===
 
+== 1.6.5.16 - 2023-08-15 ==
+
+= Fixes =
+
+- Fix/new booking app/ provided type not loading
+- Bug-Fix: <br> characters displayed as text in SSA's appointment details and reschedule screen
+- Bug-Fix: allow translating the placeholder of the phone input
+- Fix undefined index notice (stripe_payment)
+- Changed id var to str
+
+= Features and Improvements =
+
+- Gravity Forms Integration: Allow selecting booking flow in the editor
+
+== 1.6.5.14 - 2023-07-14 ==
+
+= Fixes =
+
+- Fix deprecated update_metas() function
+
 == 1.6.5.13 - 2023-07-04 ==
 
 = Fixes =
@@ -280,26 +300,6 @@ See our guide on [how to get started](https://simplyscheduleappointments.com/gui
 = Features and Improvements =
 
 - Improved internationalization to add context for label string
-
-== 1.6.4.17 ==
-
-- Added: Ability to dynamically export to ICS subscription feed
-- Added: Gravity Forms merge tags for time/date formats
-- Fixed: iFrame resizing incorrectly within Gravity Forms
-- Fixed: Booking form cut off in some themes
-
-== 1.6.4.16 ==
-
-- Added: Admins can now leave a note when canceling an appointment
-- Fixed: Edge case where user could accidentally select a much longer duration than intended
-
-== 1.6.4.15 ==
-
-- Fixed: Database issue affecting appointment types on some servers
-
-== 1.6.4.14 ==
-
-- Improved: Performance of Appointment Types and fixed label_ids on databases with low memory limits
 
 
 For older changelog entries, please see the [additional changelog.txt file](https://plugins.svn.wordpress.org/simply-schedule-appointments/trunk/CHANGELOG.md) delivered with the plugin.

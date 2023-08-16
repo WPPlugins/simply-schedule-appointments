@@ -19,7 +19,8 @@ $values = getopt(
 // Validate required inputs.
 if ( ! isset( $values['pr_numbers'] ) ) {
 	echo "\nInput PR numbers like --pr_numbers=1,2,3,4\n";
-	exit( 1 );
+	// do not fail the process when there are no merged PRs
+	exit( 0 );
 }
 
 $pr_numbers = explode(',', $values['pr_numbers']);
@@ -82,7 +83,6 @@ function getPullRequestDetails($token, $user, $repo, $pr_number)
 		curl_close($ch);
 		$result = json_decode($result, true);
 		return $result;
-		// return $result['body'];	
 	} catch (\Throwable $th) {
 		//throw $th;
 		print_r($th);

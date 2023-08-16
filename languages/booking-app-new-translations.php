@@ -41,6 +41,7 @@
   ),
   'booking' => 
   array (
+    'back' => __( 'Back', 'simply-schedule-appointments' ),
     'booking' => __( 'Booking:', 'simply-schedule-appointments' ),
     'appointmentType' => __( 'What type of appointment are you booking?', 'simply-schedule-appointments' ),
     'infoHeader' => __( 'You are booking: ', 'simply-schedule-appointments' ),
@@ -121,6 +122,7 @@
     'appointmentTypes' => __( 'Unable to get the available appointment types', 'simply-schedule-appointments' ),
     'noAppointmentTypes' => __( 'No appointment types have been set up yet.', 'simply-schedule-appointments' ),
     'requiredField' => __( ' is required.', 'simply-schedule-appointments' ),
+    'fieldRequired' => __( 'Field required.', 'simply-schedule-appointments' ),
     'requiredEmail' => __( 'A valid email address is required', 'simply-schedule-appointments' ),
     'requiredPhone' => __( 'Please enter a valid phone number', 'simply-schedule-appointments' ),
     'outsideBookingWindow' => __( 'This appointment type cannot be booked at this time', 'simply-schedule-appointments' ),
@@ -191,5 +193,12 @@
     'paymentDelayHeader' => __( 'Things are taking longer than expected', 'simply-schedule-appointments' ),
     'paypalDelayText' => __( 'PayPal is taking a little longer than usual to process your payment. Don\'t worry - we\'ll hold your appointment time for you. This usually resolves within a few minutes, or in rare cases, a few hours. Once your payment is processed, you\'ll receive an email confirmation of this appointment. If you don\'t receive that, please get in touch.', 'simply-schedule-appointments' ),
     'stripeDelayText' => __( 'Stripe is taking a little longer than usual to process your payment. Don\'t worry - we\'ll hold your appointment time for you. This usually resolves within a few minutes, or in rare cases, a few hours. Once your payment is processed, you\'ll receive an email confirmation of this appointment. If you don\'t receive that, please get in touch.', 'simply-schedule-appointments' ),
+  ),
+  'inputs' => 
+  array (
+    'phone' => 
+    array (
+      'placeholder' => __( 'Enter a phone number', 'simply-schedule-appointments' ),
+    ),
   ),
 );

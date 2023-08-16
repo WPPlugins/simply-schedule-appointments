@@ -47,6 +47,21 @@ class SSA_Styles {
 		return $a;
 	}
 
+	function is_dark_background( $rgb_string ) {
+		sscanf( $rgb_string, 'rgba(%d,%d,%d,%f)', $r, $g, $b, $a );
+	
+		// Calculate the relative luminance of the color
+		$L = 0.2126 * pow( $r / 255, 2.2 ) +
+			 0.7152 * pow( $g / 255, 2.2 ) +
+			 0.0722 * pow( $b / 255, 2.2 );
+	
+		// Adjust the luminance for opacity
+		$L = $L / ( $a == 0 ? 0.00001 : $a );
+	
+		// Check if the background is dark
+		return $L <= 0.5;
+	}
+
 	public function get_contrast_ratio( $rgb_string ) {
 		sscanf( $rgb_string, 'rgba(%d,%d,%d,%f)', $r, $g, $b, $a );
 		$L1 = 0.2126 * pow( $r / 255, 2.2 ) +

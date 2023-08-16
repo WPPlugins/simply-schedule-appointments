@@ -191,7 +191,11 @@ class SSA_Shortcodes {
 			return $template;
 		}
 
-		return $this->plugin->dir( 'booking-app/iframe-inner.php' );
+		$developer_settings = ssa()->developer_settings->get();
+		if( ! empty( $developer_settings['beta_booking_app'] ) ){
+			return $this->plugin->dir( 'booking-app-new/iframe-inner.php' );}
+		else {
+			return $this->plugin->dir( 'booking-app/iframe-inner.php' );}
 	}
 
 	public function hijack_booking_page_template( $template ) {
@@ -227,7 +231,12 @@ class SSA_Shortcodes {
 		add_filter( 'show_admin_bar', '__return_false' );
 		global $ssa_current_appointment_id;
 		$ssa_current_appointment_id = $appointment_id;
-		return $this->plugin->dir( 'booking-app/page-appointment-edit.php' );
+		$developer_settings = ssa()->developer_settings->get();
+        if( ! empty( $developer_settings['beta_booking_app'] ) ){
+            return $this->plugin->dir( 'booking-app-new/page-appointment-edit.php' );
+        }else{
+            return $this->plugin->dir( 'booking-app/page-appointment-edit.php' );
+        }
 	}
 
 	public function hijack_appointment_edit_url( $template ) {
@@ -264,7 +273,12 @@ class SSA_Shortcodes {
 		add_filter( 'show_admin_bar', '__return_false' );
 		global $ssa_current_appointment_id;
 		$ssa_current_appointment_id = $appointment_id;
-		return $this->plugin->dir( 'booking-app/page-appointment-edit.php' );
+		$developer_settings = ssa()->developer_settings->get();
+        if( ! empty( $developer_settings['beta_booking_app'] ) ){
+            return $this->plugin->dir( 'booking-app-new/page-appointment-edit.php' );
+        }else{
+            return $this->plugin->dir( 'booking-app/page-appointment-edit.php' );
+        }
 	}
 
 	public function body_class( $classes ) {
@@ -426,10 +440,15 @@ class SSA_Shortcodes {
 		}
 
 		
-		if( isset( $_GET['redirect_status'] ) && $_GET['stripe_payment'] === 0 ){
-			// We don't care at this point whether the payment was authorized or not
-			// just make sure to show the user confirm_payment view if this was a stripe payment redirect
-			$atts = array_merge(array( 'view' => "confirm_payment", 'payment_provider' => 'stripe' ), $atts);
+		if( isset( $_GET['stripe_payment'] ) && $_GET['stripe_payment'] === 0 ){
+			if( isset( $_GET['redirect_status'] ) && $_GET['redirect_status'] === "failed" ){
+				$atts = array_merge(array( 'view' => "canceled_payment", 'payment_provider' => 'stripe' ), $atts);
+			} else {
+				// Here we assume $_GET['redirect_status'] is "success"
+				// We show the user confirm_payment view
+				// The frontend will take over and only show the confirmation if the appointment status was updated to be booked
+				$atts = array_merge(array( 'view' => "confirm_payment", 'payment_provider' => 'stripe' ), $atts);
+			}
 		}
 		
 		return $this->ssa_booking( $atts );
@@ -453,9 +472,6 @@ class SSA_Shortcodes {
 		
 		if( $stripe_payment ){
 			$_GET['stripe_payment'] = 0;
-			// we decided to not trust redirect status in the url,
-			// and instead make the frontend wait for either confirmation or failure of payment
-			// this process is the same with PayPal
 			return $this->ssa_confirmation();
 		}
 

@@ -41,18 +41,9 @@ class SSA_Block_Booking {
 	public function hooks() {
 		add_action( 'init', array( $this, 'register_booking_block' ) );
 	}
-
-	public function is_new_booking_app() {
-		$developer_settings = $this->plugin->developer_settings->get();
-		return ! empty( $developer_settings ) && ! empty( $developer_settings['beta_booking_app'] );
-	}
-
-	public function should_render_booking_flow() {
-		return $this->plugin->settings_installed->is_installed( 'booking_flows' ) && $this->is_new_booking_app();
-	}
-
+	
 	public function should_render_appointment_type_views() {
-		return $this->is_new_booking_app();
+		return ssa_is_new_booking_app();
 	}
 
 	public function register_booking_block() {
@@ -83,12 +74,12 @@ class SSA_Block_Booking {
 			wp_localize_script( 'ssa-booking-block-js', 'ssaAppointmentTypeLabels', $ssa_appointment_label_key_values );
 
 			/* Booking flow */
-			if ( $this->should_render_booking_flow() ) {
+			if ( ssa_should_render_booking_flow() ) {
 				$booking_flow_options = array(
 					'main_booking_flow' => array(
 						array(
 							'value' => 'appt_type_settings',
-							'label' => __('Choose appointment type settings', 'simply-schedule-appointments'),
+							'label' => __('Use default settings from appointment type', 'simply-schedule-appointments'),
 						),
 						array(
 							'value' => 'expanded',
@@ -352,7 +343,7 @@ class SSA_Block_Booking {
 		}
 
 		/* Booking Flow */
-		if ( $this->should_render_booking_flow() ) {
+		if ( ssa_should_render_booking_flow() ) {
 
 			if ( $settings['flow'] !== 'appt_type_settings' && ! empty( $settings['flow'] ) ) {
 	

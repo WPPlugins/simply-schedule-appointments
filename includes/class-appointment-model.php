@@ -54,6 +54,34 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 		add_filter( 'ssa/appointment/before_update', array( $this, 'merge_customer_information' ), 10, 3 );
 
 		add_filter( 'ssa/appointment/after_insert', array( $this, 'update_rescheduled_to_appointment_id' ), 10, 3 );
+		
+		add_filter( 'ssa/appointment/after_get', array( $this, 'format_multiline_customer_information' ), 10, 1 );
+		
+	}
+	
+	public function format_multiline_customer_information( $item ) {
+		
+		if( ! isset( $item['customer_information'] ) || ! is_array( $item['customer_information'] ) ){
+			return $item;
+		}
+		
+		$appointment_type_object = new SSA_Appointment_Type_Object( $item["appointment_type_id"] );
+		$fields = [];
+		foreach( $appointment_type_object->custom_customer_information as $field ){
+			$field_label = $field["field"];
+			$fields[] = $field_label;
+			if( "multi-text" === $field["type"] && isset( $item['customer_information'][$field_label] ) ){
+ 				$item['customer_information'][$field_label] = nl2br( $item['customer_information'][$field_label] );
+			}
+		}
+		
+		foreach( $item['customer_information'] as $key => $value ){
+			if( ! in_array( $key, $fields )){
+				$item['customer_information'][$key] = nl2br( $item['customer_information'][$key] );
+			}
+		}
+		
+		return $item;
 	}
 
 	public static function get_booked_statuses() {
@@ -179,6 +207,8 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 		foreach ( $data['customer_information'] as &$info ) {
 			if ( is_string( $info ) ) {
 				$info = trim( $info );
+				// sanitize
+				$info = sanitize_textarea_field($info);
 			}
 		}
 
@@ -1248,7 +1278,11 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 		}
 
 		$data = $this->query( $params );
-
+		
+		foreach( $data as $index => $appointment ) {
+			$data[$index] = $this->format_multiline_customer_information($appointment);
+		}
+		
 		if ( $is_ics ) {
 			$appointments = array_map(
 				function( $row ) {
@@ -1549,7 +1583,7 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 	 * @see bulk_meta_update()
 	 */
 	public function update_metas( $appointment_id, array $meta_keys_and_values ) {
-		return $this->bulk_meta_update( $appointment_id, $meta_keys_and_values  );
+		return $this->plugin->appointment_meta_model->bulk_meta_update( $appointment_id, $meta_keys_and_values  );
 	}
 
 	public function get_item_meta( $request ) {

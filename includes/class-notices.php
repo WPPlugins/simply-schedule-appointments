@@ -114,33 +114,35 @@ class SSA_Notices {
 	 */
 	public function get_appropriate_notices_for_this_site() {
 
-		$all_notices_list = $this->get_all_notices();
+		$all_notices_list                   = $this->get_all_notices();
 
-		$filtered_by_active_state = $this->filter_by_active_status( $all_notices_list );
+		$filtered_by_active_state           = $this->filter_by_active_status( $all_notices_list );
 
-		$filtered_by_dissmissed_notices = $this->filter_by_dismissed_notices( $filtered_by_active_state );
+		$filtered_by_dissmissed_notices     = $this->filter_by_dismissed_notices( $filtered_by_active_state );
 
-		$filtered_by_edition  = $this->filter_by_edition( $filtered_by_dissmissed_notices );
+		$filtered_by_edition                = $this->filter_by_edition( $filtered_by_dissmissed_notices );
 
-		$filtered_by_active_plugin = $this->filter_by_active_plugin_any( $filtered_by_edition );
+		$filtered_by_active_plugin          = $this->filter_by_active_plugin_any( $filtered_by_edition );
 
-		$filtered_by_installed_features = $this->filter_by_installed_feature_any( $filtered_by_active_plugin );
+		$filtered_by_installed_features     = $this->filter_by_installed_feature_any( $filtered_by_active_plugin );
 
-		$filtered_by_enabled_features = $this->filter_by_enabled_feature_any( $filtered_by_installed_features );
+		$filtered_by_enabled_features       = $this->filter_by_enabled_feature_any( $filtered_by_installed_features );
 
-		$filtered_by_activated_features = $this->filter_by_activated_feature_any( $filtered_by_enabled_features );
+		$filtered_by_activated_features     = $this->filter_by_activated_feature_any( $filtered_by_enabled_features );
 
 		$filtered_by_not_installed_features = $this->filter_by_not_installed_feature_any( $filtered_by_activated_features );
 
-		$filtered_by_not_enabled_features = $this->filter_by_not_enabled_feature_any( $filtered_by_not_installed_features );
+		$filtered_by_not_enabled_features   = $this->filter_by_not_enabled_feature_any( $filtered_by_not_installed_features );
 
 		$filtered_by_not_activated_features = $this->filter_by_not_activated_feature_any( $filtered_by_not_enabled_features );
 
-		$filtered_by_current_user_can = $this->filter_by_current_user_can( $filtered_by_not_activated_features );
+		$filtered_by_current_user_can       = $this->filter_by_current_user_can( $filtered_by_not_activated_features );
 
-		$filtered_by_min_activated_days = $this->filter_by_min_activated_days( $filtered_by_current_user_can );
+		$filtered_by_min_activated_days     = $this->filter_by_min_activated_days( $filtered_by_current_user_can );
 
-		$filtered_by_min_appt_count = $this->filter_by_min_appt_count( $filtered_by_min_activated_days );
+		$filtered_by_activation_date_after  = $this->filter_by_activation_date_after( $filtered_by_min_activated_days );
+
+		$filtered_by_min_appt_count         = $this->filter_by_min_appt_count( $filtered_by_activation_date_after );
 
 		return $filtered_by_min_appt_count;
 	}
@@ -633,6 +635,40 @@ class SSA_Notices {
 	}
 
 	/**
+	 * Check and filter notices by activation_date_after
+	 *
+	 * @param array $input
+	 * @return array
+	 */
+	public function filter_by_activation_date_after( $input = array() ) {
+
+		if ( empty( $input ) ) return [];
+
+		$output = array_filter( $input, function( $notice ) {
+			
+			$required_activation_date_after = $notice['requires']['activation_date_after'];
+			
+			if ( empty( $required_activation_date_after ) ) {
+				return true;
+				
+			} else {
+				static $ssa_activation_date;
+
+				if( empty( $ssa_activation_date ) ) {
+					$ssa_activation_date = $this->get_ssa_activation_date();
+				}
+
+				$activation_date    = $ssa_activation_date; // DateTimeImmutable
+				$min_date_required  = ssa_datetime( $required_activation_date_after );
+
+				return $activation_date > $min_date_required;
+			}
+		});
+
+		return $output;
+	}
+
+	/**
 	 * In class-upgrade.php -> record_version() stores the date of each migration running
 	 * Hence the first migration date indicates the activation date of the plugin
 	 *
@@ -653,6 +689,28 @@ class SSA_Notices {
 		$diff       		= $now->diff( $activation_date );
 
 		return $diff->days;
+	}
+
+	/**
+	 * In class-upgrade.php -> record_version() stores the date of each migration running
+	 * Hence the first migration date indicates the activation date of the plugin
+	 *
+	 * @return int
+	 */
+	public function get_ssa_activation_date() {
+
+		$ssa_versions = get_option( 'ssa_versions', json_encode( array() ) );
+		$ssa_versions = json_decode( $ssa_versions, true );
+
+		if( empty( $ssa_versions ) || ! is_array( $ssa_versions ) ) {
+			return ssa_datetime(); // Let's assume it's today in case is empty
+		}
+
+		if ( empty( array_keys( $ssa_versions ) ) || empty( array_keys( $ssa_versions )[0] ) ) {
+			return ssa_datetime();
+		}
+
+		return ssa_datetime( array_keys($ssa_versions)[0] );
 	}
   
   	/**

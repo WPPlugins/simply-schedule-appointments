@@ -148,6 +148,28 @@ class SSA_Notifications {
 			);
 			// ssa_debug_log( $notification, 1, 'Notification queued' );
 			ssa_queue_action( $hook, $action_to_fire, 10, $payload, 'appointment', $appointment_id, 'notifications', $meta );
+			$action_noun = $payload['action_noun'];
+			$action_verb = $payload['action_verb'];
+			$data_after = $payload['appointment'];
+			$data_before = $payload['data_before'];
+			// Formatting the appointment date
+			$date_format = SSA_Utils::localize_default_date_strings( 'F j, Y' );
+			$notification_date = ssa_datetime( $date_queued_datetime);
+			$notification_date = $this->plugin->utils->get_datetime_as_local_datetime( $notification_date)->format( $date_format );
+			$notification_date = SSA_Utils::translate_formatted_date( $notification_date );
+			// Formatting the appointment time
+			$time_format = SSA_Utils::localize_default_date_strings( 'g:i a' );
+			$notification_time = ssa_datetime( $date_queued_datetime);
+			$notification_time = $this->plugin->utils->get_datetime_as_local_datetime( $notification_time)->format( $time_format );
+			$notification_time = SSA_Utils::translate_formatted_date( $notification_time );
+			$duration = isset($notification['duration']) ? $notification['duration'] : 0;
+			$recipient = $notification['sent_to'][0];
+			if($recipient === '{{admin_email}}'){
+				$recipient_type = 'staff';
+			}else{
+				$recipient_type = 'customer';
+			}
+			do_action( 'ssa/notification/scheduled', $appointment_id, $action_noun, $action_verb, $notification_date, $notification_time, $duration, $recipient_type,$data_after, $data_before);
 		}
 
 	}
@@ -281,7 +303,7 @@ class SSA_Notifications {
 			array( '<p>'      , '</p>'      , '}}'      , '%}'       ),
 			$string
 		);
-		$string = str_replace( '{{ Appointment.customer_information_summary }}', '{% for label, entered_value in Appointment.customer_information_strings if entered_value|trim %}{{ label|internationalize }}: {{ entered_value|trim }} <br />{% endfor %}', $string );
+		$string = str_replace( '{{ Appointment.customer_information_summary }}', '{% for label, entered_value in Appointment.customer_information_strings if entered_value|trim %}{{ label|internationalize }}: {{ entered_value|trim|raw }} <br />{% endfor %}', $string );
 		$instructions = "{{ Appointment.AppointmentType.instructions|raw }} 
 
 			{% if Appointment.web_meeting_url %}
@@ -390,8 +412,16 @@ class SSA_Notifications {
 						'message' => $message,
 					) );
 				}
-
+				
+				$appointment_id = $payload['appointment']['id'];
+				$action_noun = $payload['action_noun'];
+				$action_verb = $payload['action_verb'];
+				$data_after = $payload['appointment'];
+				$data_before = $payload['data_before'];
+				$notification_type = $notification['type'];
+				do_action( 'ssa/notification/sent', $appointment_id, $response, $action_noun, $action_verb, $recipient_type, $notification_type, $data_after, $data_before);
 				return $response;
+
 
 			}
 
@@ -417,7 +447,7 @@ class SSA_Notifications {
 					return;
 				}
 				
-				return $this->ssa_wp_mail(
+				$response = $this->ssa_wp_mail(
 					$recipients['sent_to'],
 					$subject,
 					$message,
@@ -426,6 +456,13 @@ class SSA_Notifications {
 					$from_email,
 					$from_name
 				);
+			$appointment_id = $payload['appointment']['id'];
+			$action_noun = $payload['action_noun'];
+			$action_verb = $payload['action_verb'];
+			$data_after = $payload['appointment'];
+			$data_before = $payload['data_before'];
+			$notification_type = $notification['type'];
+			do_action( 'ssa/notification/sent', $appointment_id, $response, $action_noun, $action_verb, $recipient_type, $notification_type, $data_after, $data_before);
 			}
 		}
 
@@ -569,10 +606,14 @@ class SSA_Notifications {
 		$this->set_ssa_from_name( $args['from_name'] );
 
 		add_filter( 'wp_mail_from_name', array( $this, 'get_ssa_from_name' ), 5 );
-		wp_mail( $args['to'], $args['subject'], $args['message'], $args['headers'], $args['attachments'] );
+		$result = wp_mail( $args['to'], $args['subject'], $args['message'], $args['headers'], $args['attachments'] );
 		remove_filter( 'wp_mail_from_name', array( $this, 'get_ssa_from_name' ), 5 );
-
+		
 		$this->reset_ssa_from_name();
+		return $result;
+
 	}
+
+
 
 }
