@@ -3,7 +3,7 @@
  * Plugin Name: Simply Schedule Appointments
  * Plugin URI:  https://simplyscheduleappointments.com
  * Description: Easy appointment scheduling
- * Version:     1.6.5.16
+ * Version:     1.6.5.17
  * Requires PHP: 7.2
  * Author:      N Squared
  * Author URI:  http://nsqua.red
@@ -15,7 +15,7 @@
  * @link    https://simplyscheduleappointments.com
  *
  * @package Simply_Schedule_Appointments
- * @version 1.6.5.16
+ * @version 1.6.5.17
  *
  * Built using generator-plugin-wp (https://github.com/WebDevStudios/generator-plugin-wp)
  */
@@ -83,7 +83,7 @@ final class Simply_Schedule_Appointments {
 	 * @var    string
 	 * @since  0.0.0
 	 */
-	const VERSION = '1.6.5.16';
+	const VERSION = '1.6.5.17';
 
 	/**
 	 * URL of plugin directory.
@@ -190,6 +190,13 @@ final class Simply_Schedule_Appointments {
 			'capabilities'                           => 'SSA_Capabilities',
 			'hooks'                                  => 'SSA_Hooks',
 			
+			'resources'                     		 => 'SSA_Resources',
+			'resources_settings'                     => 'SSA_Resources_Settings',
+			'resource_model'                         => 'SSA_Resource_Model',
+			'resource_group_model'             		 => 'SSA_Resource_Group_Model',
+			'resource_appointment_model'             => 'SSA_Resource_Appointment_Model',
+			'resource_group_appointment_type_model'  => 'SSA_Resource_Group_Appointment_Type_Model',
+			'resource_group_resource_model'  		 => 'SSA_Resource_Group_Resource_Model',
 			'revision_model'                         => 'SSA_Revision_Model',
 			'revision_meta_model'                    => 'SSA_Revision_Meta_Model',
 			'appointment_model'                      => 'SSA_Appointment_Model',

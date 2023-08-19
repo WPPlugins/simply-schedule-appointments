@@ -4,7 +4,7 @@ Donate link:       https://simplyscheduleappointments.com
 Tags:              appointments, booking, scheduling, booking calendar, appointment booking, schedule, coaching, booking system, booking plugin, consultations, time slots, calendly
 Requires at least: 5.1
 Tested up to:      6.3.1
-Stable tag:        1.6.5.16
+Stable tag:        1.6.5.17
 Requires PHP:      7.2
 License:           GPLv2
 License URI:       http://www.gnu.org/licenses/gpl-2.0.html
@@ -31,7 +31,9 @@ Features included with the Simply Schedule Appointments Free Basic Edition for b
 Features included with the Simply Schedule Appointments Paid Premium Editions for booking appointments:
 
 * Group or class event booking - Book time slots up to a certain capacity
+* Booking Flows - Choose from a selection of booking steps and layouts.
 * Google Calendar Sync - Allow your site's booking system to check your personal calendar for conflicts
+* Team booking - Allow your staff to receive bookings and customize their own schedules
 * Mailchimp - Automatically add users as new contacts to your audience from the booking form
 * Stripe and PayPal for Payments - Instantly get paid for your time and expertise
 * Twilio for SMS notifications and reminders
@@ -39,7 +41,6 @@ Features included with the Simply Schedule Appointments Paid Premium Editions fo
 * Zoom and Google Meet for virtual meetings
 * Google Analytics and Tag Manager tracking enabled to count booking form conversions
 * Trigger Webhooks for appointment actions and connect to Zapier
-* Team booking - Allow your staff to receive bookings and customize their own schedules
 
 Simply Schedule Appointments is perfect if you want to let your customers schedule phone calls, in-person or virtual video meetings, or coaching appointments. The perfect tool for business consultations, interviews, or scheduling services.
 
@@ -232,6 +233,17 @@ See our guide on [how to get started](https://simplyscheduleappointments.com/gui
 
 === Changelog ===
 
+== 1.6.5.17 - 2023-08-19 ==
+
+= Fixes =
+
+- Avoid fatal error if Google Calendar API quota was exceeded
+- Fix errors preventing a customer from booking an appointment with checkboxes or radio buttons
+
+= Features and Improvements =
+
+- Add round robin team booking option
+
 == 1.6.5.16 - 2023-08-15 ==
 
 = Fixes =
@@ -289,17 +301,6 @@ See our guide on [how to get started](https://simplyscheduleappointments.com/gui
 - Gravity Forms integration now allows filtering by appointment type label
 
 == 1.6.5.9 - 2023-06-15 ==
-
-= Fixes =
-
-- Reintroduced deprecated add_meta() function to avoid fatal errors on sites using it
-- 
-- Fixed: iframe Appointment field preview disappears in GravityForms editor
-- 
-
-= Features and Improvements =
-
-- Improved internationalization to add context for label string
 
 
 For older changelog entries, please see the [additional changelog.txt file](https://plugins.svn.wordpress.org/simply-schedule-appointments/trunk/CHANGELOG.md) delivered with the plugin.

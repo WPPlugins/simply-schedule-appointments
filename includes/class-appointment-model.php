@@ -76,7 +76,7 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 		}
 		
 		foreach( $item['customer_information'] as $key => $value ){
-			if( ! in_array( $key, $fields )){
+			if( ! in_array( $key, $fields ) && is_string( $item['customer_information'][$key] ) ){
 				$item['customer_information'][$key] = nl2br( $item['customer_information'][$key] );
 			}
 		}
@@ -798,6 +798,8 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 					'post_information'              => array(),
 					'customer_id'                   => 0,
 					'fetch'                         => array(),
+					'staff_ids'           			=> array(),
+					'selected_resources'            => array(),
 				)
 			),
 			$params
@@ -837,6 +839,10 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 				$params['customer_id'] = get_current_user_id();
 			}
 		}
+
+		// if ( empty( $params['selected_resources'] ) ) {
+		// 	$params['selected_resources'] = get_current_user_id();
+		// }
 
 		$request->set_body_params( $params );
 
@@ -1522,6 +1528,28 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 		return $data;
 	}
 
+	public function get_selected_resources($appointment_id, $appointment = array()) {
+		if ( ! $this->plugin->settings_installed->is_enabled( 'resources' ) ) {
+			return array();
+		}
+
+		$cache_key = 'appointment/' . $appointment_id . '/resources';
+		$cached    = ssa_cache_get( $cache_key );
+		if ( $cached !== false ) {
+			return $cached;
+		}
+
+		$data = $this->plugin->resource_appointment_model->get_resources( $appointment_id );
+		ssa_cache_set(
+			$cache_key,
+			$data,
+			'',
+			5
+		);
+
+		return $data;
+	}
+
 	public function get_public_edit_url( $appointment_id, $appointment = array() ) {
 		$appointment['id'] = $appointment_id;
 		$token             = $this->get_id_token( $appointment );
@@ -1562,9 +1590,10 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 		$item = parent::prepare_item_for_response( $item, $recursive );
 
 		if ( $recursive >= 0 ) {
-			$item['public_edit_url'] = $this->get_public_edit_url( $item['id'], $item );
-			$item['public_token']    = $this->get_id_token( $item['id'] );
-			$item['staff_ids']       = $this->get_staff_ids( $item['id'] );
+			$item['public_edit_url'] 	= $this->get_public_edit_url( $item['id'], $item );
+			$item['public_token']    	= $this->get_id_token( $item['id'] );
+			$item['staff_ids']       	= $this->get_staff_ids( $item['id'] );
+			$item['selected_resources'] = $this->get_selected_resources( $item['id'] );
 			$item['label_id']		 = $this->get_label_id( $item['id'] );
 		}
 

@@ -15,7 +15,7 @@ use League\Period\Period;
 class SSA_Availability_Model extends SSA_Db_Model {
 	protected $slug = 'availability';
 	protected $pluralized_slug = 'availability';
-	protected $version = '1.9.2';
+	protected $version = '1.9.3';
 
 	/**
 	 * Parent plugin class.
@@ -159,6 +159,18 @@ class SSA_Availability_Model extends SSA_Db_Model {
 		'staff_id' => array(
 			'field' => 'staff_id',
 			'label' => 'Staff Id',
+			'default_value' => 0,
+			'format' => '%d',
+			'mysql_type' => 'BIGINT',
+			'mysql_length' => 11,
+			'mysql_unsigned' => false,
+			'mysql_allow_null' => false,
+			'mysql_extra' => '',
+			'cache_key' => false,
+		),
+		'resource_group_id' => array(
+			'field' => 'resource_group_id',
+			'label' => 'Resource Group Id',
 			'default_value' => 0,
 			'format' => '%d',
 			'mysql_type' => 'BIGINT',
@@ -330,6 +342,10 @@ class SSA_Availability_Model extends SSA_Db_Model {
 	public function filter_where_conditions( $where, $args ) {
 		if ( !empty( $args['appointment_type_id'] ) ) {
 			$where .= ' AND appointment_type_id="'.sanitize_text_field( $args['appointment_type_id'] ).'"';
+		}
+
+		if ( !empty( $args['resource_group_id'] ) ) {
+			$where .= ' AND resource_group_id="'.sanitize_text_field( $args['resource_group_id'] ).'"';
 		}
 
 		if ( !empty( $args['staff_id'] ) ) {

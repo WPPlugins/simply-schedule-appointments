@@ -390,6 +390,27 @@ class SSA_Support_Status_Api extends WP_REST_Controller {
 		}
 
 		if ( isset( $params['appointment_types'] ) && 'true' === $params['appointment_types'] ) {
+			$payload['resource_groups'] = $this->plugin->resource_group_model->query(
+				array(
+					'number' => -1,
+					'order'  => 'ASC',
+				)
+			);
+
+			$payload['resources'] = $this->plugin->resource_model->query(
+				array(
+					'number' => -1,
+					'order'  => 'ASC',
+				)
+			);
+
+			$payload['resource_group_resources'] = $this->plugin->resource_group_resource_model->query(
+				array(
+					'number' => -1,
+					'order'  => 'ASC',
+				)
+			);
+
 			$payload['staff'] = $this->plugin->staff_model->query(
 				array(
 					'number' => -1,
@@ -405,6 +426,13 @@ class SSA_Support_Status_Api extends WP_REST_Controller {
 			);
 
 			$payload['staff_appointment_types'] = $this->plugin->staff_appointment_type_model->query(
+				array(
+					'number' => -1,
+					'order'  => 'ASC',
+				)
+			);
+
+			$payload['resource_group_appointment_types'] = $this->plugin->resource_group_appointment_type_model->query(
 				array(
 					'number' => -1,
 					'order'  => 'ASC',
@@ -459,6 +487,13 @@ class SSA_Support_Status_Api extends WP_REST_Controller {
 			);
 
 			$payload['staff_appointments'] = $this->plugin->staff_appointment_model->query(
+				array(
+					'number' => -1,
+					'order'  => 'ASC',
+				)
+			);
+
+			$payload['resource_appointments'] = $this->plugin->resource_appointment_model->query(
 				array(
 					'number' => -1,
 					'order'  => 'ASC',

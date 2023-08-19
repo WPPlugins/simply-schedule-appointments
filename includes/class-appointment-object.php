@@ -19,6 +19,7 @@ class SSA_Appointment_Object {
 	protected $data = null;
 	protected $appointment_type;
 	protected $staff_members;
+	protected $resources;
 	protected $recursive_fetched = -2;
 
 	protected $status;

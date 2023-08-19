@@ -13,6 +13,7 @@
     'towp' => __( 'Back to WordPress dashboard', 'simply-schedule-appointments' ),
     'learnMore' => __( 'Learn more', 'simply-schedule-appointments' ),
     'selected' => __( 'selected', 'simply-schedule-appointments' ),
+    'create' => __( 'create', 'simply-schedule-appointments' ),
   ),
   'actions' => 
   array (
@@ -22,6 +23,7 @@
     'delete' => __( 'Delete', 'simply-schedule-appointments' ),
     'recover' => __( 'Recover', 'simply-schedule-appointments' ),
     'edit' => __( 'Edit', 'simply-schedule-appointments' ),
+    'manageResources' => __( 'Manage Resources', 'simply-schedule-appointments' ),
     'editAsCustomer' => __( 'Edit as Customer', 'simply-schedule-appointments' ),
     'reschedule' => __( 'Reschedule', 'simply-schedule-appointments' ),
     'retry' => __( 'Retry', 'simply-schedule-appointments' ),
@@ -69,6 +71,8 @@
     'staffUnavailable' => __( 'The following team member(s) are no longer available for this appointment', 'simply-schedule-appointments' ),
     'moreInfo' => __( 'More info', 'simply-schedule-appointments' ),
     'noAppointmentTypes' => __( 'First things first - set up your first appointment type.', 'simply-schedule-appointments' ),
+    'noResources' => __( 'No resources have been set up yet.', 'simply-schedule-appointments' ),
+    'noResourcesAppointmentType' => __( 'No resources set up for this appointment type', 'simply-schedule-appointments' ),
     'noPermission' => __( 'What the fox?', 'simply-schedule-appointments' ),
     'noPermissionDesc' => __( 'It looks like you\'re not allowed to see this screen. Please check with your site administrator if you think this message is an error.', 'simply-schedule-appointments' ),
     'licenseNotFound' => __( 'License not found. Add your license key to enable automatic updates.', 'simply-schedule-appointments' ),
@@ -122,6 +126,8 @@
       'apptSyncDesc' => __( 'When appointments are booked, create events on this Google Calendar', 'simply-schedule-appointments' ),
       'scheduling' => __( 'Scheduling Options', 'simply-schedule-appointments' ),
       'schedulingMessage' => __( 'Rules around how and when people can schedule this type of appointment', 'simply-schedule-appointments' ),
+      'resources' => __( 'Resources', 'simply-schedule-appointments' ),
+      'resourcesMessage' => __( 'What resources come with this appointment type', 'simply-schedule-appointments' ),
       'customerInfo' => __( 'Customer Information', 'simply-schedule-appointments' ),
       'customerInfoMessage' => __( 'What do you need to know about your customer?', 'simply-schedule-appointments' ),
       'notifications' => __( 'Notifications', 'simply-schedule-appointments' ),
@@ -979,6 +985,8 @@
         'staffEnableDesc' => __( 'Should each customer booking this appointment type be matched with a team member?', 'simply-schedule-appointments' ),
         'allLabel' => __( 'All:', 'simply-schedule-appointments' ),
         'allDesc' => __( 'All of the selected team members are needed for an appointment', 'simply-schedule-appointments' ),
+        'userPreferenceLabel' => __( 'User preference:', 'simply-schedule-appointments' ),
+        'userPreferenceDesc' => __( 'Allow customer to select a team member for their appointment', 'simply-schedule-appointments' ),
         'anyLabel' => __( 'Any:', 'simply-schedule-appointments' ),
         'anyDesc' => __( 'Match each customer with any one of the selected team members', 'simply-schedule-appointments' ),
         'noneLabel' => __( 'None:', 'simply-schedule-appointments' ),
@@ -986,6 +994,11 @@
         'teamLabel' => __( 'Team members who accept appointments of this type', 'simply-schedule-appointments' ),
         'staffWarning' => __( 'No team members are set to take appointments of this type. Please either set required to \'None\' or select at least one team member', 'simply-schedule-appointments' ),
         'noWebMeetingUrl' => __( 'No web meeting URL', 'simply-schedule-appointments' ),
+        'assignmentLabel' => __( 'Choose how a team member is assigned', 'simply-schedule-appointments' ),
+        'randomAssignmentLabel' => __( 'Random:', 'simply-schedule-appointments' ),
+        'randomAssignmentDesc' => __( 'Random assignment of appointments for team members', 'simply-schedule-appointments' ),
+        'roundRobinAssignmentLabel' => __( 'Round Robin:', 'simply-schedule-appointments' ),
+        'roundRobinAssignmentDesc' => __( 'Equal assignment of appointments for team members', 'simply-schedule-appointments' ),
       ),
       'search' => 
       array (
@@ -1176,6 +1189,55 @@
       'lowContractRatioWarn' => __( 'The contrast ratio between the accent color and the background color is too low for both normal and large text.', 'simply-schedule-appointments' ),
       'highContractRatioTxt' => __( 'Your selected color combination meets accessibility guidelines and ensures readability for most users.', 'simply-schedule-appointments' ),
     ),
+    'resources' => 
+    array (
+      'title' => __( 'Resources', 'simply-schedule-appointments' ),
+      'loading' => __( 'Loading Resources', 'simply-schedule-appointments' ),
+      'loadingResource' => __( 'Loading Resource', 'simply-schedule-appointments' ),
+      'emptyLabel' => __( 'No resources added yet', 'simply-schedule-appointments' ),
+      'emptyInactiveLabel' => __( 'No inactive resources', 'simply-schedule-appointments' ),
+      'emptyDescription' => __( 'Looks like you\'re not providing resources. Click the button to add a new resources.', 'simply-schedule-appointments' ),
+      'emptyGroupDescription' => __( 'Looks like this resource group doesn\'t have any unique resources yet. Click the button to add new resources or auto generate them', 'simply-schedule-appointments' ),
+      'emptyInactiveDescription' => __( 'Looks like there aren\'t any inactive resources', 'simply-schedule-appointments' ),
+      'actions' => 
+      array (
+        'addNewGroup' => __( 'Add New Resource Group', 'simply-schedule-appointments' ),
+        'addNew' => __( 'Add New Resource', 'simply-schedule-appointments' ),
+        'autoGenerate' => __( 'Auto Generate Resources', 'simply-schedule-appointments' ),
+        'edit' => __( 'Edit Resource Group', 'simply-schedule-appointments' ),
+      ),
+      'quantityHelperText' => __( 'How many resources would you like to auto generate?', 'simply-schedule-appointments' ),
+      'status' => 
+      array (
+        'inactive' => __( 'Resources - Inactive', 'simply-schedule-appointments' ),
+      ),
+      'newResourceGroup' => __( 'New Resource Group', 'simply-schedule-appointments' ),
+      'selectResources' => __( 'Select resources to display', 'simply-schedule-appointments' ),
+      'resourceSettings' => __( 'Resource settings', 'simply-schedule-appointments' ),
+      'emptyEditTitle' => __( 'Editing Resource Group', 'simply-schedule-appointments' ),
+      'emptyEditTitleResource' => __( 'Editing Resource', 'simply-schedule-appointments' ),
+      'autoGenerateOptions' => 
+      array (
+        'label' => __( 'Choose a type for auto increment', 'simply-schedule-appointments' ),
+        'capital' => __( 'Capital letters: A, B, C', 'simply-schedule-appointments' ),
+        'lower' => __( 'Small letters: a, b, c', 'simply-schedule-appointments' ),
+        'number' => __( 'Numbers: 1, 2, 3', 'simply-schedule-appointments' ),
+      ),
+      'appointmentType' => 
+      array (
+        'anyLabel' => __( 'Any:', 'simply-schedule-appointments' ),
+        'anyDesc' => __( 'Randomly assign a resource to appointments of this type', 'simply-schedule-appointments' ),
+        'assignedLabel' => __( 'Assigned:', 'simply-schedule-appointments' ),
+        'assignedDesc' => __( 'Assign a specific resource to appointments of this type', 'simply-schedule-appointments' ),
+        'userPreferenceLabel' => __( 'User Preference:', 'simply-schedule-appointments' ),
+        'userPreferenceDesc' => __( 'User has the option to select which resource they wants while booking', 'simply-schedule-appointments' ),
+        'identical' => __( 'An item from these resources will be assigned to appointments of this type', 'simply-schedule-appointments' ),
+        'emptyResourceGroup' => __( 'This group is empty. This will result in no available appointments.', 'simply-schedule-appointments' ),
+        'addResourcesToGroup' => __( 'Add resources to this group', 'simply-schedule-appointments' ),
+        'selectPreference' => __( 'Select resource booking preference', 'simply-schedule-appointments' ),
+        'selectResource' => __( ' Select one of the following resources to assign it to appointments of this type', 'simply-schedule-appointments' ),
+      ),
+    ),
     'tracking' => 
     array (
       'eventTracking' => __( 'Track custom events', 'simply-schedule-appointments' ),
@@ -1265,6 +1327,21 @@
       'notConnected' => __( 'Your Zoom account isn\'t connected yet.', 'simply-schedule-appointments' ),
     ),
   ),
+  'resourceGroups' => 
+  array (
+    'title' => __( 'Title', 'simply-schedule-appointments' ),
+    'titleError' => __( 'Resources must have titles', 'simply-schedule-appointments' ),
+    'description' => __( 'Description', 'simply-schedule-appointments' ),
+    'descriptionError' => __( 'Resources must have descriptions', 'simply-schedule-appointments' ),
+    'selectResourceGroupType' => __( 'Select Resource Group Type', 'simply-schedule-appointments' ),
+    'identical' => __( 'Identical: ', 'simply-schedule-appointments' ),
+    'identicalDesc' => __( 'Each resource is universal and it doesn\'t matter which specific resource from this group is assigned to the booking.', 'simply-schedule-appointments' ),
+    'identifiable' => __( 'Unique: ', 'simply-schedule-appointments' ),
+    'identifiableDesc' => __( 'Each resource is distinctive and it matters which specific resource from this group is assigned to the booking.', 'simply-schedule-appointments' ),
+    'quantity' => __( 'Quantity', 'simply-schedule-appointments' ),
+    'quantityError' => __( 'Identical resources must have quantity', 'simply-schedule-appointments' ),
+    'oneItem' => __( 'One item', 'simply-schedule-appointments' ),
+  ),
   'appointmentTypes' => 
   array (
     'title' => __( 'Name', 'simply-schedule-appointments' ),
@@ -1294,14 +1371,26 @@
       'express' => __( 'Express', 'simply-schedule-appointments' ),
       'first_available' => __( 'First Available', 'simply-schedule-appointments' ),
     ),
-    'dateView' => __( 'Date Views', 'simply-schedule-appointments' ),
+    'resourcesView' => __( 'Resources View', 'simply-schedule-appointments' ),
+    'resourcesViews' => 
+    array (
+      'list' => __( 'Dropdown List', 'simply-schedule-appointments' ),
+      'radio' => __( 'Radio Buttons', 'simply-schedule-appointments' ),
+    ),
+    'teamView' => __( 'Team View', 'simply-schedule-appointments' ),
+    'teamViews' => 
+    array (
+      'list' => __( 'Dropdown List', 'simply-schedule-appointments' ),
+      'radio' => __( 'Radio Buttons', 'simply-schedule-appointments' ),
+    ),
+    'dateView' => __( 'Date View', 'simply-schedule-appointments' ),
     'dateViews' => 
     array (
       'week' => __( 'Weekly', 'simply-schedule-appointments' ),
       'month' => __( 'Monthly', 'simply-schedule-appointments' ),
       'only_available' => __( 'Only available dates', 'simply-schedule-appointments' ),
     ),
-    'timeView' => __( 'Time Views', 'simply-schedule-appointments' ),
+    'timeView' => __( 'Time View', 'simply-schedule-appointments' ),
     'timeViews' => 
     array (
       'time_of_day_columns' => __( 'Time of day columns', 'simply-schedule-appointments' ),
@@ -1310,9 +1399,12 @@
     'appointmentOptions' => __( 'Appointment options', 'simply-schedule-appointments' ),
     'steps' => 
     array (
+      'resources' => __( 'Resources', 'simply-schedule-appointments' ),
       'date' => __( 'Date', 'simply-schedule-appointments' ),
       'time' => __( 'Time', 'simply-schedule-appointments' ),
+      'team' => __( 'Team', 'simply-schedule-appointments' ),
       'appointmentOptions' => __( 'Appointment Options', 'simply-schedule-appointments' ),
+      'resources_and_team' => __( 'Resources and Team', 'simply-schedule-appointments' ),
     ),
     'labels' => 
     array (
@@ -1632,6 +1724,10 @@
     array (
       'noAuthCode' => __( 'Webex account hasn\'t been connected', 'simply-schedule-appointments' ),
       'setup' => __( 'Connect Webex', 'simply-schedule-appointments' ),
+    ),
+    'resources' => 
+    array (
+      'assignResource' => __( 'Make sure to assign a resource', 'simply-schedule-appointments' ),
     ),
   ),
   'appointments' => 

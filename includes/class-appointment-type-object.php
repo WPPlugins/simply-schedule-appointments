@@ -117,6 +117,7 @@ class SSA_Appointment_Type_Object {
 						'label_id',
 						'capacity',
 						'staff_capacity',
+						'resource_capacity'
 					) ) ) {
 						return 1;
 					}
@@ -282,6 +283,10 @@ class SSA_Appointment_Type_Object {
 
 	public function get_staff_capacity() {
 		return $this->__get( 'staff_capacity' );
+	}
+
+	public function get_resource_capacity() {
+		return $this->__get( 'resource_capacity' );
 	}
 
 	public function get_buffer_capacity_multiplier() {

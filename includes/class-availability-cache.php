@@ -67,6 +67,7 @@ class SSA_Availability_Cache {
 			'appointment_type_id' => 0,
 			'appointment_id' => 0,
 			'staff_id' => 0,
+			'resource_group_id' => 0,
 			'type' => '',
 			'subtype' => '',
 			'skip_appointment_id' => '',
@@ -311,11 +312,16 @@ class SSA_Availability_Cache {
 		// This query can potentially be deadlocked if there is
 		// high concurrency, in which case DB will abort the query which has done less work to resolve deadlock.
 		// We will try up to 3 times before giving up.
-		for ($count = 0; $count < 3; $count++) {
+		for ($count = 0; $count < 10; $count++) {
 			$result = $wpdb->query( $sql ); // WPCS: unprepared SQL ok.
 			if ( false !== $result ) {
+				if( $count > 0 ) {
+					ssa_debug_log("Deadlock successfully resolved after trying " . $count + 1 . " times");
+				}
 				break;
 			}
+			// sleep 0, 1 or 2 seconds randomly
+			sleep( rand( 0, 2 ) );
 		}
 
 		return $result;

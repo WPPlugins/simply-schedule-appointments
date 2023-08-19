@@ -312,6 +312,10 @@ abstract class TD_DB_Model extends TD_API_Model {
 	 */
 	public function add_meta ( $foreign_id, $meta_key, $meta_value ){
 		$foreign_key = $this->get_meta_foreign_key();
+		if( is_wp_error( $meta_value ) ){
+			ssa_debug_log("Attempted to insert WP_ERROR meta value: " . $meta_value->get_error_message() );
+			$meta_value = '';
+		}
 		$meta_record = array(
 			$foreign_key =>  $foreign_id,
 			'meta_key' => $meta_key,
@@ -942,14 +946,18 @@ abstract class TD_DB_Model extends TD_API_Model {
 				$new_line .= 'NOT NULL ';
 			}
 			if ( $field['default_value'] !== false ) {
-				if($field['mysql_type'] !== 'TINYTEXT') {
+				if($field['mysql_type'] !== 'TINYTEXT' && $field['mysql_type'] !== 'TEXT') {
 					if ($field['default_value'] === NULL ) {
 						$new_line .= 'DEFAULT NULL ';
 					} else {
 						$new_line .= "DEFAULT '".$field['default_value']."'";
 					}
 				} else {
-					$update_queries[] = "UPDATE " . $this->get_table_name() . " SET $key = '". $field['default_value'] ."' WHERE $key = ''; ";
+					$default_value = $field['default_value'];
+					if ( is_array( $default_value ) ) {
+						$default_value = json_encode( $default_value );
+					}
+					$update_queries[] = "UPDATE " . $this->get_table_name() . " SET $key = '". $default_value ."' WHERE $key = ''; ";
 				}
 			}
 			if ( !empty( $field['mysql_extra'] ) ) {

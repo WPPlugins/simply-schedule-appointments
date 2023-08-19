@@ -3,11 +3,7 @@
 $ssa = ssa();
 $ssa_settings = $ssa->settings->get();
 $ssa_settings = $ssa->settings->remove_unauthorized_settings_for_current_user( $ssa_settings );
-$ssa_appointment_types = $ssa->appointment_type_model->query( array(
-  'fetch' => array(
-    'has_sms' => true,
-  ),
-) );
+$ssa_appointment_types = $ssa->appointment_type_model->get_all_appointment_types_booking_app_new();
 
 // Clean instruction fields
 foreach ($ssa_appointment_types as $appointment_type_key => $appointment_type) {

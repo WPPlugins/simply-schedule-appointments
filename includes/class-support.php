@@ -474,6 +474,18 @@ class SSA_Support {
 			'wp_ssa_payments_db_version',
 			'ssa_settings_json',
 			'ssa_versions',
+			'wp_ssa_resource_appointments_db_version',
+			'wp_ssa_resource_group_appointment_types_db_version',
+			'wp_ssa_resources_db_version',
+			'wp_ssa_resource_groups_db_version',
+			'wp_ssa_resource_group_resources_db_version',
+			'wp_ssa_appointment_type_labels_db_version',
+			'wp_ssa_revisions_db_version',
+			'wp_ssa_revision_meta_db_version',
+			'wp_ssa_availability_external_db_version',
+			'wp_ssa_staff_db_version',
+			'wp_ssa_staff_appointments_db_version',
+			'wp_ssa_staff_appointment_types_db_version',
 		);
 
 		foreach ($options_to_delete as $option_name) {
@@ -517,6 +529,13 @@ class SSA_Support {
 		$this->plugin->staff_model->truncate();
 		$this->plugin->staff_appointment_model->truncate();
 		$this->plugin->staff_appointment_type_model->truncate();
+		$this->plugin->resource_model->truncate();
+		$this->plugin->resource_group_model->truncate();
+		$this->plugin->resource_group_resource_model->truncate();
+		$this->plugin->resource_group_appointment_type_model->truncate();
+		$this->plugin->resource_appointment_model->truncate();
+		$this->plugin->revision_model->truncate();
+		$this->plugin->revision_meta_model->truncate();
 
 		wp_safe_redirect( $this->plugin->wp_admin->url(), $status = 302 );
 		exit;
@@ -541,7 +560,14 @@ class SSA_Support {
 		$this->plugin->payment_model->create_table();
 		$this->plugin->revision_model->create_table();
 		$this->plugin->revision_meta_model->create_table();
-
+		$this->plugin->resource_appointment_model->create_table();
+		$this->plugin->resource_group_appointment_type_model->create_table();
+		$this->plugin->resource_model->create_table();
+		$this->plugin->resource_group_model->create_table();
+		$this->plugin->resource_group_resource_model->create_table();
+		$this->plugin->staff_model->create_table();
+		$this->plugin->staff_appointment_model->create_table();
+		$this->plugin->staff_appointment_type_model->create_table();
 
 		wp_redirect( $this->plugin->wp_admin->url(), $status = 302);
 		exit;

@@ -142,6 +142,7 @@ class SSA_Capabilities {
 			'ssa_manage_appointments' => __( 'Manage Appointments', 'simply-schedule-appointments' ),
 			'ssa_manage_others_appointments' => __( 'Manage Others\' (Staff) Appointments', 'simply-schedule-appointments' ),
 			'ssa_manage_staff_blackout_dates' => __( 'Manage Blackout Dates', 'simply-schedule-appointments' ),
+			'ssa_manage_resources' => __( 'Manage Resources', 'simply-schedule-appointments' ),
 		);
 	}
 

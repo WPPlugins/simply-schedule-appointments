@@ -29,8 +29,9 @@ class SSA_Availability_Query {
 	protected $args;
 
 	const args = array(
-		// 'staff_ids_all_required' => array(),
-		// 'staff_ids_some_required' => array(),
+		'staff_ids_all_required' => array(),
+		'staff_ids_any_required' => array(),
+		'resources_required' => array(),
 		// 'staff_required_count' => 1,
 
 		// 'location_ids_all_required' => -1,
@@ -66,6 +67,7 @@ class SSA_Availability_Query {
 		'blackout_dates' => true,
 		'google_calendar' => true,
 		'staff' => true,
+		'resources' => true,
 	);
 
 
@@ -195,6 +197,16 @@ class SSA_Availability_Query {
 
 				if ( null !== $staff_schedule ) {
 					$this->schedule = $this->schedule->merge_min( $staff_schedule );
+				}
+			}
+		}
+
+		if ( ! empty( $args['resources'] ) ) {
+			if ( ssa()->settings_installed->is_activated( 'resources' ) ) {
+				$resource_schedule = ssa()->resources->get_schedule( $this->appointment_type, $this->period, $args );
+
+				if ( null !== $resource_schedule ) {
+					$this->schedule = $this->schedule->merge_min( $resource_schedule );
 				}
 			}
 		}

@@ -179,6 +179,10 @@ class SSA_Availability_Cache_Invalidation {
 			$staff_ids = $this->plugin->staff_appointment_model->get_staff_ids( $appointment_id );
 		}
 
+		if(! empty($data['selected_resources'])) {
+			$selected_resources = $data['selected_resources'];
+		}
+
 		$invalidate_args = array(
 			'invalidate_period' => $appointment->get_buffered_period(),
 		);
@@ -188,6 +192,10 @@ class SSA_Availability_Cache_Invalidation {
 			}
 		}
 		
+		if ( ! empty( $selected_resources ) ) {
+			$this->invalidate_resources( $selected_resources, $invalidate_args );
+		}
+
 		$this->invalidate_appointment_type( $appointment_type_id, $invalidate_args );
 
 		$this->increment_cache_version();
@@ -267,6 +275,70 @@ class SSA_Availability_Cache_Invalidation {
 		// foreach ($appointment_type_ids as $appointment_type_id) {
 		// 	$this->invalidate_appointment_type( $appointment_type_id, $data );
 		// }
+	}
+
+	public function invalidate_resources( $selected_resources, $data = array() ) {
+		// TODO: make caching appointment type ID aware
+		$invalidate_args =  array();
+		if ( ! empty( $data['invalidate_period'] ) && $data['invalidate_period'] instanceof Period ) {
+			$invalidate_args = array(
+				'intersects_period' => $data['invalidate_period'],
+			);
+		}
+
+		foreach ($selected_resources as $selected_resource) {
+			$this->invalidate_resource_id( $selected_resource['resource_id'], $data );
+			$this->invalidate_resource_group_id( $selected_resource['resource_group_id'], $data);
+		}
+		
+		$this->plugin->availability_model->bulk_delete( array_merge( $invalidate_args, array(
+			'type' => 'resources',
+			'subtype' => 'main',
+		) ) );
+
+		$this->increment_cache_version();
+	}
+
+	public function invalidate_resource_group_id( $resource_group_id, $data = array() ) {
+		// TODO: make caching appointment type ID aware
+		$invalidate_args =  array();
+		if ( ! empty( $data['invalidate_period'] ) && $data['invalidate_period'] instanceof Period ) {
+			$invalidate_args = array(
+				'intersects_period' => $data['invalidate_period'],
+			);
+		}
+		$this->plugin->availability_model->bulk_delete( array_merge( $invalidate_args, array(
+			'type' => 'resources',
+			'resource_group_id' => $resource_group_id,
+		) ) );
+
+		$this->plugin->availability_model->bulk_delete( array_merge( $invalidate_args, array(
+			'type' => 'resources',
+			'subtype' => 'group',
+		) ) );
+
+		$this->increment_cache_version();
+	}
+
+	public function invalidate_resource_id( $resource_id, $data = array() ) {
+		// TODO: make caching appointment type ID aware
+		$invalidate_args =  array();
+		if ( ! empty( $data['invalidate_period'] ) && $data['invalidate_period'] instanceof Period ) {
+			$invalidate_args = array(
+				'intersects_period' => $data['invalidate_period'],
+			);
+		}
+		$this->plugin->availability_model->bulk_delete( array_merge( $invalidate_args, array(
+			'type' => 'resources',
+			'resource_id' => $resource_id,
+		) ) );
+
+		$this->plugin->availability_model->bulk_delete( array_merge( $invalidate_args, array(
+			'type' => 'resources',
+			'subtype' => 'single',
+		) ) );
+
+		$this->increment_cache_version();
 	}
 
 	public function invalidate_google_calendar_id( $calendar_id ) {

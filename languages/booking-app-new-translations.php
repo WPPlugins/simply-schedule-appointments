@@ -17,6 +17,7 @@
     'localTime' => __( 'Current local time is:', 'simply-schedule-appointments' ),
     'timezoneGuessWrong' => __( 'We\'re having trouble guessing your timezone. Please check to be sure the timezone is correct.', 'simply-schedule-appointments' ),
     'timezoneChangedWrong' => __( 'Please check your timezone. For best results, choose a timezone named for your country or region.', 'simply-schedule-appointments' ),
+    'confirmSelection' => __( 'Confirm Selection', 'simply-schedule-appointments' ),
   ),
   'pageTitles' => 
   array (
@@ -193,6 +194,19 @@
     'paymentDelayHeader' => __( 'Things are taking longer than expected', 'simply-schedule-appointments' ),
     'paypalDelayText' => __( 'PayPal is taking a little longer than usual to process your payment. Don\'t worry - we\'ll hold your appointment time for you. This usually resolves within a few minutes, or in rare cases, a few hours. Once your payment is processed, you\'ll receive an email confirmation of this appointment. If you don\'t receive that, please get in touch.', 'simply-schedule-appointments' ),
     'stripeDelayText' => __( 'Stripe is taking a little longer than usual to process your payment. Don\'t worry - we\'ll hold your appointment time for you. This usually resolves within a few minutes, or in rare cases, a few hours. Once your payment is processed, you\'ll receive an email confirmation of this appointment. If you don\'t receive that, please get in touch.', 'simply-schedule-appointments' ),
+  ),
+  'resources' => 
+  array (
+    'selectResource' => __( 'Select a Resource', 'simply-schedule-appointments' ),
+    'any' => __( 'Any', 'simply-schedule-appointments' ),
+    'toBeAssigned' => __( 'To be assigned', 'simply-schedule-appointments' ),
+  ),
+  'teamMembers' => 
+  array (
+    'selectTeamMember' => __( 'Team Member', 'simply-schedule-appointments' ),
+    'any' => __( 'Any', 'simply-schedule-appointments' ),
+    'toBeAssigned' => __( 'To be assigned', 'simply-schedule-appointments' ),
+    'selectedMember' => __( 'Team Member: ', 'simply-schedule-appointments' ),
   ),
   'inputs' => 
   array (

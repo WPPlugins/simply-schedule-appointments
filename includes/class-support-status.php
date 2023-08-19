@@ -139,9 +139,51 @@ class SSA_Support_Status {
 
 				$include = $this->plugin->staff_model->raw_insert( $staff );
 
-				// if any error happens while trying to import appointment type data, return.
+				// if any error happens while trying to staff data, return.
 				if ( is_wp_error( $include ) ) {
 					return $include;
+				}
+			}
+
+			// resource group.
+			$delete = $this->plugin->resource_group_model->truncate();
+			$this->plugin->resource_group_model->create_table();
+			if ( isset( $decoded['resource_groups'] ) && ! empty( $decoded['resource_groups'] ) ) {
+				foreach ( $decoded['resource_groups'] as $resource_group ) {
+					$include = $this->plugin->resource_group_model->raw_insert( $resource_group );
+	
+					// if any error happens while trying to import resource group data, return.
+					if ( is_wp_error( $include ) ) {
+						return $include;
+					}
+				}
+			}
+
+			// resources.
+			$delete = $this->plugin->resource_model->truncate();
+			$this->plugin->resource_model->create_table();
+			if ( isset( $decoded['resources'] ) && ! empty( $decoded['resources'] ) ) {
+				foreach ( $decoded['resources'] as $resource ) {
+					$include = $this->plugin->resource_model->raw_insert( $resource );
+
+					// if any error happens while trying to import resource data, return.
+					if ( is_wp_error( $include ) ) {
+						return $include;
+					}
+				}
+			}
+
+			// resource groups resource relation.
+			$delete = $this->plugin->resource_group_resource_model->truncate();
+			$this->plugin->resource_group_resource_model->create_table();
+			if ( isset( $decoded['resource_group_resources'] ) && ! empty( $decoded['resource_group_resources'] ) ) {
+				foreach ( $decoded['resource_group_resources'] as $resource_group_resource ) {
+					$include = $this->plugin->resource_group_resource_model->raw_insert( $resource_group_resource );
+	
+					// if any error happens while trying to import resource group/resource data, return.
+					if ( is_wp_error( $include ) ) {
+						return $include;
+					}
 				}
 			}
 		}
@@ -168,6 +210,19 @@ class SSA_Support_Status {
 				// If any error happens while trying to import staff appointment type data, return.
 				if ( is_wp_error( $include ) ) {
 					return $include;
+				}
+			}
+
+			$delete = $this->plugin->resource_group_appointment_type_model->truncate();
+			$this->plugin->resource_group_appointment_type_model->create_table();
+			if ( isset( $decoded['resource_group_appointment_types'] ) && ! empty( $decoded['resource_group_appointment_types'] ) ) {
+				foreach ( $decoded['resource_group_appointment_types'] as $resource_group_appointment_type ) {
+					$include = $this->plugin->resource_group_appointment_type_model->raw_insert( $resource_group_appointment_type );
+
+					// If any error happens while trying to import resource group appointment type data, return.
+					if ( is_wp_error( $include ) ) {
+						return $include;
+					}
 				}
 			}
 
@@ -206,6 +261,7 @@ class SSA_Support_Status {
 				}
 			}
 
+			// staff
 			$delete = $this->plugin->staff_appointment_model->truncate();
 			$this->plugin->staff_appointment_model->create_table();
 
@@ -214,6 +270,21 @@ class SSA_Support_Status {
 					$include = $this->plugin->staff_appointment_model->raw_insert( $staff_appointment );
 
 					// If any error happens while trying to import staff_appointment data, return.
+					if ( is_wp_error( $include ) ) {
+						return $include;
+					}
+				}
+			}
+
+			// resource
+			$delete = $this->plugin->resource_appointment_model->truncate();
+			$this->plugin->resource_appointment_model->create_table();
+
+			if ( ! empty( $decoded['resource_appointments'] ) ) {
+				foreach ( $decoded['resource_appointments'] as $resource_appointment ) {
+					$include = $this->plugin->resource_appointment_model->raw_insert( $resource_appointment );
+
+					// If any error happens while trying to import resource_appointment data, return.
 					if ( is_wp_error( $include ) ) {
 						return $include;
 					}

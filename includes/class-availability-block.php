@@ -32,6 +32,8 @@ class SSA_Availability_Block {
 	protected $appointment_id;
 	protected $appointment_type_id;
 	protected $staff_id;
+	protected $resource_group_id;
+	protected $resource_id;
 	protected $calendar_id;
 
 	protected $is_available;
