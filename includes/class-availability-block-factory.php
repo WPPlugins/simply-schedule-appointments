@@ -28,8 +28,8 @@ class SSA_Availability_Block_Factory extends SSA_Availability_Block {
 			'subtype' => '',
 
 			'period' => new Period(
-				'2020-01-01',
-				'2021-01-01'
+				'2116-01-01',
+				'2117-01-01'
 			),
 		), $data );
 
@@ -122,8 +122,8 @@ class SSA_Availability_Block_Factory extends SSA_Availability_Block {
 			'capacity_available' => 0,
 
 			'period' => new Period(
-				'2020-12-25',
-				'2020-12-26'
+				'2116-12-25',
+				'2116-12-26'
 			),
 		) );
 	}
@@ -133,8 +133,8 @@ class SSA_Availability_Block_Factory extends SSA_Availability_Block {
 			'capacity_available' => SSA_Constants::CAPACITY_MAX,
 
 			'period' => new Period(
-				'2020-01-01',
-				'2020-04-01'
+				'2116-01-01',
+				'2116-04-01'
 			),
 		) );
 	}
@@ -143,8 +143,8 @@ class SSA_Availability_Block_Factory extends SSA_Availability_Block {
 			'capacity_available' => SSA_Constants::CAPACITY_MAX,
 
 			'period' => new Period(
-				'2020-04-01',
-				'2020-07-01'
+				'2116-04-01',
+				'2116-07-01'
 			),
 		) );
 	}
@@ -153,8 +153,8 @@ class SSA_Availability_Block_Factory extends SSA_Availability_Block {
 			'capacity_available' => SSA_Constants::CAPACITY_MAX,
 
 			'period' => new Period(
-				'2020-07-01',
-				'2020-10-01'
+				'2116-07-01',
+				'2116-10-01'
 			),
 		) );
 	}
@@ -163,8 +163,8 @@ class SSA_Availability_Block_Factory extends SSA_Availability_Block {
 			'capacity_available' => SSA_Constants::CAPACITY_MAX,
 
 			'period' => new Period(
-				'2020-10-01',
-				'2021-01-01'
+				'2116-10-01',
+				'2117-01-01'
 			),
 		) );
 	}
@@ -177,8 +177,8 @@ class SSA_Availability_Block_Factory extends SSA_Availability_Block {
 			'capacity_available' => 0,
 
 			'period' => new Period(
-				'2020-01-01',
-				'2020-01-02'
+				'2116-01-01',
+				'2116-01-02'
 			),
 		) );
 	}
@@ -188,8 +188,8 @@ class SSA_Availability_Block_Factory extends SSA_Availability_Block {
 			'capacity_available' => SSA_Constants::CAPACITY_MAX,
 
 			'period' => new Period(
-				'2020-01-01',
-				'2021-01-01'
+				'2116-01-01',
+				'2117-01-01'
 			),
 		) );
 	}

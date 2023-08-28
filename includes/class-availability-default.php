@@ -53,7 +53,7 @@ class SSA_Availability_Default {
 		));
 
 		$filter = function ( $value ) {
-			if ( $value->get_raw_period()->getStartDate() >= new DateTime( '2020-01-01' ) ) {
+			if ( $value->get_raw_period()->getStartDate() >= new DateTime( '2116-01-01' ) ) {
 				return true;
 			}
 

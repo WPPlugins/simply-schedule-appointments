@@ -63,6 +63,10 @@ class SSA_Revision_Model extends SSA_Db_Model {
 		// Notifications
 		add_action( 'ssa/notification/scheduled', array( $this, 'insert_revision_on_notification_scheduled' ), 10, 9 );
 		add_action( 'ssa/notification/sent', array( $this, 'insert_revision_on_notification_sent' ), 10, 8 );
+
+		//Appointment Types revisions
+		add_action( 'ssa/appointment_type/after_insert', array( $this, 'insert_revision_created_appointment_type' ), 1000, 3 );
+		add_action( 'ssa/appointment_type/after_delete', array( $this, 'insert_revision_deleted_appointment_type' ), 1000, 3 );
 	}
 
 	/**
@@ -663,7 +667,9 @@ class SSA_Revision_Model extends SSA_Db_Model {
 			'notification_with_duration' => 'Notification Scheduled',
 			'reminder' => 'Notification Scheduled',
 			'notification_sent' => 'Notification Sent',
-			'notification_not_sent' => 'Notification not Sent'
+			'notification_not_sent' => 'Notification not Sent',
+			'publish' => 'Appointment Type Created',
+			'delete' => 'Appointment Type Deleted'
 			
 		);
 
@@ -806,6 +812,10 @@ class SSA_Revision_Model extends SSA_Db_Model {
 				return 'The notification was sent by {{ notification_type }} to inform the {{ recipient_type }} that an {{ action_noun }} has been {{ action_verb }}.';
 			case 'notification_not_sent':
 				return "The notification by {{ notification_type }},  to inform the {{ recipient_type }} that an {{ action_noun }} has been {{ action_verb }}, could not be sent";
+			case 'publish':
+				return 'Appointment Type created by {{ user }}';
+			case 'delete':
+				return 'Appointment Type deleted by {{ user }}';
 			default:
 				return '{{ user }} changed the appointment status to {{ action }}';
 		}
@@ -840,62 +850,130 @@ class SSA_Revision_Model extends SSA_Db_Model {
 		return $output;
 	}
 
-
-function insert_revision_on_notification_sent( $appointment_id, $response, $action_noun, $action_verb, $recipient_type,$notification_type,$data_after, $data_before) {
-	if ($response === true){
-		$res = 'success';
-		$action = 'notification_sent';
-	}
-	else{
-		$res = 'failure';
-		$action = 'notification_not_sent';
-	}
-    // Insert revision for notification sent
-    $params = array(
-        'result'            => $res,
-        'action'            => $action,
-        'appointment_id'    => $appointment_id,
-        'data_after'        => $data_after,
-        'data_before'       => $data_before,
-		'action_noun'       => $action_noun,
-		'action_verb'       => $action_verb,
-		'recipient_type'    => $recipient_type,
-		'notification_type' => $notification_type
-    );
-
-	$this->insert_revision_appointment( $params );
-	}
-
-function insert_revision_on_notification_scheduled( $appointment_id, $action_noun, $action_verb, $notification_date, $notification_time, $duration, $recipient_type, $data_after, $data_before) {
-	if($duration > 0){
-		if($action_noun == 'appointment_start'){
-			$action = 'reminder';
-		}else{
-			$action = 'notification_with_duration';
+	public function insert_revision_on_notification_sent( $appointment_id, $response, $action_noun, $action_verb, $recipient_type,$notification_type,$data_after, $data_before) {
+		if ($response === true){
+			$res = 'success';
+			$action = 'notification_sent';
 		}
-	}else{
-		if($action_noun == 'appointment_start'){
-			return ;
-		}else{
-		$action = 'notification_scheduled';
+		else{
+			$res = 'failure';
+			$action = 'notification_not_sent';
 		}
-	}
-    // Insert revision for notification scheduled
-    $params = array(
-        'result'            => 'success',
-        'action'            => $action,
-        'appointment_id'    => $appointment_id,
-        'data_after'        => $data_after,
-        'data_before'       => $data_before,
-		'action_noun'       => $action_noun,
-		'action_verb'       => $action_verb,
-		'recipient_type'    => $recipient_type,
-		'notification_date'       => $notification_date,
-		'notification_time'       => $notification_time,
-    );
+		// Insert revision for notification sent
+		$params = array(
+			'result'            => $res,
+			'action'            => $action,
+			'appointment_id'    => $appointment_id,
+			'data_after'        => $data_after,
+			'data_before'       => $data_before,
+			'action_noun'       => $action_noun,
+			'action_verb'       => $action_verb,
+			'recipient_type'    => $recipient_type,
+			'notification_type' => $notification_type
+		);
 
-	$this->insert_revision_appointment( $params );
-	$username = $this->get_user_name();
+		$this->insert_revision_appointment( $params );
+		}
+
+	public function insert_revision_on_notification_scheduled( $appointment_id, $action_noun, $action_verb, $notification_date, $notification_time, $duration, $recipient_type, $data_after, $data_before) {
+		if($duration > 0){
+			if($action_noun == 'appointment_start'){
+				$action = 'reminder';
+			}else{
+				$action = 'notification_with_duration';
+			}
+		}else{
+			if($action_noun == 'appointment_start'){
+				return ;
+			}else{
+			$action = 'notification_scheduled';
+			}
+		}
+		// Insert revision for notification scheduled
+		$params = array(
+			'result'            => 'success',
+			'action'            => $action,
+			'appointment_id'    => $appointment_id,
+			'data_after'        => $data_after,
+			'data_before'       => $data_before,
+			'action_noun'       => $action_noun,
+			'action_verb'       => $action_verb,
+			'recipient_type'    => $recipient_type,
+			'notification_date'       => $notification_date,
+			'notification_time'       => $notification_time,
+		);
+
+		$this->insert_revision_appointment( $params );
+		$username = $this->get_user_name();
+		}
+
+		public function insert_revision_appointment_type( $params ) {
+
+			$revision = array(
+				'result'         => $params['result'],
+				'appointment_type_id' => $params['appointment_type_id'],
+				'action'         => $params['action'],
+				'action_title'	 => $this->get_action_title( $params['action'] ),
+				'action_summary' => $this->get_action_summary( $params['action'] ),
+				'summary_vars'   => array(
+					'user'   		=> $this->get_user_name(),
+				),
+				'context'        => 'appointment type',
+			);
+	
+			// in the revision_meta
+			// only set meta_value_before if it has a value.
+			// because if the field is set to null, the db will not insert the record.
+			$revision_meta = array();
+	
+			// append appointment status changes
+			if ( ! isset( $params['data_after']['status'] ) && isset( $params['data_before']['status'] ) ) {
+				// If status is not set we assume it didn't change
+				$params['data_after']['status'] = $params['data_before']['status'];
+			}
+	
+			$revision_meta['status']['meta_value'] = $params['data_after']['status'];
+			
+			if ( isset( $params['data_before']['status'] ) ) {
+				$revision_meta['status']['meta_value_before'] = $params['data_before']['status'];
+			}
+	
+			// append appointment raw data changes
+			$revision_meta['raw_data']['meta_value'] = $params['data_after'];
+			if ( isset( $params['data_before'] ) ) {
+				$revision_meta['raw_data']['meta_value_before'] = $params['data_before'];
+			}
+	
+			// insert revision
+			$this->insert_revision( $revision, $revision_meta );
+		}
+
+	public function insert_revision_created_appointment_type( $appointment_type_id, $data_after, $data_before = null ) {
+		$action = 'publish';
+		$data_after['status'] = 'published';
+		$params = array(
+			'result'			  => 'success',
+			'action'			  => $action,
+			'appointment_type_id' => $appointment_type_id,
+			'data_after' 		 => $data_after,
+			'data_before'		 => $data_before
+		);
+		$this->insert_revision_appointment_type( $params );
+	}
+	
+	public function insert_revision_deleted_appointment_type( $appointment_type_id, $data_after, $data_before = null ) {
+		$action = 'delete';
+		$data_after['status'] = 'deleted';
+		$params = array(
+			'result'		      => 'success',
+			'action'			  => $action,
+			'appointment_type_id' => $appointment_type_id,
+			'data_after' 		 => $data_after,
+			'data_before'		 => $data_before
+		);
+		
+		$this->insert_revision_appointment_type( $params );
 	}
 
 }
+

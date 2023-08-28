@@ -145,6 +145,7 @@
       'webhooks' => __( 'Webhooks', 'simply-schedule-appointments' ),
       'webhooksMessage' => __( 'Integrate Simply Schedule Appointments with other apps and services', 'simply-schedule-appointments' ),
       'booking' => __( 'Booking Info', 'simply-schedule-appointments' ),
+      'id' => __( 'ID', 'simply-schedule-appointments' ),
       'bookingMessage' => __( 'Let your customers book this appointment type', 'simply-schedule-appointments' ),
       'generalBooking' => __( 'Use this shortcode in any post or page to create a general booking form where your customers can choose any appointment type', 'simply-schedule-appointments' ),
       'specialBooking' => __( 'Use this shortcode in any post or page to create a special booking form where your customers can book just this appointment type', 'simply-schedule-appointments' ),
@@ -1230,7 +1231,7 @@
         'assignedLabel' => __( 'Assigned:', 'simply-schedule-appointments' ),
         'assignedDesc' => __( 'Assign a specific resource to appointments of this type', 'simply-schedule-appointments' ),
         'userPreferenceLabel' => __( 'User Preference:', 'simply-schedule-appointments' ),
-        'userPreferenceDesc' => __( 'User has the option to select which resource they wants while booking', 'simply-schedule-appointments' ),
+        'userPreferenceDesc' => __( 'User has the option to select which resource they want while booking', 'simply-schedule-appointments' ),
         'identical' => __( 'An item from these resources will be assigned to appointments of this type', 'simply-schedule-appointments' ),
         'emptyResourceGroup' => __( 'This group is empty. This will result in no available appointments.', 'simply-schedule-appointments' ),
         'addResourcesToGroup' => __( 'Add resources to this group', 'simply-schedule-appointments' ),
@@ -1360,6 +1361,8 @@
     'bookingFlow' => __( 'Main Booking Flow', 'simply-schedule-appointments' ),
     'showEndTime' => __( 'Show end time for available appointment time slots', 'simply-schedule-appointments' ),
     'fallBackBookingFlow' => __( 'Fallback Flow', 'simply-schedule-appointments' ),
+    'appointmentTypeHistory' => __( 'Appointment Type History', 'simply-schedule-appointments' ),
+    'loadingHistory' => __( 'Loading Appointment Type History', 'simply-schedule-appointments' ),
     'bookingLayouts' => 
     array (
       'week' => __( 'Weekly', 'simply-schedule-appointments' ),
@@ -1848,6 +1851,11 @@
       'sync_appointment_to_calendar' => __( 'Synced', 'simply-schedule-appointments' ),
       'reassigned' => __( 'Reassigned', 'simply-schedule-appointments' ),
       'assigned' => __( 'Assigned', 'simply-schedule-appointments' ),
+      'notification_scheduled' => __( 'Notification Scheduled', 'simply-schedule-appointments' ),
+      'notification_sent' => __( 'Notification Sent', 'simply-schedule-appointments' ),
+      'notification_not_sent' => __( 'Notification Not Sent', 'simply-schedule-appointments' ),
+      'publish' => __( 'Created', 'simply-schedule-appointments' ),
+      'delete' => __( 'Deleted', 'simply-schedule-appointments' ),
     ),
     'smsStatuses' => 
     array (

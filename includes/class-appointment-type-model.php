@@ -62,7 +62,6 @@ class SSA_Appointment_Type_Model extends SSA_Db_Model {
 		add_action( 'ssa/resource/after_update', array( $this, 'invalidate_appointment_type_cache'), 1000 );
 		add_action( 'ssa/resource/after_delete', array( $this, 'invalidate_appointment_type_cache'), 1000 );
 	}
-
 	
 	/**
 	 * resets capacity limits after staff feature is disabled

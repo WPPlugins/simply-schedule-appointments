@@ -141,8 +141,8 @@ class SSA_Appointment_Type_Object_Factory extends SSA_Appointment_Type_Object {
 		  'mailchimp' => '',
 		  'status' => 'publish',
 		  'display_order' => '1',
-		  'date_created' => '2020-03-31 23:35:05',
-		  'date_modified' => '2020-03-31 23:35:14',
+		  'date_created' => '2116-03-31 23:35:05',
+		  'date_modified' => '2116-03-31 23:35:14',
 		);
 
 		$data = array_merge( $fixture_data, $data );

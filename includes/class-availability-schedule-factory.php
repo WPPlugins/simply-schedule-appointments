@@ -17,8 +17,8 @@ class SSA_Availability_Schedule_Factory extends SSA_Availability_Schedule {
 	public static function create( array $data = array() ) {
 		$data = array_merge( array(
 			'period' => new Period(
-				'2020-01-01',
-				'2021-01-01'
+				'2116-01-01',
+				'2117-01-01'
 			),
 			'capacity_available' => SSA_Constants::CAPACITY_MAX,
 		), $data );
@@ -81,8 +81,8 @@ class SSA_Availability_Schedule_Factory extends SSA_Availability_Schedule {
 			'capacity_available' => SSA_Constants::CAPACITY_MAX,
 
 			'period' => new Period(
-				'2020-01-01',
-				'2021-01-01'
+				'2116-01-01',
+				'2117-01-01'
 			),
 		) );
 	}
@@ -95,8 +95,8 @@ class SSA_Availability_Schedule_Factory extends SSA_Availability_Schedule {
 			'capacity_available' => 0,
 
 			'period' => new Period(
-				'2020-12-25',
-				'2020-12-26'
+				'2116-12-25',
+				'2116-12-26'
 			),
 		) );
 	}
@@ -109,8 +109,8 @@ class SSA_Availability_Schedule_Factory extends SSA_Availability_Schedule {
 			'capacity_available' => 0,
 
 			'period' => new Period(
-				'2020-01-01',
-				'2020-01-02'
+				'2116-01-01',
+				'2116-01-02'
 			),
 		) );
 	}

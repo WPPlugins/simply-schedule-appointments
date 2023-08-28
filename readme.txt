@@ -4,7 +4,7 @@ Donate link:       https://simplyscheduleappointments.com
 Tags:              appointments, booking, scheduling, booking calendar, appointment booking, schedule, coaching, booking system, booking plugin, consultations, time slots, calendly
 Requires at least: 5.1
 Tested up to:      6.3.1
-Stable tag:        1.6.5.18
+Stable tag:        1.6.5.19
 Requires PHP:      7.2
 License:           GPLv2
 License URI:       http://www.gnu.org/licenses/gpl-2.0.html
@@ -233,6 +233,12 @@ See our guide on [how to get started](https://simplyscheduleappointments.com/gui
 
 === Changelog ===
 
+== 1.6.5.19 - 2023-08-27 ==
+
+= Fixes =
+
+- Fix error on appointment types without any team members required
+
 == 1.6.5.17 - 2023-08-19 ==
 
 = Fixes =
@@ -295,12 +301,6 @@ See our guide on [how to get started](https://simplyscheduleappointments.com/gui
 = Fixes =
 
 - Fixed issue loading booking app when using availability window
-
-= Features and Improvements =
-
-- Gravity Forms integration now allows filtering by appointment type label
-
-== 1.6.5.9 - 2023-06-15 ==
 
 
 For older changelog entries, please see the [additional changelog.txt file](https://plugins.svn.wordpress.org/simply-schedule-appointments/trunk/CHANGELOG.md) delivered with the plugin.

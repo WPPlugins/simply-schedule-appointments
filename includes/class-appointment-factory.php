@@ -52,8 +52,8 @@ class SSA_Appointment_Factory extends SSA_Appointment_Object {
 		  'google_calendar_event_id' => '',
 		  'allow_sms' => '',
 		  'status' => 'booked',
-		  'date_created' => '2020-01-01 00:00:00',
-		  'date_modified' => '2020-01-01 00:00:00',
+		  'date_created' => '2116-01-01 00:00:00',
+		  'date_modified' => '2116-01-01 00:00:00',
 		);
 		
 		if ( isset ( $data['id'] ) ) {

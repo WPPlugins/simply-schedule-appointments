@@ -53,7 +53,7 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 
 		add_filter( 'ssa/appointment/before_update', array( $this, 'merge_customer_information' ), 10, 3 );
 
-		add_filter( 'ssa/appointment/after_insert', array( $this, 'update_rescheduled_to_appointment_id' ), 10, 3 );
+		add_action( 'ssa/appointment/after_insert', array( $this, 'update_rescheduled_to_appointment_id' ), 10, 3 );
 		
 		add_filter( 'ssa/appointment/after_get', array( $this, 'format_multiline_customer_information' ), 10, 1 );
 		
@@ -67,11 +67,14 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 		
 		$appointment_type_object = new SSA_Appointment_Type_Object( $item["appointment_type_id"] );
 		$fields = [];
-		foreach( $appointment_type_object->custom_customer_information as $field ){
-			$field_label = $field["field"];
-			$fields[] = $field_label;
-			if( "multi-text" === $field["type"] && isset( $item['customer_information'][$field_label] ) ){
- 				$item['customer_information'][$field_label] = nl2br( $item['customer_information'][$field_label] );
+		// added to avoid executing the code block on a string in basic edition
+		if( is_array( $appointment_type_object->custom_customer_information ) ){
+			foreach( $appointment_type_object->custom_customer_information as $field ){
+				$field_label = $field["field"];
+				$fields[] = $field_label;
+				if( "multi-text" === $field["type"] && isset( $item['customer_information'][$field_label] ) && is_string( $item['customer_information'][$field_label] ) ){
+					 $item['customer_information'][$field_label] = nl2br( $item['customer_information'][$field_label] );
+				}
 			}
 		}
 		
