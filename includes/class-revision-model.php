@@ -67,6 +67,7 @@ class SSA_Revision_Model extends SSA_Db_Model {
 		//Appointment Types revisions
 		add_action( 'ssa/appointment_type/after_insert', array( $this, 'insert_revision_created_appointment_type' ), 1000, 3 );
 		add_action( 'ssa/appointment_type/after_delete', array( $this, 'insert_revision_deleted_appointment_type' ), 1000, 3 );
+		add_action( 'ssa/appointment_type/after_update', array( $this, 'insert_revision_updated_appointment_type' ), 1000, 3 );
 	}
 
 	/**
@@ -669,8 +670,27 @@ class SSA_Revision_Model extends SSA_Db_Model {
 			'notification_sent' => 'Notification Sent',
 			'notification_not_sent' => 'Notification not Sent',
 			'publish' => 'Appointment Type Created',
-			'delete' => 'Appointment Type Deleted'
-			
+			'delete' => 'Appointment Type Deleted',
+			'recover' => 'Appointment Type Recovered',
+			'title_changed' => 'Title Changed',
+			'min_booking_notice_changed' => 'Notice Required Changed',
+			'buffer_before_changed' => 'Buffer Before Changed',
+			'buffer_after_changed' => 'Buffer After Changed',
+			'max_event_count_changed' => 'Per Day Limit Changed',
+			'status_changed' => 'Appointment Type Recovered',
+			'capacity_changed' => 'Capacity Changed',
+			'capacity_type_changed' => 'Capacity Type Changed',
+			'timezone_style_changed' => 'Timezone Changed',
+			'duration_changed' => 'Duration Changed',
+			'label_id_changed' => 'Label Color changed',
+			'slug_changed' => 'Slug changed',
+			'instructions_changed' => 'Instructions changed',
+			'availability_increment_changed' => 'Availability Start Times Changed',
+			'availability_type_changed' => 'Availability Type Changed',
+			'availability_changed'=> 'Availability Schedule Changed',
+			'web_meetings_changed'=> 'Web Meetings Changed',
+			'booking_flow_settings_changed'=> 'Booking Flow Changed',
+			'customer_information_changed'=> 'Customer Information Changed'
 		);
 
 		// Update the array below whenever needed
@@ -816,6 +836,46 @@ class SSA_Revision_Model extends SSA_Db_Model {
 				return 'Appointment Type created by {{ user }}';
 			case 'delete':
 				return 'Appointment Type deleted by {{ user }}';
+			case 'recover':
+				return 'Appointment Type recovered by {{ user }}';
+			case 'title_changed':
+				return '{{ user }} changed the appointment type title from {{ old_field }} to {{ new_field }}';
+			case 'min_booking_notice_changed':
+				return '{{ user }} changed the notice required from {{ old_field }} to {{ new_field }}';
+			case 'buffer_before_changed':
+				return '{{ user }} changed the buffer before from {{ old_field }} to {{ new_field }}';
+			case 'buffer_after_changed':
+				return '{{ user }} changed the buffer after from {{ old_field }} to {{ new_field }}';
+			case 'max_event_count_changed':
+				return '{{ user }} changed the maximum number of appointments from {{ old_field }} to {{ new_field }}';
+			case 'status_changed':
+				return '{{ user }} recovered this appointment type';
+			case 'capacity_changed':
+				return '{{ user }} changed the capacity from {{ old_field }} to {{ new_field }}';
+			case 'capacity_type_changed':
+				return '{{ user }} changed the capacity type from {{ old_field }} to {{ new_field }}';
+			case 'timezone_style_changed':
+				return '{{ user }} changed the timezone from {{ old_field }} to {{ new_field }}';
+			case 'duration_changed':
+				return '{{ user }} changed the duration form {{ old_field }} to {{ new_field }}';
+			case 'label_id_changed':
+				return '{{ user }} changed the label color';
+			case 'slug_changed':
+				return '{{ user }} changed the slug from {{ old_field }} to {{ new_field }}';
+			case 'instructions_changed':
+				return '{{ user }} changed the instructions to {{ new_field }}';
+			case 'availability_type_changed':
+				return '{{ user }} changed the availability type from {{ old_field }} to {{ new_field }}';
+			case 'availability_changed':
+					return '{{ user }} changed the availability schedule';
+			case 'availability_increment_changed':
+				return '{{ user }} changed the appointment start times from {{ old_field }} to {{ new_field }}';
+			case 'web_meetings_changed':
+				return '{{ user }} changed the web meetings settings';
+			case 'booking_flow_settings_changed':
+				return '{{ user }} changed the booking flow settings';
+			case 'customer_information_changed':
+				return '{{ user }} changed the customer information fields';	
 			default:
 				return '{{ user }} changed the appointment status to {{ action }}';
 		}
@@ -908,8 +968,7 @@ class SSA_Revision_Model extends SSA_Db_Model {
 		}
 
 		public function insert_revision_appointment_type( $params ) {
-
-			$revision = array(
+						$revision = array(
 				'result'         => $params['result'],
 				'appointment_type_id' => $params['appointment_type_id'],
 				'action'         => $params['action'],
@@ -917,6 +976,8 @@ class SSA_Revision_Model extends SSA_Db_Model {
 				'action_summary' => $this->get_action_summary( $params['action'] ),
 				'summary_vars'   => array(
 					'user'   		=> $this->get_user_name(),
+					'old_field'     => $params['old_field'],
+					'new_field'     => $params['new_field']
 				),
 				'context'        => 'appointment type',
 			);
@@ -948,32 +1009,107 @@ class SSA_Revision_Model extends SSA_Db_Model {
 			$this->insert_revision( $revision, $revision_meta );
 		}
 
-	public function insert_revision_created_appointment_type( $appointment_type_id, $data_after, $data_before = null ) {
-		$action = 'publish';
-		$data_after['status'] = 'published';
+	public function insert_revision_created_appointment_type( $appointment_type_id, $data_after, $data_before = null) {
+		$data_after['status'] = 'publish';
 		$params = array(
 			'result'			  => 'success',
-			'action'			  => $action,
+			'action'			  => 'publish',
 			'appointment_type_id' => $appointment_type_id,
-			'data_after' 		 => $data_after,
-			'data_before'		 => $data_before
+			'old_field'           => '',
+			'new_field'           => 'published',
+			'data_after'		  => $data_after,
+			'data_before'		  => $data_before
 		);
 		$this->insert_revision_appointment_type( $params );
 	}
 	
-	public function insert_revision_deleted_appointment_type( $appointment_type_id, $data_after, $data_before = null ) {
-		$action = 'delete';
-		$data_after['status'] = 'deleted';
+	public function insert_revision_deleted_appointment_type( $appointment_type_id, $data_after, $data_before) {
+		$data_after['status'] = 'delete';
 		$params = array(
 			'result'		      => 'success',
-			'action'			  => $action,
+			'action'			  => 'delete',
 			'appointment_type_id' => $appointment_type_id,
-			'data_after' 		 => $data_after,
-			'data_before'		 => $data_before
+			'old_field'           => 'published',
+			'new_field'           => 'deleted',
+			'data_after'		  => $data_after,
+			'data_before'		  => $data_before
 		);
 		
 		$this->insert_revision_appointment_type( $params );
 	}
 
+	public function insert_revision_updated_appointment_type( $appointment_type_id, $data_after, $data_before ) {
+		if(empty($data_after) || empty($data_before)){
+			return;
+		}
+		$changed_fields = $this->get_appt_type_changed_fields($data_after,$data_before);
+		foreach($changed_fields as $changed_field){
+			$old_field = $data_before[$changed_field];
+			$new_field = $data_after[$changed_field];
+			if($changed_field !== 'capacity' && $changed_field !== 'max_event_count'){
+				if (is_numeric($old_field) && is_int($old_field + 0)) {
+					$old_field = $this->display_duration($old_field);
+				}
+				if (is_numeric($new_field) && is_int($new_field + 0)) {
+					$new_field = $this->display_duration($new_field);
+				}
+			}
+			
+			$params = array(
+				'result'		      => 'success',
+				'action'			  => $changed_field.'_changed',
+				'appointment_type_id' => $appointment_type_id,
+				'old_field' 		  => $old_field ,
+				'new_field'		 	  => $new_field,
+				'data_after'		  => $data_after,
+				'data_before'		  => $data_before
+			);
+			$this->insert_revision_appointment_type( $params );
+		}
+	}
+
+	public function get_appt_type_changed_fields($data_after,$data_before){
+		$changed_fields =[];
+		foreach($data_after as $key => $field){
+			if ( empty( $data_before[ $key ] ) ) {
+				continue;
+			}
+
+			if($data_before[$key] !== $field){
+				if($key === 'custom_customer_information'){
+					$key = 'customer_information';
+				}
+				$changed_fields[] = $key;
+			}
+		}
+		return $changed_fields;
+	}
+	//convert minutes to hours / days / weeks
+	public function display_duration($duration) {
+		$minutes = intval($duration);
+
+		if ($minutes === 0) {
+			return '0';
+		}
+
+		$type = 'minute';
+		$num = $minutes;
+
+		if ($minutes % (7 * 24 * 60) === 0) {
+			$num = $minutes / (7 * 24 * 60);
+			$type = 'week';
+		} elseif ($minutes % (24 * 60) === 0) {
+			$num = $minutes / (24 * 60);
+			$type = 'day';
+		} elseif ($minutes % 60 === 0) {
+			$num = $minutes / 60;
+			$type = 'hour';
+		}
+	
+		$displayType = $num === 1 ? $type : $type . 's';
+		return $num . ' ' . $displayType;
+	}
+	
 }
+
 

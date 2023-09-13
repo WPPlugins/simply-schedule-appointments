@@ -403,7 +403,7 @@ class SSA_Notifications {
 
 				$response = array();
 				foreach ($recipients['sms_to'] as $key => $to_number) {
-					$response[] = $this->plugin->sms->deliver_notification( array(
+					$sms_args = apply_filters( 'ssa/notifications/sms/args', array(
 						'to_number' => $to_number,
 						'notification' => $notification,
 						'notification_vars' => $notification_vars,
@@ -411,6 +411,11 @@ class SSA_Notifications {
 						'subject' => $subject,
 						'message' => $message,
 					) );
+
+					if ( empty( $sms_args['to_number'] ) ) {
+						continue;
+					}
+					$response[] = $this->plugin->sms->deliver_notification( $sms_args );
 				}
 				
 				$appointment_id = $payload['appointment']['id'];
@@ -443,18 +448,28 @@ class SSA_Notifications {
 				$attachments = array();
 				// ssa_debug_log($recipients, 10, 'recipients for ' . $notification['title']);
 				
-				if ( empty( $recipients['sent_to'] ) ) {
+				$email_args = apply_filters( 'ssa/notifications/email/args', array(
+					'sent_to' => $recipients['sent_to'],
+					'subject' => $subject,
+					'message' => $message,
+					'headers' => $headers,
+					'attachments' => $attachments,
+					'from_email' => $from_email,
+					'from_name' => $from_name,
+				), $notification, $notification_vars, $appointment_object, $recipient_type );
+				
+				if ( empty( $email_args ) || empty( $email_args['sent_to'] ) ) {
 					return;
 				}
 				
 				$response = $this->ssa_wp_mail(
-					$recipients['sent_to'],
-					$subject,
-					$message,
-					$headers,
-					$attachments,
-					$from_email,
-					$from_name
+					$email_args['sent_to'],
+					$email_args['subject'],
+					$email_args['message'],
+					$email_args['headers'],
+					$email_args['attachments'],
+					$email_args['from_email'],
+					$email_args['from_name']
 				);
 			$appointment_id = $payload['appointment']['id'];
 			$action_noun = $payload['action_noun'];

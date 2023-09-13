@@ -743,6 +743,19 @@ class SSA_Appointment_Object {
 		return ( $capacity_type === 'group' );
 	}
 
+	public function is_group_parent() {
+		if ( ! $this->is_group_event() ) {
+			return false;
+		}
+		
+		$group_id = $this->__get( 'group_id' );
+		if ( $group_id == $this->id ) {
+			return true;
+		}
+
+		return false;
+	}
+
 	public function is_individual_appointment() {
 		$capacity_type = $this->get_appointment_type()->capacity_type;
 		return ( $capacity_type === 'individual' );

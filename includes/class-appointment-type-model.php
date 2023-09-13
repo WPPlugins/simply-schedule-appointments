@@ -1096,7 +1096,7 @@ class SSA_Appointment_Type_Model extends SSA_Db_Model {
 		if ( empty( $booking_app_availability_cache ) ) {
 			$booking_app_availability_cache = array();
 		}
-		if ( count( $booking_app_availability_cache ) > 10 ) {
+		if ( count( $booking_app_availability_cache ) > 100 ) {
 			array_shift( $booking_app_availability_cache );
 		}
 		$booking_app_availability_cache[$availability_query->get_query_hash()] = $bookable_start_datetime_strings;
@@ -1143,8 +1143,13 @@ class SSA_Appointment_Type_Model extends SSA_Db_Model {
 			return $transient;
 		}
 
-		$items = $this->query();
-
+		$items = $this->query(
+			array(
+				'fetch' => array(
+				  'has_sms' => true,
+				),
+			  ) 
+		);
 		// Add Staff to Appointment Type
 		if( $this->plugin->settings_installed->is_installed( 'staff' ) ) {
 			foreach ( $items as $appointment_type_key => $appointment_type ) {

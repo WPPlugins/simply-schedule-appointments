@@ -20,7 +20,7 @@ class SSA_Elementor {
 	 *
 	 * @var string The plugin version.
 	 */
-	const VERSION = '1.6.5.19';
+	const VERSION = '1.6.5.21';
 
 	/**
 	 * Minimum Elementor Version
@@ -29,7 +29,7 @@ class SSA_Elementor {
 	 *
 	 * @var string Minimum Elementor version required to run the plugin.
 	 */
-	const MINIMUM_ELEMENTOR_VERSION = '1.6.5.19';
+	const MINIMUM_ELEMENTOR_VERSION = '1.6.5.21';
 
 	/**
 	 * Minimum PHP Version
@@ -38,7 +38,7 @@ class SSA_Elementor {
 	 *
 	 * @var string Minimum PHP version required to run the plugin.
 	 */
-	const MINIMUM_PHP_VERSION = '1.6.5.19';
+	const MINIMUM_PHP_VERSION = '1.6.5.21';
 
 	/**
 	 * Instance
@@ -51,6 +51,15 @@ class SSA_Elementor {
 	 * @var SSA_Elementor The single instance of the class.
 	 */
 	private static $_instance = null;
+
+	/**
+	 * Parent plugin class.
+	 *
+	 * @since 6.5.19
+	 *
+	 * @var Simply_Schedule_Appointments
+	 */
+	protected $plugin = null;
 
 	/**
 	 * Constructor
@@ -110,10 +119,22 @@ class SSA_Elementor {
 
 		// Register widget scripts
 		add_action( 'elementor/frontend/after_register_scripts', [ $this, 'widget_scripts' ] );
-
-		// Add Plugin actions
-		add_action( 'elementor/widgets/widgets_registered', [ $this, 'init_widgets' ] );
-		add_action( 'elementor/controls/controls_registered', [ $this, 'init_controls' ] );
+		
+		// the conditional logic below helps us stay backwards compatible with Elementor < 3.5.0
+		if(version_compare(ELEMENTOR_VERSION, "3.5.0", '<')){
+			/**
+			 * Deprecated actions
+			 * no harm in keeping those for a while for backwards compatibility
+			 */
+			add_action( 'elementor/widgets/widgets_registered', [ $this, 'init_widgets' ] );
+			add_action( 'elementor/controls/controls_registered', [ $this, 'init_controls' ] );
+		} else {
+			/**
+			 * Up to date actions to register the widgets
+			 */
+			add_action( 'elementor/widgets/register', array( $this, 'init_widgets' ) );
+			add_action( 'elementor/controls/register', array( $this, 'init_controls' ) );
+		}
 	}
 
 	/**
@@ -230,9 +251,21 @@ class SSA_Elementor {
 		require_once( __DIR__ . '/elementor/widgets/upcoming-appointments.php' );
 		require_once( __DIR__ . '/elementor/widgets/booking.php' );
 
-		// Register widget
-		\Elementor\Plugin::instance()->widgets_manager->register_widget_type( new \SSA_Elementor_Upcoming_Appointments_Widget() );
-		\Elementor\Plugin::instance()->widgets_manager->register_widget_type( new \SSA_Elementor_Booking_Widget() );
+		// the conditional logic below helps us stay backwards compatible with Elementor < 3.5.0
+		if(version_compare(ELEMENTOR_VERSION, "3.5.0", '<')){
+			/**
+			 * Deprecated methods to register the widgets
+			 */
+			\Elementor\Plugin::instance()->widgets_manager->register_widget_type( new \SSA_Elementor_Upcoming_Appointments_Widget() );
+			\Elementor\Plugin::instance()->widgets_manager->register_widget_type( new \SSA_Elementor_Booking_Widget() );
+		} else {
+			/**
+			 * Up to date methods to register the widgets
+			 */
+			\Elementor\Plugin::instance()->widgets_manager->register( new \SSA_Elementor_Upcoming_Appointments_Widget() );
+			\Elementor\Plugin::instance()->widgets_manager->register( new \SSA_Elementor_Booking_Widget() );
+		}
+
 
 	}
 

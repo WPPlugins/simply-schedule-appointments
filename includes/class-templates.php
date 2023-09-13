@@ -280,12 +280,14 @@ class SSA_Templates {
 		$vars['attendees_list'] = '';
 		$appointments = $appointment_obj->query_group_appointments();
 		if( $appointments ) {
-			foreach ($appointments as $appointment) {
+			$appointments_count = count( $appointments );
+			foreach ($appointments as $index => $appointment) {
+				$separator = $index < $appointments_count - 1 ? ', ' : '';
 				if ( ! $appointment->is_booked() ) {
 					continue;
 				}
 	
-				$vars['attendees_list'] .= $appointment->get_customer_name() . $eol;
+				$vars['attendees_list'] .= $appointment->get_customer_name() . $separator . $eol;
 			}		
 		}
 

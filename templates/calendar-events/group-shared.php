@@ -23,6 +23,3 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 <?php _e( "Attendees:", 'simply-schedule-appointments' ) ?>
 {{ attendees_list }}
-
-<?php _e('Need to make changes to this event?', 'simply-schedule-appointments') ?> 
-{{Appointment.public_edit_url}}
