@@ -321,6 +321,13 @@ class SSA_Appointment_Type_Object {
 		return $buffer_capacity;
 	}
 
+	public function get_max_buffer_duration() {
+		$buffer_before = (int) $this->__get('buffer_before');
+		$buffer_after  = (int) $this->__get('buffer_after');
+
+		return max( $buffer_before, $buffer_after );
+	}
+
 	public function get_min_booking_notice_schedule( Period $period = null, $args = array() ) {
 		if ( empty( $args['appointment_type.min_booking_notice'] ) ) {
 			return new SSA_Availability_Schedule();

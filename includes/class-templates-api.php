@@ -102,7 +102,7 @@ class SSA_Templates_Api extends WP_REST_Controller {
 
 		$twig = new Twig\Environment( $loader );
 		$twig->addExtension( new SSA_Twig_Extension() );
-		$twig->getExtension( 'Twig_Extension_Core' )->setTimezone( 'UTC' );
+		$twig->getExtension( \Twig\Extension\CoreExtension::class )->setTimezone( 'UTC' );
 
 		try {
 			$render = $twig->render( 'template' );

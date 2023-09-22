@@ -156,6 +156,7 @@ class SSA_Bootstrap {
 			'locale_fjy' => SSA_Utils::php_to_moment_format( 'F j, Y' ),
 			'locale_gia' => SSA_Utils::php_to_moment_format( 'g:i a' ),
 			'locale_fjygia' => SSA_Utils::php_to_moment_format( 'F j, Y g:i a' ),
+			'edition_str' => $this->plugin->get_current_edition_str(),
 		);
 
 		$api_array['embed_url'] = $api_array['root'] . '/embed-inner';

@@ -193,4 +193,28 @@ class SSA_Availability_Block_Factory extends SSA_Availability_Block {
 			),
 		) );
 	}
+
+	/**
+	 * Create a new block representing an unavailable time slot.
+	 * 
+	 * @param string $start_date The start date of the slot in 'Y-m-d H:i:s' format.
+	 * @param int    $duration The duration of the slot in minutes.
+	 * 
+	 * @return SSA_Availability_Block The unavailable slot/block.
+	 */
+	public static function create_unavailable_block( $start_date, $duration ) {
+		$start_time = DateTimeImmutable::createFromFormat( 'Y-m-d H:i:s', $start_date );
+		
+		$end_time = $start_time->add( new DateInterval('PT' . $duration . 'M') );
+ 
+		$period = new Period( $start_time, $end_time );
+
+		$unavailable_slot = new SSA_Availability_Block();
+		$unavailable_slot = $unavailable_slot->set_period( $period );
+		$unavailable_slot = $unavailable_slot->set_capacity_available(0);
+
+		return $unavailable_slot;
+	}
+
+
 }

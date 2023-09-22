@@ -3,7 +3,7 @@
  * Plugin Name: Simply Schedule Appointments
  * Plugin URI:  https://simplyscheduleappointments.com
  * Description: Easy appointment scheduling
- * Version:     1.6.5.21
+ * Version:     1.6.5.25
  * Requires PHP: 7.2
  * Author:      N Squared
  * Author URI:  http://nsqua.red
@@ -15,11 +15,12 @@
  * @link    https://simplyscheduleappointments.com
  *
  * @package Simply_Schedule_Appointments
- * @version 1.6.5.21
+ * @version 1.6.5.25
  *
  * Built using generator-plugin-wp (https://github.com/WebDevStudios/generator-plugin-wp)
  */
 
+ 
 /**
  * Copyright (c) 2017 N Squared (email : support@simplyscheduleappointments.com)
  *
@@ -83,7 +84,7 @@ final class Simply_Schedule_Appointments {
 	 * @var    string
 	 * @since  0.0.0
 	 */
-	const VERSION = '1.6.5.21';
+	const VERSION = '1.6.5.25';
 
 	/**
 	 * URL of plugin directory.
@@ -795,10 +796,31 @@ final class Simply_Schedule_Appointments {
 		$current_edition = substr( $this->get_current_version(), 0, 1 );
 
 		// Handle case when there is no prefix added yet, assume it's development environment
-		if ( ! in_array( $current_edition, array('1', '2', '3', '4') ) ) {
-			return '4';
+		$editions = array_keys( $this->ssa_editions() );
+		if ( ! in_array( $current_edition, $editions ) ) {
+			$current_edition = max( $editions );
 		}
 		return (int) $current_edition;
+	}
+
+	private function ssa_editions () {
+		return array(
+			'1' => 'Basic',
+			'2' => 'Plus',
+			'3' => 'Pro',
+			'4' => 'Business',
+		);
+	}
+
+	/**
+	 * The current ssa edition; Business, Pro, Plus, Basic
+	 *
+	 * @return string
+	 */
+	public function get_current_edition_str() {
+		$editions     = $this->ssa_editions();
+		$curr_edition = $this->get_current_edition();
+		return $editions[ strval( $curr_edition ) ];
 	}
 
 	/**

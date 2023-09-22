@@ -42,6 +42,59 @@ class SSA_Blackout_Dates {
 	public function hooks() {
 		add_filter( 'ssa/get_blocked_periods/blocked_periods', array( $this, 'filter_blocked_periods' ), 5, 3 );
 		add_filter( 'ssa/availability/troubleshoot', array( $this, 'troubleshoot_availability' ), 10, 4 );
+
+		// scheduled cleanup
+		add_action( 'admin_init', array( $this, 'schedule_blackout_date_cleanup' ) );
+		add_action( 'ssa/blackout_dates/cleanup', array( $this, 'maybe_cleanup_past_blackout_dates' ), 10, 0 );
+	}
+
+	/**
+	 * Scheduling the blackout dates cleanup async action
+	 *
+	 * @return void
+	 */
+	public function schedule_blackout_date_cleanup() {
+		if ( false === ssa_has_scheduled_action( 'ssa/blackout_dates/cleanup' ) ) {
+			ssa_schedule_recurring_action( strtotime( 'now' ), WEEK_IN_SECONDS, 'ssa/blackout_dates/cleanup' );
+		}
+	}
+
+	public function maybe_cleanup_past_blackout_dates() {
+		if ( ! $this->plugin->settings_installed->is_enabled( 'blackout_dates' ) ) {
+			return;
+		}
+		$this->cleanup_business_wide_blackout_dates();
+		$this->maybe_cleanup_staff_blackout_dates();
+	}
+
+	/**
+	 * Cleans up the Business wide blackout dates by removing dates that are more than one month old.
+	 *
+	 * @return void
+	 */
+	public function cleanup_business_wide_blackout_dates() {
+
+		$blackout_settings = $this->plugin->blackout_dates_settings->get();
+
+		if ( empty( $blackout_settings['dates'] ) ) {
+			return;
+		}
+
+		$today = new DateTimeImmutable();
+		$one_month_ago = $today->sub(new DateInterval('P1M'))->format('Y-m-d');
+
+		$filtered_dates = array_filter( $blackout_settings['dates'], function( $date ) use ( $one_month_ago ) {
+			return $date >= $one_month_ago;
+		});
+
+		$blackout_settings['dates'] = array_values( $filtered_dates );
+		$this->plugin->blackout_dates_settings->update( $blackout_settings );
+	}
+
+	public function maybe_cleanup_staff_blackout_dates() {
+		if ( class_exists( 'SSA_Staff' ) ) {
+			$this->plugin->staff->cleanup_staff_blackout_dates();
+		}
 	}
 
 	public function troubleshoot_availability( $response, SSA_Appointment_Type_Object $appointment_type, Period $period, SSA_Appointment_Object $appointment ) {

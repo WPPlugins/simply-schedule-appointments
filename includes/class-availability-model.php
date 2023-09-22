@@ -723,6 +723,16 @@ class SSA_Availability_Model extends SSA_Db_Model {
 				);
 			}
 
+			if ( in_array( 'resources', $case->culprits ) ) {
+				$response['reasons'][] = array(
+					'reason' => 'resources_appointments',
+					'reason_title' => __( 'Resources', 'simply-schedule-appointments' ),
+					'reason_description' => __( 'The date and time you selected is unavailable because there are no resources available.', 'simply-schedule-appointments' ),
+					'help_center_url' => '',
+					'ssa_path' => '',
+				);
+			}
+
 			if ( in_array( 'blackout_dates', $case->culprits ) ) {
 				$response['reasons'][] = array(
 					'reason' => 'blackout_dates',

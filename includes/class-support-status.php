@@ -482,7 +482,12 @@ class SSA_Support_Status {
 
 		if ( 'active' === $license['license_status'] || 'valid' === $license['license_status'] ) {
 			return array(
-				'notices' => array( __( 'Your license is up-to-date.', 'simply-schedule-appointments' ) ),
+				'notices' => array(
+					sprintf(
+						__( 'Your license is up-to-date. Next renewal is due on %s.', 'simply-schedule-appointments' ),
+						$expiration_date
+					)
+				),
 				'status'  => 'good',
 				'value'   => true,
 			);

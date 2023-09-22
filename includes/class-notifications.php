@@ -303,7 +303,7 @@ class SSA_Notifications {
 			array( '<p>'      , '</p>'      , '}}'      , '%}'       ),
 			$string
 		);
-		$string = str_replace( '{{ Appointment.customer_information_summary }}', '{% for label, entered_value in Appointment.customer_information_strings if entered_value|trim %}{{ label|internationalize }}: {{ entered_value|trim|raw }} <br />{% endfor %}', $string );
+		$string = str_replace( '{{ Appointment.customer_information_summary }}', '{% for label, entered_value in Appointment.customer_information_strings %}{% if entered_value|trim %}{{ label|internationalize }}: {{ entered_value|trim|raw }} <br />{%endif%}{% endfor %}', $string );
 		$instructions = "{{ Appointment.AppointmentType.instructions|raw }} 
 
 			{% if Appointment.web_meeting_url %}

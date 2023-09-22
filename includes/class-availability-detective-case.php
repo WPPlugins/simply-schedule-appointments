@@ -53,6 +53,8 @@ class SSA_Availability_Detective_Case {
 		// 'google_calendar.staff',
 		// 'google_calendar.staff.123',
 		// 'google_calendar.staff.456',
+
+		'resources',
 	);
 
 	public $required = array(
@@ -63,7 +65,8 @@ class SSA_Availability_Detective_Case {
 	public $suspects = array(
 		'blackout_dates',
 		'google_calendar',
-		'staff'
+		'staff',
+		'resources'
 	);
 	public $prime_suspects = array();
 	public $interrogation_room = array();

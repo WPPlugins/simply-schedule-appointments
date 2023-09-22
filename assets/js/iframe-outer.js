@@ -1478,7 +1478,8 @@ var ssaInitIframeResizer = function() {
 		checkOrigin: false,
 		warningTimeout: 20000,
 		onResized: ssaDebouncedScroll,
-		onScroll: false
+		onScroll: false,
+		minHeight:'400px',
 	}
 
 	iFrameResize(ssaIframeSettings, '.ssa_booking_iframe')

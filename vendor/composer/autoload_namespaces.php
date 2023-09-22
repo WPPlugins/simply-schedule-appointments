@@ -6,6 +6,5 @@ $vendorDir = dirname(__DIR__);
 $baseDir = dirname($vendorDir);
 
 return array(
-    'Twig_' => array($vendorDir . '/twig/twig/lib'),
     'NSquared\\SSA\\Vendor\\' => array($baseDir . '/includes/third-party'),
 );

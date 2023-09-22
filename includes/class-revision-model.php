@@ -341,6 +341,28 @@ class SSA_Revision_Model extends SSA_Db_Model {
 		'sub_context'         => array( 'sub_context' ),
 	);
 
+
+	public function get_items_permissions_check( $request ) {
+		
+		if ( current_user_can( 'ssa_manage_others_appointments' ) ) {
+			return true;
+		}
+
+		if ( current_user_can( 'ssa_manage_appointments' ) ) {
+			return true;
+		}
+
+		if (current_user_can( 'ssa_manage_appointment_types' ) ) {
+			return true;
+		}
+
+		if ( true === parent::get_item_permissions_check( $request ) ) {
+			return true;
+		}
+		
+		return false;
+	}
+
 	// TODO IMPORTANT: if each action only has one foreign id populated, 2 or more of the below where conditions will eliminate every result
 	public function filter_where_conditions( $where, $args ) {
 		if ( ! empty( $args['appointment_id'] ) ) {
@@ -690,7 +712,11 @@ class SSA_Revision_Model extends SSA_Db_Model {
 			'availability_changed'=> 'Availability Schedule Changed',
 			'web_meetings_changed'=> 'Web Meetings Changed',
 			'booking_flow_settings_changed'=> 'Booking Flow Changed',
-			'customer_information_changed'=> 'Customer Information Changed'
+			'customer_information_changed'=> 'Customer Information Changed',
+			'staff_changed' => 'Team Members Changed',
+			'staff_ids_changed' => 'Team Members Staff Changed',
+			'staff_capacity_changed' => 'Staff Capacity Changed',
+			'has_max_capacity_changed' => 'Max Capacity Changed'
 		);
 
 		// Update the array below whenever needed
@@ -876,6 +902,14 @@ class SSA_Revision_Model extends SSA_Db_Model {
 				return '{{ user }} changed the booking flow settings';
 			case 'customer_information_changed':
 				return '{{ user }} changed the customer information fields';	
+			case 'staff_changed':
+				return '{{ user }} changed the team member booking rules';
+			case 'staff_ids_changed':
+				return '{{ user }} changed the team members staff';
+			case 'staff_capacity_changed':
+				return '{{ user }} changed the team members staff capacity';
+			case 'has_max_capacity_changed':
+				return '{{ user }} switched the maximum capacity option ';
 			default:
 				return '{{ user }} changed the appointment status to {{ action }}';
 		}
@@ -1068,22 +1102,30 @@ class SSA_Revision_Model extends SSA_Db_Model {
 		}
 	}
 
-	public function get_appt_type_changed_fields($data_after,$data_before){
+	public function get_appt_type_changed_fields($data_after,$data_before){		
 		$changed_fields =[];
-		foreach($data_after as $key => $field){
+
+		foreach( $data_after as $key => $field ) {
 			if ( empty( $data_before[ $key ] ) ) {
 				continue;
 			}
 
-			if($data_before[$key] !== $field){
-				if($key === 'custom_customer_information'){
+			// No Need to record the re-ordering of appointment types
+			if ( $key === 'display_order'){
+				continue;
+			}
+
+			if( $data_before [ $key ] !== $field ) {
+				if ( $key === 'custom_customer_information') {
 					$key = 'customer_information';
 				}
 				$changed_fields[] = $key;
 			}
 		}
+		
 		return $changed_fields;
 	}
+
 	//convert minutes to hours / days / weeks
 	public function display_duration($duration) {
 		$minutes = intval($duration);

@@ -287,10 +287,12 @@ class TD_Health_Check_Site_Status {
 		$plugin_updates  = get_plugin_updates();
 		$status          = 'good';
 		$value           = Simply_Schedule_Appointments::VERSION;
+		$edition_str     = ssa()->get_current_edition_str();
 		$message         = sprintf(
-			// translators: SSA Plugin version.
-			__( 'Your version of Simply Schedule Appointments (v%s) is up to date.', 'simply-schedule-appointments' ),
+			// translators: 1: SSA Plugin version, 2: Edition name
+			__( 'Your version of Simply Schedule Appointments %2$s Edition (v%1$s) is up to date.', 'simply-schedule-appointments' ),
 			$current_version,
+			$edition_str,
 			get_admin_url( null, 'update-core.php' )
 		);
 
@@ -302,17 +304,17 @@ class TD_Health_Check_Site_Status {
 		}
 
 		// if current version is lower than the version found on WP.org, then the user should update.
-		if ( version_compare( $current_version, $update_version, '<' ) ) {
+    if ( version_compare( $current_version, $update_version, '<' ) ) {
 			$status  = 'warning';
 			$value   = false;
 			$message = sprintf(
-				// translators: 1: SSA Plugin version 2: WordPress's Update screen.
-				__( 'Your version of Simply Schedule Appointments, (v%1$s) is out of date. <a href="%2$s">Upgrade to the latest version (v%3$s)</a>', 'simply-schedule-appointments' ),
-				$current_version,
-				get_admin_url( null, 'update-core.php' ),
-				$update_version
+					// translators: 1: SSA Plugin version, 2: Edition name, 3: WordPress's Update screen
+					__( 'Your version of Simply Schedule Appointments %2$s Edition (v%1$s) is out of date. <a href="%3$s">Upgrade to the latest version (v%4$s)</a>', 'simply-schedule-appointments' ),
+					$current_version,
+					$edition_str,
+					get_admin_url( null, 'update-core.php' ),
+					$update_version
 			);
-
 		}
 
 		return array(

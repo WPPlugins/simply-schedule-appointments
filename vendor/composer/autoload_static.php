@@ -4,14 +4,13 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInite6761b242a7d108d6086e232f374ed97
+class ComposerStaticInit38b17ba1ae824f3fb56d0b2abd719cb2
 {
     public static $files = array (
         '7b11c4dc42b3b3023073cb14e519683c' => __DIR__ . '/..' . '/ralouphie/getallheaders/src/getallheaders.php',
         '6e3fae29631ef280660b3cdad06f25a8' => __DIR__ . '/..' . '/symfony/deprecation-contracts/function.php',
         '320cde22f66dd4f5d3fd621d3e88b98f' => __DIR__ . '/..' . '/symfony/polyfill-ctype/bootstrap.php',
         '0e6d7bf4a5811bfa5cf40c5ccd6fae6a' => __DIR__ . '/..' . '/symfony/polyfill-mbstring/bootstrap.php',
-        '25072dd6e2470089de65ae7bf11d3109' => __DIR__ . '/..' . '/symfony/polyfill-php72/bootstrap.php',
         '37a3dc5111fe8f707ab4c132ef1dbc62' => __DIR__ . '/..' . '/guzzlehttp/guzzle/src/functions_include.php',
         '794a8c4f11f45485d800443266f99e7a' => __DIR__ . '/..' . '/league/period/src/functions_include.php',
         '2e6c046487ee809dd2716777039e842c' => __DIR__ . '/../..' . '/includes/third-party/google/google/apiclient/src/aliases.php',
@@ -27,7 +26,6 @@ class ComposerStaticInite6761b242a7d108d6086e232f374ed97
         ),
         'S' => 
         array (
-            'Symfony\\Polyfill\\Php72\\' => 23,
             'Symfony\\Polyfill\\Mbstring\\' => 26,
             'Symfony\\Polyfill\\Ctype\\' => 23,
         ),
@@ -61,10 +59,6 @@ class ComposerStaticInite6761b242a7d108d6086e232f374ed97
         'Twig\\' => 
         array (
             0 => __DIR__ . '/..' . '/twig/twig/src',
-        ),
-        'Symfony\\Polyfill\\Php72\\' => 
-        array (
-            0 => __DIR__ . '/..' . '/symfony/polyfill-php72',
         ),
         'Symfony\\Polyfill\\Mbstring\\' => 
         array (
@@ -126,13 +120,6 @@ class ComposerStaticInite6761b242a7d108d6086e232f374ed97
     );
 
     public static $prefixesPsr0 = array (
-        'T' => 
-        array (
-            'Twig_' => 
-            array (
-                0 => __DIR__ . '/..' . '/twig/twig/lib',
-            ),
-        ),
         'N' => 
         array (
             'NSquared\\SSA\\Vendor\\' => 
@@ -149,10 +136,10 @@ class ComposerStaticInite6761b242a7d108d6086e232f374ed97
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInite6761b242a7d108d6086e232f374ed97::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInite6761b242a7d108d6086e232f374ed97::$prefixDirsPsr4;
-            $loader->prefixesPsr0 = ComposerStaticInite6761b242a7d108d6086e232f374ed97::$prefixesPsr0;
-            $loader->classMap = ComposerStaticInite6761b242a7d108d6086e232f374ed97::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit38b17ba1ae824f3fb56d0b2abd719cb2::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit38b17ba1ae824f3fb56d0b2abd719cb2::$prefixDirsPsr4;
+            $loader->prefixesPsr0 = ComposerStaticInit38b17ba1ae824f3fb56d0b2abd719cb2::$prefixesPsr0;
+            $loader->classMap = ComposerStaticInit38b17ba1ae824f3fb56d0b2abd719cb2::$classMap;
 
         }, null, ClassLoader::class);
     }

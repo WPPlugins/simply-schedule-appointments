@@ -68,14 +68,20 @@ class SSA_Debug {
 			return;
 		}
 
-		if ( self::get_site_unique_hash_for_debug_logs() === esc_attr( $_GET['ssa-debug-logs'] ) ) {
+		if ( self::get_site_unique_hash_for_debug_logs() !== esc_attr( $_GET['ssa-debug-logs'] ) ) {
+			return;
+		}
+		
+		if ( isset( $_GET['revisions'] ) ) {
+			$this->display_ssa_revisions_logs();
+			return;
+		}
 
-			$path = $this->plugin->support_status->get_log_file_path( 'debug' );
-			if ( file_exists( $path ) && is_readable( $path ) ) {
-				$content = file_get_contents( $path );
-				echo '<pre>'.print_r($content, true).'</pre>'; // phpcs:ignore
-				exit;
-			} 
+		$path = $this->plugin->support_status->get_log_file_path( 'debug' );
+		if ( file_exists( $path ) && is_readable( $path ) ) {
+			$content = file_get_contents( $path );
+			echo '<pre>'.print_r($content, true).'</pre>'; // phpcs:ignore
+			exit;
 		}
 
 	}
@@ -83,4 +89,46 @@ class SSA_Debug {
 	public static function get_site_unique_hash_for_debug_logs() {
 		return SSA_Utils::site_unique_hash( 'ssa-debug-logs' );
 	}
+
+	public function display_ssa_revisions_logs() {
+
+		$args = array();
+
+		if ( ! empty( $_GET['appointment_id'] )) {
+			$args['appointment_id'] = esc_attr( $_GET['appointment_id'] );
+		}
+		if ( ! empty( $_GET['appointment_type_id'] )) {
+			$args['appointment_type_id'] = esc_attr( $_GET['appointment_type_id'] );
+		}
+		if ( ! empty( $_GET['user_id'] )) {
+			$args['user_id'] = esc_attr( $_GET['user_id'] );
+		}
+		if ( ! empty( $_GET['staff_id'] )) {
+			$args['staff_id'] = esc_attr( $_GET['staff_id'] );
+		}
+		if ( ! empty( $_GET['id'] )) {
+			$args['id'] = esc_attr( $_GET['id'] );
+		}
+
+		$args = array_merge( array(
+			'orderby' => 'id',
+			'order'   => 'DESC',
+			'number'	=> 100
+		), $args );
+
+		$revisions = $this->plugin->revision_model->query( $args );
+
+		if ( empty( $revisions ) ) {
+			echo 'No revisions have been found';
+			exit;
+		}
+
+		$revisions = array_reverse( $revisions );	
+
+		ob_start();
+		include $this->plugin->dir('templates/ssa-logs/revisions.php');
+		echo ob_get_clean();
+		exit;
+	}
+
 }
