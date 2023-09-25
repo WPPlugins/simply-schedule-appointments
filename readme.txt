@@ -4,7 +4,7 @@ Donate link:       https://simplyscheduleappointments.com
 Tags:              appointments, booking, scheduling, booking calendar, appointment booking, schedule, coaching, booking system, booking plugin, consultations, time slots, calendly
 Requires at least: 5.1
 Tested up to:      6.3.1
-Stable tag:        1.6.5.25
+Stable tag:        1.6.5.26
 Requires PHP:      7.2
 License:           GPLv2
 License URI:       http://www.gnu.org/licenses/gpl-2.0.html

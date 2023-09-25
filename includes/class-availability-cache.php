@@ -316,7 +316,7 @@ class SSA_Availability_Cache {
 			$result = $wpdb->query( $sql ); // WPCS: unprepared SQL ok.
 			if ( false !== $result ) {
 				if( $count > 0 ) {
-					ssa_debug_log("Deadlock successfully resolved after trying " . $count + 1 . " times");
+					ssa_debug_log("Deadlock successfully resolved after trying " . ( $count + 1 ) . " times");
 				}
 				break;
 			}

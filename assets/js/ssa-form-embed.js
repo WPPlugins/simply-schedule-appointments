@@ -13,26 +13,33 @@
 		input.setAttribute("value", appointmentId);
 		input.dispatchEvent(new Event('change', { bubbles: true } ));
 
-		// get fields with conditional logic dependent on this ssa field
-		var connectedFields = JSON.parse(input.dataset.fields);
-		// run conditional logic immdeiately - works for fields that are not waiting on merge tag
-		// in other words, fields that are connected to ssa field value itself
-		typeof gf_apply_rules === "function" &&
-			gf_apply_rules(input.dataset.formId, connectedFields);
-
-		// schedule conditional logic for fields outside of ssa - works for fields that are waiting on merge tags
-		typeof gf_apply_rules === "function" &&
-			gform.addAction(
-				"gform_input_change",
-				function (elem, formId, fieldId) {
-					// defer to next tick using timeout
-					setTimeout(() => {
-						gf_apply_rules(input.dataset.formId, connectedFields);
-					}, 0);
-				},
-				10,
-				"ssa_conditional_tag"
-			);
+		if(typeof(gf_apply_rules) === "function"){
+			// get fields with conditional logic dependent on this ssa field
+			var connectedFields;
+			try{
+				connectedFields = JSON.parse(input.dataset.fields);
+			} catch (e) {
+				connectedFields = false;
+			}
+			if(Array.isArray(connectedFields)){
+				// run conditional logic immdeiately - works for fields that are not waiting on merge tag
+				// in other words, fields that are connected to ssa field value itself
+				gf_apply_rules(input.dataset.formId, connectedFields);
+		
+				// schedule conditional logic for fields outside of ssa - works for fields that are waiting on merge tags
+				gform.addAction(
+					"gform_input_change",
+					function (elem, formId, fieldId) {
+						// defer to next tick using timeout
+						setTimeout(() => {
+							gf_apply_rules(input.dataset.formId, connectedFields);
+						}, 0);
+					},
+					10,
+					"ssa_conditional_tag"
+				);
+			}
+		}
 	};
 
 	ssaFormEmbed.listen = function(e) {
