@@ -4,7 +4,7 @@ Donate link:       https://simplyscheduleappointments.com
 Tags:              appointments, booking, scheduling, booking calendar, appointment booking, schedule, coaching, booking system, booking plugin, consultations, time slots, calendly
 Requires at least: 5.1
 Tested up to:      6.3.1
-Stable tag:        1.6.5.26
+Stable tag:        1.6.5.27
 Requires PHP:      7.2
 License:           GPLv2
 License URI:       http://www.gnu.org/licenses/gpl-2.0.html
@@ -233,6 +233,14 @@ See our guide on [how to get started](https://simplyscheduleappointments.com/gui
 
 === Changelog ===
 
+== 1.6.5.27 - 2023-09-28 ==
+
+= Fixes =
+
+- Fixed: Gravity Form not showing the selected appointment when going back in a multi-page form
+- Fix Infinite Loading on Round Robin Selection in Team Members
+- Resolved bug causing SSA to skip inserting PayPal payments into ssa_payments table
+
 == 1.6.5.20 - 2023-09-05 ==
 
 = Features and Improvements =
@@ -292,15 +300,6 @@ See our guide on [how to get started](https://simplyscheduleappointments.com/gui
 == 1.6.5.12 - 2023-06-26 ==
 
 = Fixes =
-
-- Fixed: unwanted redirects after booking due to conflict with Jevelin theme
-
-= Features and Improvements =
-
-- Add filters for excluding Gravity Forms fields of certain type or certain id
-- 
-- Add CSS classes to admin app for more styling customization
-- 
 
 
 For older changelog entries, please see the [additional changelog.txt file](https://plugins.svn.wordpress.org/simply-schedule-appointments/trunk/CHANGELOG.md) delivered with the plugin.

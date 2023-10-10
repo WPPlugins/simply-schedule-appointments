@@ -928,7 +928,7 @@ function ssa_evaluate_merge_tag ( $appointment_id, $modifier ) {
 
 function ssa_get_stack_trace() {
 	ob_start();
-	debug_print_backtrace();
+	debug_print_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS);
 	$trace = ob_get_contents();
 	ob_end_clean();
 	return $trace;

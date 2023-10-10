@@ -916,15 +916,13 @@ class SSA_Revision_Model extends SSA_Db_Model {
 	}
 
 	public function parse_stack_trace_before_insert( $string = '' ) {
-		$pattern = '/#(\d+)\s+(\S+).*called\s+at\s+\[(.*?)\]/';
+		$pattern = '/#(\d+)\s+(.*)/';
 		preg_match_all( $pattern, $string, $matches, PREG_SET_ORDER );
 
 		$output = '';
 
 		foreach ( $matches as $match ) {
 			$order = $match[1];
-			$functionName = $match[2];
-			$calledAt = $match[3];
 			
 			// Skip first two traces since these would always be for [0] -> ssa_get_stack_trace() and [1]-> SSA_Revision_Model->insert_revision
 			if ( $order <= 1 ) {
@@ -936,9 +934,7 @@ class SSA_Revision_Model extends SSA_Db_Model {
 				break;
 			}
 
-			$output .= "#$order ";
-			$output .= "$functionName..) ";
-			$output .= "Called At: $calledAt\n";
+			$output .= $match[0]."\n";
 		}
 
 		return $output;
