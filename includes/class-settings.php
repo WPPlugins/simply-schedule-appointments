@@ -74,7 +74,7 @@ class SSA_Settings {
 
 	public function get() {
 		if ( !empty( $this->settings ) ) {
-			$this->add_computed_values();
+			// $this->add_computed_values(); // we shouldn't need to re-compute values on every run through this function
 			return $this->settings;
 		}
 
@@ -334,6 +334,8 @@ class SSA_Settings {
 		$this->settings = $new_settings;
 		$encrypted_settings = $this->get_encrypted_settings( $new_settings );
 		update_option( $this->option_name, json_encode( $encrypted_settings ) );
+		$this->add_computed_values();
+		$this->add_enabled_activated_values();
 
 		return $this->settings;
 	}

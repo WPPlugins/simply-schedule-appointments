@@ -3,8 +3,8 @@ Contributors:      croixhaug, nataliemac, simplyscheduleappointments
 Donate link:       https://simplyscheduleappointments.com
 Tags:              appointments, booking, scheduling, booking calendar, appointment booking, schedule, coaching, booking system, booking plugin, consultations, time slots, calendly
 Requires at least: 5.1
-Tested up to:      6.3.1
-Stable tag:        1.6.5.27
+Tested up to:      6.4.1
+Stable tag:        1.6.6.1
 Requires PHP:      7.2
 License:           GPLv2
 License URI:       http://www.gnu.org/licenses/gpl-2.0.html
@@ -233,6 +233,29 @@ See our guide on [how to get started](https://simplyscheduleappointments.com/gui
 
 === Changelog ===
 
+== 1.6.6.1 - 2023-11-08 ==
+
+= Fixes =
+
+- Fix Availability Cache During Booking on Back Button
+
+== 1.6.6.0 - 2023-10-31 ==
+
+= Features and Improvements =
+
+- Improve performance of availability schedules
+- Improve compatibility with 3rd party plugins that extend wp admin bar
+
+== 1.6.5.28 - 2023-10-10 ==
+
+= Fixes =
+
+- Fix Resources with Group Appointment Types Bug
+
+= Features and Improvements =
+
+- Allow Stripe to be used in test mode even if live mode settings are empty
+
 == 1.6.5.27 - 2023-09-28 ==
 
 = Fixes =
@@ -277,29 +300,6 @@ See our guide on [how to get started](https://simplyscheduleappointments.com/gui
 = Features and Improvements =
 
 - Gravity Forms Integration: Allow selecting booking flow in the editor
-
-== 1.6.5.14 - 2023-07-14 ==
-
-= Fixes =
-
-- Fix deprecated update_metas() function
-
-== 1.6.5.13 - 2023-07-04 ==
-
-= Fixes =
-
-- Fix availability bug on appointments with multiple team members
-
-= Features and Improvements =
-
-- Improve WP block editor to allow booking flow customizations
-- 
-- Associate gravity form bookings with appropriate WP user
-- 
-
-== 1.6.5.12 - 2023-06-26 ==
-
-= Fixes =
 
 
 For older changelog entries, please see the [additional changelog.txt file](https://plugins.svn.wordpress.org/simply-schedule-appointments/trunk/CHANGELOG.md) delivered with the plugin.

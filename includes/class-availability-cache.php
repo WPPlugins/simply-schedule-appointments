@@ -149,6 +149,8 @@ class SSA_Availability_Cache {
 			'number' => -1,
 			'cache_args_hash' => $args['cache_args_hash'],
 			'intersects_period' => $query_period,
+			'order' => 'ASC',
+			'orderby' => 'start_date',
 		);
 		// $latest_cache_key = $this->get_latest_cache_key( $args );
 		// if ( ! empty( $latest_cache_key ) ) {
@@ -180,7 +182,9 @@ class SSA_Availability_Cache {
 			$availability_block = SSA_Availability_Block_Factory::create( $availability_row );
 			$availability_blocks[] = $availability_block;
 		}
-		$schedule = $schedule->pushmerge( $availability_blocks );
+
+		$schedule = $schedule->set_blocks( $availability_blocks, true ); // added for performance October 19, 2023
+		// $schedule = $schedule->pushmerge( $availability_blocks ); // removed October 19, 2023
 
 		if ( $schedule->is_empty() ) {
 			return;

@@ -110,19 +110,11 @@ abstract class SSA_Db {
 			} else {
 
 				if( ! empty( $args['start_date_min'] ) ) {
-
-					$start = date( 'Y-m-d H:i:s', strtotime( $args['start_date_min'] ) );
-
-					$where .= " AND `start_date` >= '{$args["start_date_min"]}'";
-
+					$where .=  $wpdb->prepare( " AND `start_date` >= '" . '%s' . "' ", $args["start_date_min"] );
 				}
 
 				if( ! empty( $args['start_date_max'] ) ) {
-
-					$end = date( 'Y-m-d H:i:s', strtotime( $args['start_date_max'] ) );
-
-					$where .= " AND `start_date` <= '{$args["start_date_max"]}'";
-
+					$where .= $wpdb->prepare( " AND `start_date` <= '" . '%s' . "' ", $args["start_date_max"]);
 				}
 
 			}
@@ -144,19 +136,11 @@ abstract class SSA_Db {
 			} else {
 
 				if( ! empty( $args['end_date_min'] ) ) {
-
-					$start = date( 'Y-m-d H:i:s', strtotime( $args['end_date_min'] ) );
-
-					$where .= " AND `end_date` >= '{$args["end_date_min"]}'";
-
+					$where .=  $wpdb->prepare(  " AND `end_date` >= '" . '%s' . "' ", $args["end_date_min"] );
 				}
 
 				if( ! empty( $args['end_date_max'] ) ) {
-
-					$end = date( 'Y-m-d H:i:s', strtotime( $args['end_date_max'] ) );
-
-					$where .= " AND `end_date` <= '{$args["end_date_max"]}'";
-
+					$where .=  $wpdb->prepare( " AND `end_date` <= '" . '%s' . "' ", $args["end_date_max"] );
 				}
 
 			}
@@ -177,20 +161,12 @@ abstract class SSA_Db {
 
 			} else {
 
-				if( ! empty( $args['date_created_min'] ) ) {
-
-					$start = date( 'Y-m-d H:i:s', strtotime( $args['date_created_min'] ) );
-
-					$where .= " AND `date_created` >= '{$args["date_created_min"]}'";
-
+				if( ! empty( $args['date_created_min'] ) && false !== strtotime( $args['date_created_min'] ) ) {
+					$where .=  $wpdb->prepare( " AND `date_created` >= '" . '%s' . "' ", $args["date_created_min"] );
 				}
 
-				if( ! empty( $args['date_created_max'] ) ) {
-
-					$end = date( 'Y-m-d H:i:s', strtotime( $args['date_created_max'] ) );
-
-					$where .= " AND `date_created` <= '{$args["date_created_max"]}'";
-
+				if( ! empty( $args['date_created_max'] ) && false !== strtotime( $args['date_created_max'] ) ) {
+					$where .=  $wpdb->prepare( " AND `date_created` <= '" . '%s' . "' ", $args["date_created_max"] );
 				}
 
 			}

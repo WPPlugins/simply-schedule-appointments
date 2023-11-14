@@ -294,7 +294,13 @@ class SSA_Wp_Admin {
 			body.wp-admin.admin-bar.ssa-admin-app .wpsso-notice.notice,
 			#wpadminbar,
 			#adminmenumain,
-			#wpfooter,
+			body.ssa-admin-app.wp-admin.has-toolbar-notices #wpadminbar,
+			body.ssa-admin-app.wp-admin.is-fullscreen-mode.has-toolbar-notices #wpadminbar,
+			body.ssa-admin-app.wp-admin.is-wp-toolbar-disabled.has-toolbar-notices #wpadminbar,
+			body.ssa-admin-app.wp-admin.woocommerce-embed-page.has-toolbar-notices #wpadminbar,
+			#wpfooter {
+				display: none !important;
+			}
 			.hidden {
 				display: none;
 			}

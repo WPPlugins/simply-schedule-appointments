@@ -690,7 +690,7 @@ class SSA_Revision_Model extends SSA_Db_Model {
 			'notification_with_duration' => 'Notification Scheduled',
 			'reminder' => 'Notification Scheduled',
 			'notification_sent' => 'Notification Sent',
-			'notification_not_sent' => 'Notification not Sent',
+			'notification_not_sent' => 'Notification Not Sent',
 			'publish' => 'Appointment Type Created',
 			'delete' => 'Appointment Type Deleted',
 			'recover' => 'Appointment Type Recovered',
@@ -716,7 +716,9 @@ class SSA_Revision_Model extends SSA_Db_Model {
 			'staff_changed' => 'Team Members Changed',
 			'staff_ids_changed' => 'Team Members Staff Changed',
 			'staff_capacity_changed' => 'Staff Capacity Changed',
-			'has_max_capacity_changed' => 'Max Capacity Changed'
+			'has_max_capacity_changed' => 'Max Capacity Changed',
+			'reminder_sent' => 'Notification Sent',
+			'reminder_not_sent'=>'Notification Not Sent'
 		);
 
 		// Update the array below whenever needed
@@ -853,7 +855,7 @@ class SSA_Revision_Model extends SSA_Db_Model {
 			case 'notification_with_duration':
 				return 'The notification was scheduled to be sent on {{ notification_date }} at {{ notification_time }} to inform the {{ recipient_type }} that an {{ action_noun }} has been {{ action_verb }}.';
 			case 'reminder':
-				return 'The notification was scheduled to be sent on {{ notification_date }} at {{ notification_time }} to remind the {{ recipient_type }} about their appointment.';
+				return 'The notification was scheduled to be sent on {{ notification_date }} at {{ notification_time }} to remind the {{ recipient_type }} about the appointment.';
 			case 'notification_sent':
 				return 'The notification was sent by {{ notification_type }} to inform the {{ recipient_type }} that an {{ action_noun }} has been {{ action_verb }}.';
 			case 'notification_not_sent':
@@ -910,6 +912,10 @@ class SSA_Revision_Model extends SSA_Db_Model {
 				return '{{ user }} changed the team members staff capacity';
 			case 'has_max_capacity_changed':
 				return '{{ user }} switched the maximum capacity option ';
+			case 'reminder_sent':
+				return 'The notification was sent to remind the {{ recipient_type }} about the appointment';
+			case 'reminder_not_sent':
+				return 'The notification by {{ notification_type }} to remind the {{ recipient_type }} about the appointment could not be sent';
 			default:
 				return '{{ user }} changed the appointment status to {{ action }}';
 		}
@@ -943,12 +949,21 @@ class SSA_Revision_Model extends SSA_Db_Model {
 	public function insert_revision_on_notification_sent( $appointment_id, $response, $action_noun, $action_verb, $recipient_type,$notification_type,$data_after, $data_before) {
 		if ($response === true){
 			$res = 'success';
-			$action = 'notification_sent';
+			if($action_noun == 'appointment_start'){
+				$action = 'reminder_sent';
+			}
+			else{
+			$action = 'notification_sent';}
 		}
 		else{
 			$res = 'failure';
+			if($action_noun == 'appointment_start'){
+				$action = 'reminder_not_sent';
+			}
+			else{
 			$action = 'notification_not_sent';
 		}
+	}
 		// Insert revision for notification sent
 		$params = array(
 			'result'            => $res,

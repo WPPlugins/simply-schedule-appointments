@@ -77,6 +77,14 @@ class SSA_Period {
 		return $ssa_period;
 	}
 
+	public static function extend_buffered_period_by_one_week_on_each_side( Period $buffered_period ) {
+		$extended_buffered_period = new Period(
+			$buffered_period->getStartDate()->sub( new DateInterval( 'P1W' ) ),
+			$buffered_period->getEndDate()->add( new DateInterval( 'P1W' ) )
+		);
+		return $extended_buffered_period;
+	}
+
 	/**
 	 * Initiate our hooks.
 	 *

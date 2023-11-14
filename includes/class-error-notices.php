@@ -342,11 +342,32 @@ class SSA_Error_Notices {
 				'link'			=> 'https://dashboard.stripe.com/account/webhooks/',
 				'link_message' 	=> 'Go to Stripe Webhook Settings',
 				'callback'	=> 'check_for_stripe_if_enabled'
+			),
+			'stripe_test_mode_active'	=> array(
+				'id'			=> 'stripe_test_mode_active',
+				'type'			=> 'warning',
+				'priority' 		=> 10,
+				'message'		=> __( 'Stripe is in test mode! Remember to switch to live mode when ready to receive payments.' ),
+				'link'			=>  '/ssa/settings/payments/stripe',
+				'link_message' 	=> 'Go to Stripe Settings',
+				'callback'	=> 'confirm_stripe_live_mode_active'
 			)
 		);
 	}
 
+	public function confirm_stripe_live_mode_active( $id = '' ) {
+		if ( empty( $id ) ) {
+			return;
+		}
 
+		if( ! class_exists( 'SSA_Stripe' ) || ! $this->plugin->settings_installed->is_enabled( 'stripe' ) ) {
+			$this->delete_error_notice( $id );
+		}
+		
+		$stripe_settings = $this->plugin->stripe_settings->get();
+		
+	}
+	
 	public function check_for_stripe_if_enabled( $id = '' ) {
 		if ( empty( $id ) ) {
 			return;

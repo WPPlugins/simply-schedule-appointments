@@ -1458,6 +1458,8 @@
           'label' => __( 'Group event or individual?', 'simply-schedule-appointments' ),
           'help' => __( 'Should multiple bookings at the same time be treated as a single group appointment or separate individual appointments?', 'simply-schedule-appointments' ),
           'help_staff' => __( 'Individual means 1 booking per team member per time. Group means multiple bookings per team member.', 'simply-schedule-appointments' ),
+          'help_resources' => __( 'Individual means 1 booking per unique resource per time. Group means multiple bookings per unique resource.', 'simply-schedule-appointments' ),
+          'help_staff_resources' => __( 'Individual means 1 booking per unique resource and team member per time. Group means multiple bookings per unique resource and team member.', 'simply-schedule-appointments' ),
         ),
         'has_max_capacity' => 
         array (
@@ -1468,6 +1470,16 @@
         array (
           'label' => __( 'Capacity', 'simply-schedule-appointments' ),
           'help' => __( 'How many people per team member can attend a group event?', 'simply-schedule-appointments' ),
+        ),
+        'resources_capacity' => 
+        array (
+          'label' => __( 'Capacity', 'simply-schedule-appointments' ),
+          'help' => __( 'How many people per unique resource can attend a group event?', 'simply-schedule-appointments' ),
+        ),
+        'resources_staff_capacity' => 
+        array (
+          'label' => __( 'Capacity', 'simply-schedule-appointments' ),
+          'help' => __( 'How many people per unique resource and team member can attend a group event?', 'simply-schedule-appointments' ),
         ),
       ),
       'capacityTypeOptions' => 
@@ -2040,6 +2052,7 @@
     'os' => __( 'Operating system', 'simply-schedule-appointments' ),
     'php_version' => __( 'PHP version', 'simply-schedule-appointments' ),
     'php_timezone' => __( 'PHP default timezone', 'simply-schedule-appointments' ),
+    'support_pin' => __( 'SSA support pin', 'simply-schedule-appointments' ),
     'ssa_license' => __( 'License Status', 'simply-schedule-appointments' ),
     'scheduled_events' => __( 'Scheduled events', 'simply-schedule-appointments' ),
     'screenResolution' => __( 'Screen resolution', 'simply-schedule-appointments' ),
@@ -2153,6 +2166,8 @@
       'staff_ids_changed' => __( 'Team Members Staff Changed', 'simply-schedule-appointments' ),
       'staff_capacity_changed' => __( 'Staff Capacity Changed', 'simply-schedule-appointments' ),
       'has_max_capacity_changed' => __( 'Maximum Capacity Changed', 'simply-schedule-appointments' ),
+      'reminder_sent' => __( 'Notification Sent', 'simply-schedule-appointments' ),
+      'reminder_not_sent' => __( 'Notification Not Sent', 'simply-schedule-appointments' ),
     ),
   ),
 );

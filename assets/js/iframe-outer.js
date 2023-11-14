@@ -1478,8 +1478,7 @@ var ssaInitIframeResizer = function() {
 		checkOrigin: false,
 		warningTimeout: 20000,
 		onResized: ssaDebouncedScroll,
-		onScroll: false,
-		minHeight:'400px',
+		onScroll: false
 	}
 
 	iFrameResize(ssaIframeSettings, '.ssa_booking_iframe')
@@ -1549,21 +1548,51 @@ function ssaHandleScroll(e) {
 		return;
 	}
 
-	// Is at least the top 50 pixels of the booking form visible?
 	var rect = e.iframe.getBoundingClientRect();
 	var windowHeight = window.innerHeight || document.documentElement.clientHeight;
-	var isInViewport = rect.top >= 0 &&
-		rect.left >= 0 &&
-		rect.top + 50 <= windowHeight;
 
-	// If the iframe is taller than the window, scroll to top, otherwise, center on screen
-	var scrollBlock = rect.height > windowHeight ? 'start' : 'center';
+	// is in viewPort 
+	var isInViewport = rect.bottom >= 0 && 
+						rect.right >= 0 && 
+						rect.top <= (window.innerHeight) && 
+						rect.left <= (window.innerWidth);
 
-	if (!isInViewport && iframeInteraction) {
+	// is top of the iframe visible
+	var isTopVisible = rect.top >= 0 && rect.top <= windowHeight;
+
+	// is bottom of the iframe visible
+	var isBottomVisible = rect.bottom >= 0 && rect.bottom <= windowHeight;
+
+	if ( !isInViewport ) {
+		return;
+	}
+
+	if ( !iframeInteraction ) {
+		return;
+	}
+
+	if ( rect.height > windowHeight ) {
+		// top of the iframe is visible, scroll to the top of the iframe, 
+		if ( isTopVisible ) {
+			e.iframe.scrollIntoView({
+				behavior: 'smooth',
+				block: 'start'
+			});
+
+		// if the bottom of the iframe is visible, scroll to the bottom of the iframe
+		} else if ( isBottomVisible ) {
+			e.iframe.scrollIntoView({
+				behavior: 'smooth',
+				block: 'end'
+			});
+		}
+	} else {
+		// if the iframe is smaller than the viewport, scroll to the center of the iframe
 		e.iframe.scrollIntoView({
 			behavior: 'smooth',
-			block: scrollBlock
+			block: 'center'
 		});
+		return;
 	}
 }
 

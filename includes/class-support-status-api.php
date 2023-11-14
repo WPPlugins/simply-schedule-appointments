@@ -188,6 +188,7 @@ class SSA_Support_Status_Api extends WP_REST_Controller {
 
 	public function create_support_ticket( $request ) {
 		$params = $request->get_params();
+		$debug_logs_hash = SSA_Debug::get_site_unique_hash_for_debug_logs();
 		if ( ! empty( $params['include_active_plugins'] ) ) {
 			$params['active_plugins'] = array();
 			$active_plugins = get_option( 'active_plugins' );
@@ -202,7 +203,7 @@ class SSA_Support_Status_Api extends WP_REST_Controller {
 		}
 
 		if ( ! empty( $params['include_settings'] ) ) {
-			$params['site_hash_for_debug_logs'] = SSA_Debug::get_site_unique_hash_for_debug_logs();
+			$params['site_hash_for_debug_logs'] = $debug_logs_hash;
 			unset( $params['include_settings'] );
 		}
 
@@ -216,12 +217,14 @@ class SSA_Support_Status_Api extends WP_REST_Controller {
 		
 		$response_code = wp_remote_retrieve_response_code($response);
 		if( $response_code > 299 || $response_code < 200 ) {
-			return new WP_Error( 'failed_submission', __( 'Your support ticket failed to be sent, please send details to support@ssaplugin.com',  'simply-schedule-appointments' ) );
+			ssa_debug_log( "Failed to submit support ticket - invalid response code - response: " .print_r ( $response, true), 100 ); //phpcs:ignore
+			return new WP_Error( 'failed_submission', __( 'Your support ticket failed to be sent, please send details to support@ssaplugin.com',  'simply-schedule-appointments' ), $debug_logs_hash );
 		}
 		
 		$response = wp_remote_retrieve_body( $response );
 		if ( empty( $response ) ) {
-			return new WP_Error( 'empty_response', __( 'No response', 'simply-schedule-appointments' ) );
+			ssa_debug_log( "Failed to submit support ticket - response empty - response: " .print_r ( $response, true), 100 ); //phpcs:ignore
+			return new WP_Error( 'empty_response', __( 'No response', 'simply-schedule-appointments' ), $debug_logs_hash );
 		}
 		$response = json_decode( $response, true );
 		if ( ! is_array( $response ) ) {
@@ -229,7 +232,8 @@ class SSA_Support_Status_Api extends WP_REST_Controller {
 		}
 
 		if ($response['status'] != 'success' ) {
-			return new WP_Error( 'failed_submission', __( 'Your support ticket failed to be sent, please send details to support@ssaplugin.com', 'simply-schedule-appointments' ) );
+			ssa_debug_log( "Failed to submit support ticket - status != success - response: " .print_r ( $response, true), 100 ); //phpcs:ignore
+			return new WP_Error( 'failed_submission', __( 'Your support ticket failed to be sent, please send details to support@ssaplugin.com', 'simply-schedule-appointments' ), $debug_logs_hash );
 		}
 
 		return $response;

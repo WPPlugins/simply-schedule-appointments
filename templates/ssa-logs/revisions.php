@@ -34,9 +34,9 @@ th {
 		<table>
 			<thead>
 					<tr>
-            <?php foreach (array_keys($revisions[0]) as $header): ?>
-                <th <?php if (strtolower($header) == "stack_trace") echo 'style="min-width: 80em;"'; ?> >
-                  <?php echo htmlspecialchars(ucwords(str_replace('_', ' ', $header))); ?>
+            <?php foreach (array_keys($revisions[0]) as $key => $header): ?>
+                <th <?php if (strtolower($header) == "stack_trace") echo 'style="min-width: 150em;"'; ?> >
+                  <?php echo htmlspecialchars($header); ?>
                 </th>
             <?php endforeach; ?>
 					</tr>
@@ -44,10 +44,21 @@ th {
 			<tbody>
 					<?php foreach ($revisions as $item): ?>
 					<tr>
-							<?php foreach ($item as $value): ?>
+							<?php foreach ($item as $key => $value): ?>
 									<td>
 										<?php 
-											if (is_array($value)) {
+											if($key == 'stack_trace'){
+												$lines = explode('#', json_encode($value));
+												$formattedOutput = "";
+
+												foreach ($lines as $line) {
+														if (trim($line) != '') {
+																$formattedOutput .= "#" . $line . "\n";
+														}
+												}
+
+												echo nl2br($formattedOutput);
+											} else if (is_array($value)) {
 													echo htmlspecialchars(json_encode($value));
 											} else {
 													echo htmlspecialchars($value);

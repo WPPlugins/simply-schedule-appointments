@@ -20,6 +20,7 @@ abstract class TD_Async_Action_Model extends TD_DB_Model {
 	}
 
 	public function date_filter_where_conditions( $where, $args ) {
+		global $wpdb;
 		if ( !empty( $args['action'] ) ) {
 			$where .= ' AND action="'.sanitize_text_field( $args['action'] ).'"';
 		}
@@ -32,18 +33,18 @@ abstract class TD_Async_Action_Model extends TD_DB_Model {
 					if ( $args['date_queued'] == '0000-00-00 00:00:00' ) {
 						$where .= " AND (`date_queued` = \"".$args['date_queued']."\" OR `date_queued` IS NULL ) ";
 					} else {
-						$where .= " AND `date_queued` = \"".$args['date_queued']."\" ";
+						$where .= $wpdb->prepare( " AND `date_queued` = '" . '%s' . "' ", $args['date_queued'] );
 					}
 				}
 
 			} else {
 
 				if( ! empty( $args['date_queued_min'] ) ) {
-					$where .= " AND `date_queued` >= '{$args["date_queued_min"]}'";
+					$where .= $wpdb->prepare( " AND `date_queued` >= '" . '%s' . "' ", $args["date_queued_min"] );
 				}
 
 				if( ! empty( $args['date_queued_max'] ) ) {
-					$where .= " AND `date_queued` <= '{$args["date_queued_max"]}'";
+					$where .= $wpdb->prepare( " AND `date_queued` <= '" . '%s' . "' ", $args["date_queued_max"]);
 				}
 
 			}
@@ -57,7 +58,7 @@ abstract class TD_Async_Action_Model extends TD_DB_Model {
 					if ( $args['date_processed'] == '0000-00-00 00:00:00' ) {
 						$where .= " AND (`date_processed` = \"".$args['date_processed']."\" OR `date_processed` IS NULL ) ";
 					} else {
-						$where .= " AND `date_processed` = \"".$args['date_processed']."\" ";
+						$where .= $wpdb->prepare( " AND `date_processed` = '" . '%s' . "' ", $args['date_processed'] );
 					}
 				}
 
@@ -66,11 +67,11 @@ abstract class TD_Async_Action_Model extends TD_DB_Model {
 			} else {
 
 				if( ! empty( $args['date_processed_min'] ) ) {
-					$where .= " AND `date_processed` >= '{$args["date_processed_min"]}'";
+					$where .= $wpdb->prepare( " AND `date_processed` >= '" . '%s' . "' ", $args["date_processed_min"] );
 				}
 
 				if( ! empty( $args['date_processed_max'] ) ) {
-					$where .= " AND `date_processed` <= '{$args["date_processed_max"]}'";
+					$where .= $wpdb->prepare( " AND `date_processed` <= '" . '%s' . "' ", $args["date_processed_max"] );
 				}
 
 			}
@@ -84,18 +85,18 @@ abstract class TD_Async_Action_Model extends TD_DB_Model {
 					if ( $args['date_completed'] == '0000-00-00 00:00:00' ) {
 						$where .= " AND (`date_completed` = \"".$args['date_completed']."\" OR `date_completed` IS NULL ) ";
 					} else {
-						$where .= " AND `date_completed` = \"".$args['date_completed']."\" ";
+						$where .= $wpdb->prepare( " AND `date_completed` = '" . '%s' . "' ", $args['date_completed'] );
 					}
 				}
 
 			} else {
 
 				if( ! empty( $args['date_completed_min'] ) ) {
-					$where .= " AND `date_completed` >= '{$args["date_completed_min"]}'";
+					$where .= $wpdb->prepare( " AND `date_completed` >= '" . '%s' . "' ", $args["date_completed_min"] );
 				}
 
 				if( ! empty( $args['date_completed_max'] ) ) {
-					$where .= " AND `date_completed` <= '{$args["date_completed_max"]}'";
+					$where .= $wpdb->prepare( " AND `date_completed` <= '" . '%s' . "' ", $args["date_completed_max"] );
 				}
 
 			}

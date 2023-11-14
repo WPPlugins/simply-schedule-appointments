@@ -77,6 +77,11 @@ class SSA_Debug {
 			return;
 		}
 
+		if ( isset( $_GET['revisions_meta'] ) ) {
+			$this->display_ssa_revisions_meta_logs();
+			return;
+		}
+
 		$path = $this->plugin->support_status->get_log_file_path( 'debug' );
 		if ( file_exists( $path ) && is_readable( $path ) ) {
 			$content = file_get_contents( $path );
@@ -127,6 +132,46 @@ class SSA_Debug {
 
 		ob_start();
 		include $this->plugin->dir('templates/ssa-logs/revisions.php');
+		echo ob_get_clean();
+		exit;
+	}
+
+	public function display_ssa_revisions_meta_logs() {
+		$args = array();
+
+		if ( ! empty( $_GET['revision_id'] )) {
+			$args['revision_id'] = esc_attr( $_GET['revision_id'] );
+		}
+		if ( ! empty( $_GET['meta_key'] )) {
+			$args['meta_key'] = esc_attr( $_GET['meta_key'] );
+		}
+		if ( ! empty( $_GET['meta_value_before'] )) {
+			$args['meta_value_before'] = esc_attr( $_GET['meta_value_before'] );
+		}
+		if ( ! empty( $_GET['meta_value'] )) {
+			$args['meta_value'] = esc_attr( $_GET['meta_value'] );
+		}
+		if ( ! empty( $_GET['id'] )) {
+			$args['id'] = esc_attr( $_GET['id'] );
+		}
+
+		$args = array_merge( array(
+			'orderby' => 'id',
+			'order'   => 'DESC',
+			'number'	=> 100
+		), $args );
+
+		$revisions_meta = $this->plugin->revision_meta_model->query( $args );
+
+		if ( empty( $revisions_meta ) ) {
+			echo 'No revisions meta have been found';
+			exit;
+		}
+
+		$revisions_meta = array_reverse( $revisions_meta );	
+
+		ob_start();
+		include $this->plugin->dir('templates/ssa-logs/revisions-meta.php');
 		echo ob_get_clean();
 		exit;
 	}

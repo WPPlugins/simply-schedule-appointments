@@ -163,7 +163,7 @@ class SSA_Notifications {
 			$notification_time = $this->plugin->utils->get_datetime_as_local_datetime( $notification_time)->format( $time_format );
 			$notification_time = SSA_Utils::translate_formatted_date( $notification_time );
 			$duration = isset($notification['duration']) ? $notification['duration'] : 0;
-			$recipient = $notification['sent_to'][0];
+			$recipient = (! empty($notification['sent_to'][0])) ? $notification['sent_to'][0] : '' ;
 			if($recipient === '{{admin_email}}'){
 				$recipient_type = 'staff';
 			}else{
@@ -220,8 +220,13 @@ class SSA_Notifications {
 
 		if ( $appointment_object->status === 'canceled' ) {
 			// We shouldn't send notifications if the appointment was canceled after this action was queued
-			if (  $payload['action'] !== 'appointment_canceled') {
-				return false;  
+			if (  $payload['action'] !== 'appointment_canceled' ) {
+				if ( ! $appointment_object->is_group_parent() || $appointment_object->is_group_canceled() ) {
+					return false;  
+				} else if( in_array( '{{customer_email}}', $single_notification_settings['sent_to'] ) ) {
+					// this is a cancelled group parent, and this is not the staff email skip it
+					return false;
+				}
 			}
 			// unless this is specifically an "appointment_canceled" trigger, in which case we continue on...
 		}
@@ -386,12 +391,14 @@ class SSA_Notifications {
 								continue;
 							}
 							$recipients[$recipients_key][] = $address;
+							$recipient_variables[$recipients_key][] = $recipient_address;
 						}
 					} else {
 						if ( 'email' === $notification['type'] && ! is_email( $address ) ) {
 							continue;
 						}
 						$recipients[$recipients_key][] = $address;
+						$recipient_variables[$recipients_key][] = $recipient_address;
 					}
 				}
 			}
@@ -456,7 +463,7 @@ class SSA_Notifications {
 					'attachments' => $attachments,
 					'from_email' => $from_email,
 					'from_name' => $from_name,
-				), $notification, $notification_vars, $appointment_object, $recipient_type );
+				), $notification, $notification_vars, $appointment_object, $recipient_type, $recipient_variables );
 				
 				if ( empty( $email_args ) || empty( $email_args['sent_to'] ) ) {
 					return;

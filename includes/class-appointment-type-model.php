@@ -50,7 +50,8 @@ class SSA_Appointment_Type_Model extends SSA_Db_Model {
 		add_action( 'ssa/appointment_type/after_delete', array( $this, 'invalidate_appointment_type_cache'), 1000 );
 		add_filter( 'ssa/appointment_type/prepare_item_for_response', array( $this, 'set_default_attributes' ), 100);
 		
-		add_action(  'ssa/settings/staff/updated', array( $this, 'recheck_appointment_types_capacity' ), 10, 2 );
+		add_action( 'ssa/settings/staff/updated', array( $this, 'recheck_appointment_types_capacity_staff_toggled' ), 10, 2 );
+		add_action( 'ssa/settings/resources/updated', array( $this, 'recheck_appointment_types_capacity_resources_toggled' ), 10, 2 );
 		add_action( 'ssa/staff/after_update', array( $this, 'invalidate_appointment_type_cache'), 1000 );
 		add_action( 'ssa/staff/after_delete', array( $this, 'invalidate_appointment_type_cache'), 1000 );
 
@@ -64,22 +65,110 @@ class SSA_Appointment_Type_Model extends SSA_Db_Model {
 	}
 	
 	/**
-	 * resets capacity limits after staff feature is disabled
+	 * resets capacity limits after resource feature is disabled or enabled
 	 *
 	 */
-	public function recheck_appointment_types_capacity( $settings, $old_settings){
-		if ( !empty( $old_settings['enabled'] ) && empty( $settings['enabled'] ) ) {
+	public function recheck_appointment_types_capacity_resources_toggled( $settings, $old_settings){
+		$all_settings = $this->plugin->settings->get();
+
+		// Resources got disabled
+		if ( !empty( $old_settings['enabled'] ) && empty( $settings['enabled'] )) {
 			$appointment_types = $this->get_all_appointment_types();
 			foreach ( $appointment_types as $appointment_type ) {
-				if ( $appointment_type['capacity'] == 100000 ) {
+				// Check Staff is enabled and not empty and required for this appt type 
+				$appointment_type_staff_settings = $appointment_type['staff'];
+				if ( 
+					! empty( $all_settings['staff']['enabled'] ) && 
+					! empty( $appointment_type_staff_settings ) && 
+					! empty( $appointment_type_staff_settings['required'] ) 
+					) {
+					continue;
+				}
+
+				// Check is the capacity max for this appt type
+				if ( $appointment_type['capacity'] == SSA_Constants::CAPACITY_MAX) {
 					$appointment_type_update_data = array(
 						'capacity' => 1,
 					);
 					$this->update( $appointment_type['id'], $appointment_type_update_data );
 				}
 			}
+			return;
 		}
-		
+
+		// Resources got enabled 
+		if ( empty( $old_settings['enabled'] ) && !empty( $settings['enabled'] ) ) {
+			$appointment_types = $this->get_all_appointment_types();
+			foreach ( $appointment_types as $appointment_type ) {
+				// Check Resources not empty for this appt type
+				$appointment_type_resource_settings = $appointment_type['resources_settings'];
+				if ( empty( $appointment_type_resource_settings ) ) {
+					continue;
+				}
+
+				// Check capacity for appointment type
+				if ( $appointment_type['capacity'] == 1 ) {
+					$appointment_type_update_data = array(
+						'capacity' => SSA_Constants::CAPACITY_MAX,
+					);
+					$this->update( $appointment_type['id'], $appointment_type_update_data );
+				}
+			}
+		}
+	}
+
+	/**
+	 * resets capacity limits after staff feature is disabled or enabled
+	 *
+	 */
+	public function recheck_appointment_types_capacity_staff_toggled( $settings, $old_settings){
+		$all_settings = $this->plugin->settings->get();
+
+		// Staff got disabled
+		if ( !empty( $old_settings['enabled'] ) && empty( $settings['enabled'] ) ) {
+			$appointment_types = $this->get_all_appointment_types();
+			foreach ( $appointment_types as $appointment_type ) {
+				$appointment_type_resource_settings = $appointment_type['resources_settings'];
+				// Check Resources is enabled and not empty for this appt type
+				if ( ! empty( $all_settings['resources']['enabled'] ) && ! empty( $appointment_type_resource_settings ) ) {
+					continue;
+				}
+
+				// Check is the capacity max for this appt type
+				if ( $appointment_type['capacity'] == SSA_Constants::CAPACITY_MAX) {
+					$appointment_type_update_data = array(
+						'capacity' => 1,
+					);
+					$this->update( $appointment_type['id'], $appointment_type_update_data );
+				}
+			}
+			return;
+		}
+
+		// Staff got enabled 
+		if ( empty( $old_settings['enabled'] ) && !empty( $settings['enabled'] ) ) {
+			$appointment_types = $this->get_all_appointment_types();
+			foreach ( $appointment_types as $appointment_type ) {
+				// Check Staff not empty for this appt type and required
+				$appointment_type_staff_settings = $appointment_type['staff'];
+				
+				if ( empty( $appointment_type_staff_settings ) ) {
+					continue;
+				}
+
+				if( empty( $appointment_type_staff_settings['required'] ) ) {
+					continue;
+				}
+
+				// Check capacity for appointment type
+				if ( $appointment_type['capacity'] == 1 ) {
+					$appointment_type_update_data = array(
+						'capacity' => SSA_Constants::CAPACITY_MAX,
+					);
+					$this->update( $appointment_type['id'], $appointment_type_update_data );
+				}
+			}
+		}
 	}
 	
 	public function set_default_attributes( $item )
@@ -711,7 +800,7 @@ class SSA_Appointment_Type_Model extends SSA_Db_Model {
 				'has_sms' => array(
 					'name' => 'has_sms',
 
-					'get_function' => array( $this->plugin->sms, 'has_phone_number_for_appointment_type_id' ),
+					'get_function' => array( $this->plugin->sms, 'has_sms_for_appointment_type_id' ),
 					'get_input_path' => $this->primary_key,
 
 					// Deprecated, expecting php values only

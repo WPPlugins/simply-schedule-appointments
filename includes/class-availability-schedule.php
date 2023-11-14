@@ -199,10 +199,14 @@ class SSA_Availability_Schedule implements Countable, Iterator {
 			$compare = array( $this, 'sort_by_start_date' );
 		}
 		$blocks = $this->blocks;
-		usort($blocks, $compare);
-		if ($blocks === $this->blocks) {
-			$this->is_sorted = true;
-			return $this;
+		$start_dates = array();
+		foreach ( $blocks as $key => $block ) {
+			$start_dates[$key] = $block->get_period()->getStartDate()->format( 'Y-m-d H:i:s' );
+		}
+		asort( $start_dates );
+		$blocks = array();
+		foreach( $start_dates as $key => $value ) {
+			$blocks[] = $this->blocks[$key];
 		}
 
 		$new_instance = $this->set_blocks( $blocks, true );

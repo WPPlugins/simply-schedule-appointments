@@ -168,6 +168,10 @@ class SSA_Block_Booking {
 						'value' => 'cardGrid',
 						'label' => __('Grid', 'simply-schedule-appointments'),
 					),
+					array(
+						'value' => 'cardColumns',
+						'label' => __('Two Columns', 'simply-schedule-appointments'),
+					),
 				);
 				wp_localize_script( 'ssa-booking-block-js', 'ssaAppointmentTypesViewOptions', $appointment_types_views_options );
 			}

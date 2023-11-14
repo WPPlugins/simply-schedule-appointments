@@ -28,14 +28,7 @@ class TD_Health_Check_Site_Status {
 		global $wpdb;
 
 		if ( method_exists( $wpdb, 'db_version' ) ) {
-			if ( $wpdb->use_mysqli ) {
-				// phpcs:ignore WordPress.DB.RestrictedFunctions.mysql_mysqli_get_server_info
-				$mysql_server_type = mysqli_get_server_info( $wpdb->dbh );
-			} else {
-				// phpcs:ignore WordPress.DB.RestrictedFunctions.mysql_mysql_get_server_info
-				$mysql_server_type = mysql_get_server_info( $wpdb->dbh ); // phpcs:ignore
-			}
-
+			$mysql_server_type = $wpdb->db_server_info();
 			$this->mysql_server_version = $wpdb->get_var( 'SELECT VERSION()' );
 		}
 

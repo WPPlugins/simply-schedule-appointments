@@ -1102,20 +1102,12 @@ abstract class TD_DB_Model extends TD_API_Model {
 
 			} else {
 
-				if( ! empty( $args['date_created_min'] ) ) {
-
-					$start = gmdate( 'Y-m-d H:i:s', strtotime( $args['date_created_min'] ) );
-
-					$where .= " AND `date_created` >= '{$args["date_created_min"]}'";
-
+				if( ! empty( $args['date_created_min'] ) && false !== strtotime( $args['date_created_min'] ) ) {
+					$where .= $wpdb->prepare( " AND `date_created` >= '" . '%s' . "' ", $args["date_created_min"] );
 				}
 
-				if( ! empty( $args['date_created_max'] ) ) {
-
-					$end = gmdate( 'Y-m-d H:i:s', strtotime( $args['date_created_max'] ) );
-
-					$where .= " AND `date_created` <= '{$args["date_created_max"]}'";
-
+				if( ! empty( $args['date_created_max'] ) && false !== strtotime( $args['date_created_max'] ) ) {
+					$where .= $wpdb->prepare( " AND `date_created` <= '" . '%s' . "' ", $args["date_created_max"] );
 				}
 
 			}

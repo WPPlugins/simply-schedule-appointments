@@ -136,16 +136,16 @@ abstract class SSA_Db_Model extends TD_DB_Model {
 
 		if ( !empty( $this->schema['start_date'] ) ) {		
 			// Customers created for a specific date or in a date range
-			if( ! empty( $args['start_date'] ) ) {
+			if( ! empty( $args['start_date'] ) && false !== strtotime( $args['start_date'] ) ) {
 				$where .= $wpdb->prepare( " AND `start_date` = '" . '%s' . "' ", $args['start_date'] );
 			} else {
 
-				if( ! empty( $args['start_date_min'] ) ) {
-					$where .= " AND `start_date` >= '{$args["start_date_min"]}'";
+				if( ! empty( $args['start_date_min'] ) && false !== strtotime( $args['start_date_min'] )) {
+					$where .= $wpdb->prepare( " AND `start_date` >= '" . '%s' . "' ", $args['start_date_min'] );
 				}
 
-				if( ! empty( $args['start_date_max'] ) ) {
-					$where .= " AND `start_date` <= '{$args["start_date_max"]}'";
+				if( ! empty( $args['start_date_max'] ) && false !== strtotime( $args['start_date_max'] ) ) {
+					$where .= $wpdb->prepare( " AND `start_date` <= '" . '%s' . "' ", $args["start_date_max"] );
 				}
 
 			}
@@ -157,12 +157,12 @@ abstract class SSA_Db_Model extends TD_DB_Model {
 				$where .= $wpdb->prepare( " AND `end_date` = '" . '%s' . "' ", $args['end_date'] );
 			} else {
 
-				if( ! empty( $args['end_date_min'] ) ) {
-					$where .= " AND `end_date` >= '{$args["end_date_min"]}'";
+				if( ! empty( $args['end_date_min'] ) && false !== strtotime( $args['end_date_min'] ) ) {
+					$where .= $wpdb->prepare( " AND `end_date` >= '" . '%s' . "' ",$args["end_date_min"] );
 				}
 
-				if( ! empty( $args['end_date_max'] ) ) {
-					$where .= " AND `end_date` <= '{$args["end_date_max"]}'";
+				if( ! empty( $args['end_date_max'] ) && false !== strtotime( $args['end_date_max'] ) ) {
+					$where .= $wpdb->prepare( " AND `end_date` <= '" . '%s' . "' ", $args["end_date_max"] );
 				}
 
 			}
@@ -175,11 +175,11 @@ abstract class SSA_Db_Model extends TD_DB_Model {
 			} else {
 
 				if( ! empty( $args['date_created_min'] ) ) {
-					$where .= " AND `date_created` >= '{$args["date_created_min"]}'";
+					$where .= $wpdb->prepare( " AND `date_created` >= '" . '%s' . "' ",$args["date_created_min"] );
 				}
 
 				if( ! empty( $args['date_created_max'] ) ) {
-					$where .= " AND `date_created` <= '{$args["date_created_max"]}'";
+					$where .= $wpdb->prepare( " AND `date_created` <= '" . '%s' . "' ", $args["date_created_max"] );
 				}
 
 			}
@@ -201,11 +201,11 @@ abstract class SSA_Db_Model extends TD_DB_Model {
 			} else {
 
 				if( ! empty( $args['date_modified_min'] ) ) {
-					$where .= " AND `date_modified` >= '{$args["date_modified_min"]}'";
+					$where .= $wpdb->prepare( " AND `date_modified` >= '" . '%s' . "' ", $args["date_modified_min"] );
 				}
 
 				if( ! empty( $args['date_modified_max'] ) ) {
-					$where .= " AND `date_modified` <= '{$args["date_modified_max"]}'";
+					$where .= $wpdb->prepare( " AND `date_modified` <= '" . '%s' . "' " , $args["date_modified_max"] );
 				}
 
 			}
