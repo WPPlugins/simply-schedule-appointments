@@ -47,6 +47,7 @@ class SSA_Hooks {
 		// maybe do_action( 'ssa/appointment/customer_information_edited' );
 		add_action( 'ssa/appointment/after_update', array( $this, 'maybe_do_appointment_customer_information_edited_hook' ), 10, 4 );
 		add_action( 'ssa/appointment/after_update', array( $this, 'maybe_do_appointment_edited_hook' ), 10, 4 );
+		add_action( 'ssa/appointment/after_update', array( $this, 'maybe_do_appointment_rescheduled_hook' ), 10, 4 );
 		add_action( 'ssa/appointment/after_update', array( $this, 'maybe_do_appointment_abandoned_hook' ), 10, 4 );
 
 		// maybe do_action( 'ssa/appointment/canceled' );
@@ -126,8 +127,6 @@ class SSA_Hooks {
 			'author_id' => '',
 			'customer_id' => '',
 			'customer_information' => '',
-			'start_date' => '',
-			'end_date' => '',
 			'title' => '',
 			'description' => '',
 			'payment_received' => '',
@@ -150,6 +149,22 @@ class SSA_Hooks {
 		}
 
 		do_action( 'ssa/appointment/edited', $appointment_id, $data_after, $data_before, $response );
+	}
+	public function maybe_do_appointment_rescheduled_hook( $appointment_id, $data_after, $data_before, $response ) {
+		
+		if ( 'booked' !== $data_before['status'] ) {
+			return; // Bail if the appointment has never been confirmed
+		}
+		
+		if ( ! isset( $data_after['start_date'] ) ) {
+			return;
+		}
+		
+		if( $data_before['start_date'] === $data_after['start_date'] ){
+			return; // here we only fire the hook if the selected time slot was changed
+		}
+		
+		do_action('ssa/appointment/rescheduled', $appointment_id, $data_after, $data_before, $response );
 	}
 
 	public function maybe_do_appointment_canceled_hook( $appointment_id, $data_after, $data_before, $response ) {
@@ -174,7 +189,12 @@ class SSA_Hooks {
 		}
 
 		if ( ! SSA_Appointment_Model::is_a_reserved_status( $data_before['status'] ) ) {
-			return; // Since status before should be either pending_payment or pending_form
+			if ( "abandoned" === $data_after['status'] ) {
+				// something is wrong, we should never get here
+				// allow the hook to fire, so we get a revision of what happened
+			} else {
+				return; // Since status before should be either pending_payment or pending_form
+			}
 		}
 		
 		if ( ! SSA_Appointment_Model::is_an_abandoned_status( $data_after['status'] ) ) {

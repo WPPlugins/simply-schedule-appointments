@@ -172,6 +172,32 @@ abstract class SSA_Db {
 			}
 		}
 
+		if ( !empty( $this->schema['date_completed'] ) ) {		
+			// Action completed at a specific date or in a date range
+			if( ! empty( $args['date_completed'] ) ) {
+
+				if( !is_array( $args['date_completed'] ) ) {
+
+					$year  = date( 'Y', strtotime( $args['date_completed'] ) );
+					$month = date( 'm', strtotime( $args['date_completed'] ) );
+					$day   = date( 'd', strtotime( $args['date_completed'] ) );
+
+					$where .= " AND $year = YEAR ( date_completed ) AND $month = MONTH ( date_completed ) AND $day = DAY ( date_completed )";
+				}
+
+			} else {
+
+				if( ! empty( $args['date_completed_min'] ) && false !== strtotime( $args['date_completed_min'] ) ) {
+					$where .=  $wpdb->prepare( " AND `date_completed` >= '" . '%s' . "' ", $args["date_completed_min"] );
+				}
+
+				if( ! empty( $args['date_completed_max'] ) && false !== strtotime( $args['date_completed_max'] ) ) {
+					$where .=  $wpdb->prepare( " AND `date_completed` <= '" . '%s' . "' ", $args["date_completed_max"] );
+				}
+
+			}
+		}
+
 		return $where;
 	}
 

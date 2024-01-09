@@ -47,6 +47,8 @@ class SSA_Templates {
 		add_filter( 'ssa/templates/get_template_vars', array( $this, 'add_appointment_template_vars' ), 5, 2 );
 		add_filter( 'ssa/templates/get_template_vars', array( $this, 'add_appointment_calendar_link_vars' ), 5, 2 );
 		add_filter( 'ssa/templates/get_template_vars', array( $this, 'add_example_appointment_type_template_vars' ), 5, 2 );
+		add_filter( 'ssa/templates/get_template_vars', array( $this, 'ssa_get_tec_vars' ), 10, 2 );
+	
 	}
 
 	public function get_template_vars( $template, $vars = array() ) {
@@ -573,4 +575,76 @@ class SSA_Templates {
 	}
 
 
+function ssa_get_tec_vars( $vars, $template ) {
+
+	if ( empty( $vars['booking_post_id'] ) ) {
+		return $vars;
+	}
+
+	if ( ! function_exists( 'tribe_get_venue_object' ) ) {
+		return $vars;
+
+	}
+
+	if ( ! function_exists( 'tribe_get_organizer_object' ) ) {
+		return $vars;
+	
+	}
+	
+	$event_id = $vars['booking_post_id'];
+
+	// Add Venue Information
+
+	$venue_object = tribe_get_venue_object($event_id);
+	$venue_id = get_post_meta($event_id, '_EventVenueID', true);
+
+	if (!empty($venue_id)) {
+		$venue_post = get_post($venue_id);
+        $venue_information = array(
+            'name'    => !empty( $venue_post->post_title ) ? $venue_post->post_title : null,
+            'address' => !empty( $venue_object->address ) ? $venue_object->address : null,
+            'city'    => !empty( $venue_object->city ) ? $venue_object->city : null,
+            'state'   => !empty( $venue_object->state ) ? $venue_object->state : null,
+            'province'   => !empty( $venue_object->province ) ? $venue_object->province : null,
+            'zip'     => !empty( $venue_object->zip ) ? $venue_object->zip : null,
+        );
+
+		$vars['TEC']['venue'] = $venue_information;
+
+	}
+	
+	// Add Organizer Information
+
+	$organizer_object = tribe_get_organizer_object($event_id);
+	$organizer_id = get_post_meta($event_id, '_EventOrganizerID', true);
+
+	if (!empty($organizer_id)) {
+
+		$organizer_post = get_post($organizer_id);
+        $organizer_information = array(
+            'name'    => !empty( $organizer_post->post_title ) ? $organizer_post->post_title : null,
+            'phone'   => !empty( $organizer_object->phone ) ? $organizer_object->phone : null,
+            'email'   => !empty( $organizer_object->email ) ? $organizer_object->email : null,
+            'website' => !empty( $organizer_object->website ) ? $organizer_object->website : null,
+        );
+		
+		$vars['TEC']['organizer'] = $organizer_information;
+		
+		}
+
+	// Add Categories for the event
+
+	$event_categories = get_the_terms( $event_id, 'tribe_events_cat' ); 
+
+    if ( ! empty( $event_categories ) && ! is_wp_error( $event_categories ) ) {
+        $tec_categories= [];
+        foreach ( $event_categories as $index => $category ) {
+            $tec_categories[$index] = $category->name;
+        }
+        $vars['TEC']['categories'] = $tec_categories;
+    }
+
+	return $vars;
+
+}
 }

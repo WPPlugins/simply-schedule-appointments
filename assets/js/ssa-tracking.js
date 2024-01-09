@@ -46,6 +46,9 @@
 		// Include the value if this is a success message and there's a price
 		var includeValue = pageData.action === 'bookingCompleted' && pageData.hasOwnProperty('value')
 
+		// Include the email
+		var includeEmail = pageData.action === 'bookingCompleted' && pageData.hasOwnProperty('sha256_email_address');
+
 		// Google Analytics
 		if (window.ga) {
 			window.ga('send', {
@@ -77,6 +80,9 @@
 			if (includeValue) {
 				obj.conversionValue = pageData.value.price
 				obj.currency = pageData.value.currency
+			}
+			if (includeEmail) {
+				obj.sha256_email_address = pageData.sha256_email_address
 			}
 			window.dataLayer.push(obj);
 		}

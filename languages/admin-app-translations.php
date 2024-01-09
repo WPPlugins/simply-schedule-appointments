@@ -65,6 +65,7 @@
     'errorDetails' => __( 'Show error details', 'simply-schedule-appointments' ),
     'appointmentLoading' => __( 'We were unable to load the appointments', 'simply-schedule-appointments' ),
     'appointmentTypeTitle' => __( 'Appointment type name is required', 'simply-schedule-appointments' ),
+    'cantFetchingHistory' => __( 'No history available.', 'simply-schedule-appointments' ),
     'troubleSaving' => __( 'We were unable to save your changes', 'simply-schedule-appointments' ),
     'cantDeleteType' => __( 'Unable to delete appointment type', 'simply-schedule-appointments' ),
     'cantDeleteStaff' => __( 'Unable to delete staff', 'simply-schedule-appointments' ),
@@ -201,7 +202,7 @@
     'businessTextBullets' => 
     array (
       'team' => __( 'Team Scheduling - Great for employees, contractors, and internal meetings', 'simply-schedule-appointments' ),
-      'resources' => __( 'Resource and Equipment booking (Coming soon)', 'simply-schedule-appointments' ),
+      'resources' => __( 'Resource and Equipment booking', 'simply-schedule-appointments' ),
       'locations' => __( 'Manage Multiple Locations', 'simply-schedule-appointments' ),
       'views' => __( 'Custom Booking Views', 'simply-schedule-appointments' ),
       'bonus' => __( 'BONUS - Free Zoom onboarding with our team', 'simply-schedule-appointments' ),
@@ -495,9 +496,9 @@
         'label' => __( 'Get the next beta (pre-release) version of SSA', 'simply-schedule-appointments' ),
         'help' => __( 'Warning: Beta releases can be unstable. Please only enable this if instructed by support.', 'simply-schedule-appointments' ),
       ),
-      'beta_gcal_mode' => 
+      'quick_connect_gcal_mode' => 
       array (
-        'label' => __( 'Quick Connect to Google Calendar', 'simply-schedule-appointments' ),
+        'label' => __( 'Connect to Google Calendar with SSA Quick Connect', 'simply-schedule-appointments' ),
         'help' => __( 'Connect your Google Calendar without creating your own Google Cloud Platform project. Requires an active plugin license.', 'simply-schedule-appointments' ),
       ),
       'beta_booking_app' => 
@@ -616,7 +617,9 @@
       'goButton' => __( 'Go Now', 'simply-schedule-appointments' ),
       'clientId' => __( 'Client ID', 'simply-schedule-appointments' ),
       'authorize' => __( 'Authorize', 'simply-schedule-appointments' ),
-      'cloudAuthorize' => __( 'Authorize with SSA Cloud', 'simply-schedule-appointments' ),
+      'googleAuthorize' => __( 'Sign in with Google', 'simply-schedule-appointments' ),
+      'quickConnectRequiresLicense' => __( 'SSA Quick Connect requires an active license.', 'simply-schedule-appointments' ),
+      'cloudAuthorize' => __( 'Authorize with SSA Quick Connect', 'simply-schedule-appointments' ),
       'saveAuthorize' => __( 'Save and Authorize', 'simply-schedule-appointments' ),
       'clientSecret' => __( 'Client Secret', 'simply-schedule-appointments' ),
       'loadingCalendars' => __( 'Getting your calendars', 'simply-schedule-appointments' ),
@@ -896,6 +899,18 @@
         'canceled_by_name' => __( 'The name of the user who canceled the appointment', 'simply-schedule-appointments' ),
         'rescheduling_note' => __( 'An optional note added when rescheduling the appointment', 'simply-schedule-appointments' ),
         'rescheduled_by_name' => __( 'The name of the user who rescheduled the appointment', 'simply-schedule-appointments' ),
+        'TEC.venue.name' => __( 'The name of the venue in the Events Calendar', 'simply-schedule-appointments' ),
+        'TEC.venue.address' => __( 'The address of the venue in the Events Calendar', 'simply-schedule-appointments' ),
+        'TEC.venue.city' => __( 'The city of the venue in the Events Calendar', 'simply-schedule-appointments' ),
+        'TEC.venue.state' => __( 'The state of the venue in the Events Calendar', 'simply-schedule-appointments' ),
+        'TEC.venue.province' => __( 'The province of the venue in the Events Calendar', 'simply-schedule-appointments' ),
+        'TEC.venue.zip' => __( ' The zip code of the venue in the Events Calendar', 'simply-schedule-appointments' ),
+        'TEC.organizer.name' => __( 'The name of the organizer in the Events Calendar', 'simply-schedule-appointments' ),
+        'TEC.organizer.phone' => __( 'The phone number of the organizer in the Events Calendar', 'simply-schedule-appointments' ),
+        'TEC.organizer.email' => __( 'The email of the organizer in the Events Calendar', 'simply-schedule-appointments' ),
+        'TEC.organizer.website' => __( 'The website of the organizer in the Events Calendar', 'simply-schedule-appointments' ),
+        'TEC.categories.category_number' => __( 'The name of the category in the Events Calendar, please replace the category number with an actual number. For example, 0 for the first category', 'simply-schedule-appointments' ),
+        'TEC.categories|join(", " , " and ")' => __( 'All the categories of the event', 'simply-schedule-appointments' ),
       ),
       'triggers' => 
       array (
@@ -1284,6 +1299,7 @@
           'appointment_booked' => __( 'Appointment Booked', 'simply-schedule-appointments' ),
           'appointment_edited' => __( 'Appointment Edited', 'simply-schedule-appointments' ),
           'appointment_canceled' => __( 'Appointment Canceled', 'simply-schedule-appointments' ),
+          'appointment_rescheduled' => __( 'Appointment Rescheduled', 'simply-schedule-appointments' ),
         ),
         'urls' => __( 'URLs', 'simply-schedule-appointments' ),
         'url_exists' => __( 'That URL has already been added for this webhook', 'simply-schedule-appointments' ),
@@ -1408,6 +1424,8 @@
     array (
       'time_of_day_columns' => __( 'Time of day columns', 'simply-schedule-appointments' ),
       'single_column' => __( 'Single Column', 'simply-schedule-appointments' ),
+      'rows' => __( 'Rows', 'simply-schedule-appointments' ),
+      'block' => __( 'Block', 'simply-schedule-appointments' ),
     ),
     'appointmentOptions' => __( 'Appointment options', 'simply-schedule-appointments' ),
     'steps' => 
@@ -2066,6 +2084,7 @@
     'webBrowserSize' => __( 'Web browser size', 'simply-schedule-appointments' ),
     'wordpress_version' => __( 'WordPress version', 'simply-schedule-appointments' ),
     'plugin_version' => __( 'Simply Schedule Appointments version', 'simply-schedule-appointments' ),
+    'ssa_quick_connect_status' => __( 'SSA Quick Connect Authorization', 'simply-schedule-appointments' ),
     'homeUrl' => __( 'Home URL', 'simply-schedule-appointments' ),
     'unknown' => __( 'Unknown', 'simply-schedule-appointments' ),
     'contact' => __( 'Contact Support Team', 'simply-schedule-appointments' ),

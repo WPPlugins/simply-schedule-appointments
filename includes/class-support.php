@@ -59,8 +59,28 @@ class SSA_Support {
 		add_action( 'admin_init', array( $this, 'set_display_capacity_available' ) );
 		add_action( 'admin_init', array( $this, 'ssa_set_license' ) );
 		add_action( 'admin_init', 	  array( $this, 'set_beta_booking_app_setting' ) );
+		
+		// Temporary handlers to enable/disable GCAL quick connect feature
+		add_action( 'admin_init', array( $this, 'toggle_quick_connect' ) );
 	}
-
+	
+	public function toggle_quick_connect() {
+		if ( ! isset ( $_GET['ssa-gcal-quick-connect'] )) {
+			return;
+		}
+		
+		$new_value = (bool) $_GET['ssa-gcal-quick-connect'];
+		
+		$this->plugin->developer_settings->update(
+			array(
+				'quick_connect_gcal_mode' => $new_value
+			)
+		);
+		
+		wp_redirect( remove_query_arg( 'ssa-gcal-quick-connect' ) );
+		exit;		
+	}
+	
 	public function ssa_set_license() {
 		if ( empty( $_GET['ssa-set-license'] )) {
 			return;

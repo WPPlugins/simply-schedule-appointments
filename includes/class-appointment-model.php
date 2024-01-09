@@ -170,7 +170,8 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 			$data_before['customer_information'] = array();
 		}
 
-		$data['customer_information'] = array_merge( $data_before['customer_information'], $data['customer_information'] );
+		// using array_replace instead of array_merge to overwrite values and prevent duplicate keys
+		$data['customer_information'] = array_replace( $data_before['customer_information'], $data['customer_information'] );
 
 		return $data;
 	}
@@ -955,8 +956,20 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 	}
 
 	public function update_item( $request ) {
+		
 		$item_id = $request['id'];
 		$params  = $request->get_params();
+		
+		if ( ! empty( $params['appointment_type_id'] ) ) {
+			$appointment_type = new SSA_Appointment_Type_Object( $params['appointment_type_id'] );
+		} else {
+			$appointment      = new SSA_Appointment_Object( $item_id );
+			$appointment_type = $appointment->get_appointment_type();
+		}
+		
+		/** @var \undefined|\SSA_Appointment_Object $appointment */
+		/** @var SSA_Appointment_Type_Object $appointment_type */
+		
 		if ( empty( $params['fetch'] ) ) {
 			$params['fetch'] = array();
 			$request->set_param( 'fetch', $params['fetch'] );
@@ -979,17 +992,23 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 		}
 
 		if ( ! empty( $params['start_date'] ) ) {
-			if ( ! empty( $params['appointment_type_id'] ) ) {
-				$appointment_type = new SSA_Appointment_Type_Object( $params['appointment_type_id'] );
-			} else {
-				$appointment      = new SSA_Appointment_Object( $item_id );
-				$appointment_type = $appointment->get_appointment_type();
-			}
-
 			try {
 				$start_date = ssa_datetime( $params['start_date'] );
 				if ( empty( $start_date ) ) {
 					return 'invalid_start_date';
+				}
+				// if the time was changed, confirm availability
+				if( isset( $appointment->data['start_date'] ) && $appointment->data['start_date'] !== $params['start_date'] ){
+					$is_period_available = $this->is_prospective_appointment_available( $appointment_type, $start_date );
+					if ( empty( $is_period_available ) ) {
+						return array(
+							'error' => array(
+								'code'    => 'appointment_unavailable',
+								'message' => __( 'Sorry, that time was just booked and is no longer available', 'simply-schedule-appointments' ),
+								'data'    => array(),
+							),
+						);
+					}
 				}
 			} catch ( Exception $e ) {
 				return 'invalid_start_date';
@@ -998,7 +1017,37 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 			$bookable_period    = Period::after( $start_date, $appointment_type->get_duration_interval() );
 			$params['end_date'] = $bookable_period->getEndDate()->format( 'Y-m-d H:i:s' );
 		}
-		$item_id = $request['id'];
+		
+		// updating appointment meta was not needed here, so we're only using it for tracking the rescheduling
+		if( isset( $params['start_date'] ) && isset( $appointment->data['start_date'] ) && $appointment->data['start_date'] !== $params['start_date'] ){
+			// construct meta data
+			$appointment_meta = $this->get_metas( $item_id );
+			if ( ! isset( $appointment_meta['rescheduled_from_start_dates'] ) ) {
+				$appointment_meta['rescheduled_from_start_dates'] = array();
+			}
+			// add the previous start date to the meta
+			$appointment_meta['rescheduled_from_start_dates'][] = $appointment->data['start_date'];
+			// include the meta data so it gets updated
+			$params['meta_data'] = $appointment_meta;
+		}
+		
+		// if existing appointment has status of booked, prevent updating it to a status of abandoned
+		// this can happen in edge cases where the booking app sends an update to mark a booked appointment as abandoned
+		// this is not supported behavior so we just prevent it.
+		if ( isset( $params['status'] ) && 'abandoned' === $params['status'] && isset( $appointment->data['status'] ) && 'booked' === $appointment->data['status'] ) {
+			// log stack trace
+			ssa_debug_log( "Cannot update status from booked to abandoned!" );
+			ssa_debug_log( ssa_get_stack_trace() );
+			return array(
+				'error' => array(
+					'code'    => 'invalid_status',
+					'message' => __( 'Cannot update status to abandoned', 'simply-schedule-appointments' ),
+					'data'    => array(),
+				),
+			);
+		}
+		
+		
 		$this->update( $item_id, $params );
 
 		$response_array = array(
@@ -1221,40 +1270,6 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 		);
 
 		return new WP_REST_Response( $response, 200 );
-	}
-
-	public function verify_id_token( $appointment, $token_to_verify ) {
-		$correct_token = $this->get_id_token( $appointment );
-
-		if ( $correct_token == $token_to_verify ) {
-			return true;
-		}
-
-		return false;
-	}
-
-
-	public function get_id_token( $appointment ) {
-		if ( ! is_array( $appointment ) && ! is_a( $appointment, 'WP_REST_Request' ) && (int) $appointment == $appointment && $appointment > 0 ) {
-			$appointment = array( 'id' => $appointment );
-		}
-
-		if ( empty( $appointment['id'] ) ) {
-			return false;
-		}
-
-		$appointment_id     = sanitize_text_field( $appointment['id'] );
-		$string_to_tokenize = $appointment_id;
-
-		if ( empty( $appointment['appointment_type_id'] ) ) {
-			$appointment = $this->get( $appointment['id'], -1 );
-		}
-
-		if ( ! empty( $appointment['id'] ) && ! empty( $appointment['appointment_type_id'] ) ) {
-			$string_to_tokenize .= $appointment['appointment_type_id'];
-		}
-
-		return SSA_Utils::hash( $string_to_tokenize );
 	}
 
 	/**

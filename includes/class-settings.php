@@ -119,7 +119,7 @@ class SSA_Settings {
 		return $this->settings;
 	}
 
-	public function remove_unauthorized_settings_for_current_user( $settings, $replace_tokens = true ) {
+	public function remove_unauthorized_settings_for_current_user( $settings, $replace_tokens = true, $unset_admin_only_fields = false ) {
 		foreach ($settings as $module_slug => $module_settings) {
 			if ( empty( $module_settings ) || ! is_array( $module_settings ) ) {
 				continue;
@@ -148,12 +148,12 @@ class SSA_Settings {
 				}
 
 					if ( ! empty( $module_schema['fields'][$field_slug]['required_capability'] ) ) {
-						if ( ! current_user_can( $module_schema['fields'][$field_slug]['required_capability'] ) ) {
+						if ( ! current_user_can( $module_schema['fields'][$field_slug]['required_capability'] )  || $unset_admin_only_fields ) {
 							unset( $settings[$module_slug][$field_slug] );
 						}
 					}
 					if ( ! empty( $computed_schema['fields'][$field_slug]['required_capability'] ) ) {
-						if ( ! current_user_can( $computed_schema['fields'][$field_slug]['required_capability'] ) ) {
+						if ( ! current_user_can( $computed_schema['fields'][$field_slug]['required_capability'] ) || $unset_admin_only_fields ) {
 							unset( $settings[$module_slug][$field_slug] );
 						}
 					}

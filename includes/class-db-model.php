@@ -41,14 +41,24 @@ abstract class SSA_Db_Model extends TD_DB_Model {
 	}
 
 	public function whitelist_ssa_rest_api( $result ) {
-		$route = untrailingslashit( $GLOBALS['wp']->query_vars['rest_route'] );
-		if ( 0 === strpos( $route, '/ssa/' ) ) {
-			return true;
+		if ( isset( $GLOBALS['wp']->query_vars['rest_route'] ) ) {
+			$route = untrailingslashit( $GLOBALS['wp']->query_vars['rest_route'] );
+			if ( 0 === strpos( $route, '/ssa/' ) ) {
+				return true;
+			}
 		}
 
 		return $result;
 	}
 
+	/**
+	 * Use to retrieve the primary key for the model
+	 * @return string
+	 */
+	public function primary_key() {
+		return $this->primary_key;
+	}
+	
 	/**
 	 * Initiate our hooks.
 	 *
@@ -214,31 +224,126 @@ abstract class SSA_Db_Model extends TD_DB_Model {
 		return $where;
 	}
 
-	public function get_id_token( $request ) {
+	private function extract_id_from_input( $input ) {
+		if ( is_numeric( $input ) ) {
+				return $input;
+		} elseif ( is_array( $input ) && isset( $input['id'] ) ) {
+				return $input['id'];
+		} elseif ( $input instanceof WP_REST_Request ) {
+				return $input->get_param('id');
+		} elseif ( is_object( $input ) && property_exists( $input, 'id' ) ) {
+				return $input->id;
+		}
+		return false;
+	}
+
+	/**
+	 * New get_id_token that uses the id alongside the date_created field
+	 */
+	public function get_id_token( $input ) {
+		$id = $this->extract_id_from_input( $input );
+		if ( empty( $id ) ) {
+			return false;
+		}
+
+		$string_to_tokenize = $id;
+
+		$model_entity = $this->get( $id, -1 );
+
+		if ( ! empty( $model_entity['date_created'] ) ) {
+			$string_to_tokenize .= $model_entity['date_created'];
+		}
+
+		return SSA_Utils::hash( $string_to_tokenize );
+	}
+
+	/**
+	 * Deprecated get_id_token that existed in class SSA_Db_Model
+	 * Consider removing this code after 2025-06-01
+	 *
+	 */
+	public function deprecated_get_id_token( $request ) {
 		if ( empty( $request['id'] ) ) {
 			return false;
 		}
-
 		return SSA_Utils::hash( sanitize_text_field( $request['id'] ) );
 	}
 
-	public function id_token_permissions_check( $request ) {
-		$correct_token = $this->get_id_token( $request );
+	/**
+	 * Deprecated get_id_token that existed in class SSA_Appointment_Model
+	 * Consider removing this code after 2025-06-01
+	 *
+	 */
+	public function deprecated_appointment_get_id_token( $appointment ) {
+		if ( ! is_array( $appointment ) && ! is_a( $appointment, 'WP_REST_Request' ) && (int) $appointment == $appointment && $appointment > 0 ) {
+			$appointment = array( 'id' => $appointment );
+		}
 
-		if ( empty( $correct_token ) ) {
+		if ( empty( $appointment['id'] ) ) {
 			return false;
 		}
+
+		$appointment_id     = sanitize_text_field( $appointment['id'] );
+		$string_to_tokenize = $appointment_id;
+
+		if ( empty( $appointment['appointment_type_id'] ) ) {
+			$appointment = $this->get( $appointment['id'], -1 );
+		}
+
+		if ( ! empty( $appointment['id'] ) && ! empty( $appointment['appointment_type_id'] ) ) {
+			$string_to_tokenize .= $appointment['appointment_type_id'];
+		}
+
+		return SSA_Utils::hash( $string_to_tokenize );
+	}
+
+	/**
+	 * All tokens verification should be handled here
+	 *
+	 * @return bool
+	 */
+	public function verify_id_token( $input, $token_to_verify ) {
+
+		if ( empty( $input ) || empty( $token_to_verify ) ) {
+			return false;
+		}
+
+		$correct_token = $this->get_id_token( $input );
+		if ( ! empty( $correct_token ) && $correct_token == $token_to_verify ) {
+			return true;
+		}
+
+		/**
+		 * Maintain backward compatibility
+		 * First call to deprecated_get_id_token
+		 * Consider removing this code after 2025-06-01
+		 */
+		$deprecated_correct_token = $this->deprecated_get_id_token( $input );
+		if ( ! empty( $deprecated_correct_token ) && $deprecated_correct_token == $token_to_verify ) {
+			return true;
+		}
+
+		/**
+		 * Maintain backward compatibility
+		 * Call to deprecated_appointment_get_id_token
+		 * Consider removing this code after 2025-06-01
+		 */
+		$deprecated_appointment_correct_token = $this->deprecated_appointment_get_id_token( $input );
+		if ( ! empty( $deprecated_appointment_correct_token ) && $deprecated_appointment_correct_token == $token_to_verify ) {
+			return true;
+		}
+
+		return false;
+	}
+
+	public function id_token_permissions_check( $request ) {
 
 		$params = $request->get_params();
 		if ( empty( $params['token'] ) ) {
 			return false;
 		}
 
-		if ( $correct_token == sanitize_text_field( $params['token'] ) ) {
-			return true;
-		}
-
-		return false;
+		return $this->verify_id_token( $request, sanitize_text_field( $params['token'] ) );
 	}
 
 	/**

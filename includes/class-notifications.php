@@ -40,10 +40,12 @@ class SSA_Notifications {
 	 */
 	public function hooks() {
 		add_action( 'ssa/appointment/booked', array( $this, 'queue_booked_notifications' ), 1000, 4 );
+		add_action( 'ssa/appointment/rescheduled', array( $this, 'queue_rescheduled_notifications' ), 1000, 4 );
 		add_action( 'ssa/appointment/booked', array( $this, 'queue_start_date_notifications' ), 1000, 4 );
 		add_action( 'ssa/appointment/customer_information_edited', array( $this, 'queue_customer_information_edited_notifications' ), 1000, 4 );
 		add_action( 'ssa/appointment/canceled', array( $this, 'queue_canceled_notifications' ), 1000, 4 );
 
+		add_action( 'ssa_fire_appointment_rescheduled_notifications', array( $this, 'maybe_fire_notification'), 10, 2 );
 		add_action( 'ssa_fire_appointment_booked_notifications', array( $this, 'maybe_fire_notification'), 10, 2 );
 		add_action( 'ssa_fire_appointment_start_date_notifications', array( $this, 'maybe_fire_notification'), 10, 2 );
 		add_action( 'ssa_fire_appointment_customer_information_edited_notifications', array( $this, 'maybe_fire_notification'), 10, 2 );
@@ -74,6 +76,10 @@ class SSA_Notifications {
 		$this->queue_notifications( 'appointment_booked', 'ssa_fire_appointment_booked_notifications', $appointment_id, $data, $data_before, $response );
 	}
 
+	public function queue_rescheduled_notifications( $appointment_id, $data, $data_before = array(), $response = null ) {
+		$this->queue_notifications( 'appointment_booked', 'ssa_fire_appointment_rescheduled_notifications', $appointment_id, $data, $data_before, $response );
+	}
+	
 	public function queue_start_date_notifications( $appointment_id, $data, $data_before = array(), $response = null ) {
 		$this->queue_notifications( 'appointment_start_date', 'ssa_fire_appointment_start_date_notifications', $appointment_id, $data, $data_before, $response );
 	}
@@ -245,6 +251,17 @@ class SSA_Notifications {
 				return false;
 			}
 		}
+		
+		// avoid sending duplicate emails to admin and staff, for the same notification
+		// if is staff notification and trigger is appointment_start_date
+		if( !empty( $single_notification_settings['sent_to'] ) ) {
+			if( $single_notification_settings['trigger'] === 'appointment_start_date' && ! in_array( '{{customer_email}}', $single_notification_settings['sent_to'] ) ) {
+				// if is group event and is not group parent, skip, so that we're sending only one email to admin
+				if( $appointment_object->is_group_event() && ! $appointment_object->is_group_parent() ){
+					return false;
+				}
+			}
+		 }
 
 		// Default is all appointment types if not specifically set
 		if ( empty( $single_notification_settings['appointment_types'] ) ) {

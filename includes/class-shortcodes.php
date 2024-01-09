@@ -222,9 +222,8 @@ class SSA_Shortcodes {
 		$provided_hash  = $parts['0'];
 		$provided_hash  = substr( $uri, 0, 32 );
 		$appointment_id = substr( $uri, 32 );
-		$correct_hash   = $this->plugin->appointment_model->get_id_token( array( 'id' => $appointment_id ) );
 
-		if ( $correct_hash != $provided_hash ) {
+		if ( ! $this->plugin->appointment_model->verify_id_token(  $appointment_id, $provided_hash ) ) {
 			die( 'An error occurred, please check the URL' ); // phpcs:ignore
 		}
 
@@ -263,10 +262,8 @@ class SSA_Shortcodes {
 		$appointment_token                 = sanitize_text_field( $_GET['appointment_token'] );
 		$provided_hash                     = substr( $appointment_token, 0, 32 );
 		$appointment_id                    = substr( $appointment_token, 32 );
-		$correct_hash                      = $this->plugin->appointment_model->get_id_token( array( 'id' => $appointment_id ) );
 
-		if ( $correct_hash != $provided_hash ) {
-			;
+		if ( ! $this->plugin->appointment_model->verify_id_token(  $appointment_id, $provided_hash ) ) {
 			die( 'An error occurred, please check the URL' ); // phpcs:ignore
 		}
 
@@ -423,9 +420,7 @@ class SSA_Shortcodes {
 		$provided_hash = substr($appointment_token, 0, 32);
 		$appointment_id = substr($appointment_token, 32);
 
-		$correct_hash = $this->plugin->appointment_model->get_id_token( array( 'id' => $appointment_id ) );
-
-		if ( $correct_hash != $provided_hash ) {
+		if ( ! $this->plugin->appointment_model->verify_id_token(  $appointment_id, $provided_hash ) ) {
 			$error_message = '<h3 style="text-align: center">'. __('An error occurred, please check the URL.' , 'simply-schedule-appointments' ) . '</h3>';
 			return $error_message;
 		}

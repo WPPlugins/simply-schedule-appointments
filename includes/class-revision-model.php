@@ -45,6 +45,7 @@ class SSA_Revision_Model extends SSA_Db_Model {
 	public function hooks() {
 		add_action( 'ssa/appointment/booked', array( $this, 'insert_revision_booked_appointment' ), 10, 3 );
 		add_action( 'ssa/appointment/edited', array( $this, 'insert_revision_edited_appointment' ), 10, 3 );
+		add_action( 'ssa/appointment/rescheduled', array( $this, 'insert_revision_rescheduled_appointment' ), 10, 3 );
 		add_action( 'ssa/appointment/abandoned', array( $this, 'insert_revision_abandoned_appointment' ), 10, 3 );
 		add_action( 'ssa/appointment/canceled', array( $this, 'insert_revision_canceled_appointment' ), 10, 3 );
 		add_action( 'ssa/appointment/pending', array( $this, 'insert_revision_pending_appointment' ), 10, 3 );
@@ -509,6 +510,31 @@ class SSA_Revision_Model extends SSA_Db_Model {
 		$this->insert_revision_appointment( $params );
 	}
 
+	public function insert_revision_rescheduled_appointment( $appointment_id, $data_after, $data_before = null ) {
+		// Formatting the appointment date and time
+		$date_format = SSA_Utils::localize_default_date_strings( 'F j, Y' );
+		$time_format = SSA_Utils::localize_default_date_strings( 'g:i a' );
+		
+		$business_previous_start_date =  $this->plugin->utils->get_datetime_as_local_datetime( $data_before['start_date'] )->format( $date_format );
+		$business_previous_start_time =  $this->plugin->utils->get_datetime_as_local_datetime( $data_before['start_date'] )->format( $time_format );
+		
+		$business_start_date = $this->plugin->utils->get_datetime_as_local_datetime( $data_after['start_date'] )->format( $date_format );
+		$business_start_time = $this->plugin->utils->get_datetime_as_local_datetime( $data_after['start_date'] )->format( $time_format );
+		
+		$params = array(
+			'result'				 => 'success',
+			'action'				 => 'rescheduled',
+			'appointment_id' => $appointment_id,
+			'data_after' 		 => $data_after,
+			'data_before'		 => $data_before,
+			'business_previous_start_date' => $business_previous_start_date,
+			'business_previous_start_time' => $business_previous_start_time,
+			'business_start_date' => $business_start_date,
+			'business_start_time' => $business_start_time,
+		);
+		$this->insert_revision_appointment( $params );
+	}
+	
 	public function insert_revision_booked_appointment( $appointment_id, $data_after, $data_before = null ) {
 		$action = empty( $data_before ) ? 'first_booked' : 'booked';
 		
@@ -564,7 +590,10 @@ class SSA_Revision_Model extends SSA_Db_Model {
 				'notification_type'=> isset($params['notification_type']) ? $params['notification_type'] : null,
 				'notification_date'=> isset($params['notification_date']) ? $params['notification_date'] : null,
 				'notification_time'=> isset($params['notification_time']) ? $params['notification_time'] : null,
-
+				'business_previous_start_date' => isset( $params['business_previous_start_date'] ) ? $params['business_previous_start_date'] : null,
+				'business_previous_start_time' => isset( $params['business_previous_start_time'] ) ? $params['business_previous_start_time'] : null,
+				'business_start_date' => isset( $params['business_start_date'] ) ? $params['business_start_date'] : null,
+				'business_start_time' => isset( $params['business_start_time'] ) ? $params['business_start_time'] : null,
 			),
 			'context'        => 'booking',
 		);
@@ -846,6 +875,7 @@ class SSA_Revision_Model extends SSA_Db_Model {
 			case 'booked':
 			case 'canceled':
 			case 'rescheduled':
+				return 'Appointment rescheduled by {{ user }} from {{ business_previous_start_date }} at {{ business_previous_start_time }} to {{ business_start_date }} at {{ business_start_time }}';
 			case 'abandoned':
 			case 'pending_payment':
 			case 'pending_form':

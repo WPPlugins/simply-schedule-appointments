@@ -325,14 +325,61 @@ class SSA_Error_Notices {
 				'link_message' 	=> __( 'Go to Perfmatters Lazyload settings', 'simply-schedule-appointments' ),
 				'callback'	=> 'check_perfmatters_lazy_loading_settings'
 			),
-			'twilio_low_balance'	=> array(
-				'id'			=> 'twilio_low_balance',
+			// commented out because it is not being used
+			// 'twilio_low_balance'	=> array(
+			// 	'id'			=> 'twilio_low_balance',
+			// 	'type'			=> 'warning',
+			// 	'priority' 		=> 10,
+			// 	'message'		=> __( 'This is a warning message for low Twilio balance This is a warning message for low Twilio balance This is a warning message for low Twilio balance', 'simply-schedule-appointments' ),
+			// 	'link'			=> 'https://simplyscheduleappointments.com/guides/',
+			// 	'link_message' 	=> 'Go to simplyscheduleappointments.com',
+			// 	'callback'	=> 'check_for_twilio_if_enabled'
+			// ),
+			'quick_connect_gcal_auth_mode_changed'	=> array(
+				'id'			=> 'quick_connect_gcal_auth_mode_changed',
 				'type'			=> 'warning',
 				'priority' 		=> 10,
-				'message'		=> __( 'This is a warning message for low Twilio balance This is a warning message for low Twilio balance This is a warning message for low Twilio balance', 'simply-schedule-appointments' ),
-				'link'			=> 'https://simplyscheduleappointments.com/guides/',
-				'link_message' 	=> 'Go to simplyscheduleappointments.com',
-				'callback'	=> 'check_for_twilio_if_enabled'
+				'message'		=> __( 'An admin changed the Google calendar authorization process. Kindly authorize SSA again', 'simply-schedule-appointments' ),
+				'link'			=> $this->plugin->wp_admin->url( '/ssa/settings/google-calendar' ),
+				'link_message' 	=> 'Go to your calendar settings'
+
+			),
+			'quick_connect_gcal_activate_license'	=> array(
+				'id'			=> 'quick_connect_gcal_activate_license',
+				'type'			=> 'warning',
+				'priority' 		=> 10,
+				'message'		=> __( 'SSA Quick Connect service was not able to match your license key to your current domain. Kindly activate the key on this domain', 'simply-schedule-appointments' ),
+				'link'			=> $this->plugin->wp_admin->url( '/ssa/settings/all' ),
+				'link_message' 	=> 'Go to SSA settings',
+				'callback'	=> 'check_if_license_is_valid'
+
+			),
+			'quick_connect_gcal_renew_license'	=> array(
+				'id'			=> 'quick_connect_gcal_renew_license',
+				'type'			=> 'warning',
+				'priority' 		=> 10,
+				'message'		=> __( 'SSA Quick Connect service was not able to validate your license key. Kindly renew your license or contact support', 'simply-schedule-appointments' ),
+				'link'			=> $this->plugin->wp_admin->url( '/ssa/settings/all' ),
+				'link_message' 	=> 'Go to SSA settings',
+				'callback'	=> 'check_if_license_is_valid'
+
+			),
+			'quick_connect_gcal_re_authorize'	=> array(
+				'id'			=> 'quick_connect_gcal_re_authorize',
+				'type'			=> 'warning',
+				'priority' 		=> 10,
+				'message'		=> __( 'Looks like SSA Quick Connect\'s access to your Google Calendar was revoked. Please connect your calendar again', 'simply-schedule-appointments' ),
+				'link'			=> $this->plugin->wp_admin->url( '/ssa/settings/google-calendar' ),
+				'link_message' 	=> 'Go to your calendar settings'
+			),
+			'quick_connect_gcal_backoff'	=> array(
+				'id'			=> 'quick_connect_gcal_backoff',
+				'type'			=> 'warning',
+				'priority' 		=> 10,
+				'message'		=> __( 'SSA Quick Connect service is not responding, your Google Calendar may be out of sync', 'simply-schedule-appointments' ),
+				'link'			=> $this->plugin->wp_admin->url( '/ssa/support/help' ),
+				'link_message' 	=> 'Contact our support',
+				'callback'	=> 'check_if_quick_connect_gcal_backoff_is_reset'
 			),
 			'stripe_invalid_webhook_secret'	=> array(
 				'id'			=> 'stripe_invalid_webhook_secret',
@@ -369,6 +416,7 @@ class SSA_Error_Notices {
 	}
 	
 	public function check_for_stripe_if_enabled( $id = '' ) {
+
 		if ( empty( $id ) ) {
 			return;
 		}
@@ -377,6 +425,34 @@ class SSA_Error_Notices {
 			$this->delete_error_notice( $id );
 		}
 	}
+	
+	// public function check_for_twilio_if_enabled( $id = '' ) {
+	// 	if ( empty( $id ) ) {
+	// 		return;
+	// 	}
+	// 	// TODO
+	// }
+	
+	public function check_if_license_is_valid( $id = '' ) {
+		if ( empty( $id ) ) {
+			return;
+		}
+		$license_settings = $this->plugin->license->check();
+		if ( ! empty( $license_settings['license_status'] ) && 'valid' === $license_settings['license_status'] ) {
+			$this->delete_error_notice( $id );
+		}
+	}
+	
+	public function check_if_quick_connect_gcal_backoff_is_reset( $id = '' ) {
+		if ( empty( $id ) ) {
+			return;
+		}
+		$google_calendar_settings = ssa()->google_calendar_settings->get();
+		if( $google_calendar_settings["quick_connect_backoff"] === 0 ){
+			$this->delete_error_notice( $id );
+		}
+	}
+
 
 	/**
 	 * A callback to assert that Google Calendar is enabled

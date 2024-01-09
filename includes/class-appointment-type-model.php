@@ -195,6 +195,12 @@ class SSA_Appointment_Type_Model extends SSA_Db_Model {
 				$item['booking_layout'] = 'week';
 			}
 		}
+		
+		if( ! empty( $item[ 'label_id' ] ) ) {
+			$label = $this->plugin->appointment_type_label_model->get( $item[ 'label_id' ] );
+			$item[ 'label_name' ] = $label[ 'name' ];
+			$item[ 'label_color' ] = $label[ 'color' ];
+		}
 
 		return $item;
 	}

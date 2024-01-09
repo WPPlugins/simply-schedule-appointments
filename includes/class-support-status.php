@@ -102,6 +102,18 @@ class SSA_Support_Status {
 		if ( $this->plugin->settings_installed->is_installed( 'license' ) ) {
 			$status = array_merge( array( 'ssa_license' => $this->test_site_license() ), $status );
 		}
+		// if google calendar is installed and enabled
+		if ( $this->plugin->settings_installed->is_enabled( 'google_calendar' ) ) {
+			
+			// temporary - beta - remove as gcal ssa-quick-connect feature goes out of beta testing
+			$developer_settings = $this->plugin->developer_settings->get();
+			
+			$google_calendar_settings = ssa()->google_calendar_settings->get();
+			// if google calendar has ssa_quick_connect_gcal_mode set to true
+			if( true === $google_calendar_settings[ "quick_connect_gcal_mode" ] || true === $developer_settings['quick_connect_gcal_mode'] ){
+				$status = array_merge( $status, array( 'ssa_quick_connect_status'=> $site_status->test_ssa_quick_connect_status() ) );
+			}
+		}
 
 		if( current_user_can( 'ssa_manage_site_settings' ) ) {
 			$status = array_merge( 

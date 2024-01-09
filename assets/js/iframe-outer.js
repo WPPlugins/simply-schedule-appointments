@@ -1571,6 +1571,11 @@ function ssaHandleScroll(e) {
 		return;
 	}
 
+	if (isBottomVisible && isTopVisible) {
+		// whole iframe is visible, do nothing
+		return
+	}
+
 	if ( rect.height > windowHeight ) {
 		// top of the iframe is visible, scroll to the top of the iframe, 
 		if ( isTopVisible ) {

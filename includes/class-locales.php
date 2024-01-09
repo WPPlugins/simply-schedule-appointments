@@ -1523,6 +1523,18 @@ class SSA_Locales {
 		$nl->google_code = 'nl';
 		$nl->facebook_locale = 'nl_NL';
 
+		$nl_formal = new SSA_Locale();
+		$nl_formal->english_name = 'Dutch (Formal)';
+		$nl_formal->native_name = 'Nederlands (Formeel)';
+		$nl_formal->lang_code_iso_639_1 = 'nl';
+		$nl->lang_code_iso_639_2 = 'nld';
+		$nl_formal->country_code = 'nl';
+		$nl_formal->wp_locale = 'nl_NL_formal';
+		$nl_formal->slug = 'nl_formal';
+		$nl_formal->variant = 'formal';
+		$nl_formal->google_code = 'nl';
+		$nl_formal->facebook_locale = 'nl_NL_formal';
+
 		$nl_be = new SSA_Locale();
 		$nl_be->english_name = 'Dutch (Belgium)';
 		$nl_be->native_name = 'Nederlands (België)';

@@ -50,6 +50,47 @@ class SSA_Async_Action_Model extends TD_Async_Action_Model {
 			add_action( 'init', array( $this, 'schedule_cron' ) );
 		}
 		add_action( 'ssa_cron_process_async_actions', array( $this, 'execute_cron_process_async_actions' ) );
+		
+		add_action( 'init', array( $this, 'schedule_async_action_cleanup' ) );
+		add_action( 'ssa/async_actions/cleanup', array( $this, 'cleanup_async_actions' ) );
+	}
+
+	/**
+	 * Scheduling the cleanup of completed async actions
+	 *
+	 * @return void
+	 */
+	public function schedule_async_action_cleanup() {
+		if ( false === ssa_has_scheduled_action( 'ssa/async_actions/cleanup' ) ) {
+			ssa_schedule_recurring_action( strtotime( 'now' ), DAY_IN_SECONDS, 'ssa/async_actions/cleanup' );
+		}
+	}
+
+	/**
+	 * completed async actions cleanup
+	 *
+	 * @return void
+	 */
+	public function cleanup_async_actions() {
+		$all_async_actions = $this->query(
+			array(
+				'date_completed_max' => gmdate( 'Y-m-d H:i:s', strtotime( '-90 days' ) ),
+				'date_completed_min' => SSA_Constants::EPOCH_START_DATE
+			)
+		);
+
+		if ( empty( $all_async_actions ) ) { 
+			return;
+		}
+		
+		// get ids of async actions as an array
+		$all_async_actions_ids = wp_list_pluck( $all_async_actions, 'id' );
+		if ( ! empty( $all_async_actions_ids ) ) {
+			// delete async actions rows
+			$this->bulk_delete( array(
+				'id' => $all_async_actions_ids,
+			) );
+		}
 	}
 
 	public function filter_cron_schedules( $schedules ) {

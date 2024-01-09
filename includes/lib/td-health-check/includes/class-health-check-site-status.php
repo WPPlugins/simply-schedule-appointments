@@ -846,4 +846,24 @@ class TD_Health_Check_Site_Status {
 			'notices' => [strip_tags($timezone_check['description'])] ,
 		);
 	}
+
+	public function test_ssa_quick_connect_status() {
+		$google_calendar_settings = ssa()->google_calendar_settings->get();
+		if( $google_calendar_settings["quick_connect_backoff"] !== 0 ){
+			return array(
+				'status' => 'error',
+				'value' => false,
+				'notices' => array(
+					esc_html__( 'SSA Quick Connect authorization service is currently unavailable. Your site still works, but notifications and synchronization with google calendar may not work as intended.', 'simply-schedule-appointments' )
+				),
+			);
+		}
+		return array(
+			'status' => 'good',
+			'value' => true,
+			'notices' => array(
+				esc_html__( 'SSA Quick Connect authorization service is working as expected.', 'simply-schedule-appointments' )
+			),
+		);
+	}
 }

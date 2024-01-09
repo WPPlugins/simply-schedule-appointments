@@ -319,8 +319,8 @@ class SSA_Upgrade {
 
 	public function migrations() {
 		$this->last_version_seen = $this->get_last_version_seen();
-		foreach ($this->versions_requiring_upgrade as $version ) {
-			if ( $this->last_version_seen >= $version ) {
+		foreach ( $this->versions_requiring_upgrade as $version ) {
+			if ( version_compare($this->last_version_seen, $version,'>=' ) ) {
 				continue;
 			}
 			
@@ -893,6 +893,24 @@ class SSA_Upgrade {
 				}
 			}
 		}
+		
+		// confirm at this point that we have a label at ID 1
+		$existing_default_label = $this->plugin->appointment_type_label_model->query( array( 
+			$this->plugin->appointment_type_label_model->primary_key() => 1,
+		) );
+		// if not then insert the default label
+		if ( empty( $existing_default_label ) ) {
+			$this->plugin->appointment_type_label_model->raw_insert(
+				array(
+					// force insert at ID 1
+					$this->plugin->appointment_type_label_model->primary_key() => 1,
+					// the name of the label is intentionally different from the default label name above
+					'name' => __('Default Label', 'simply-schedule-appointments'),
+					'color' =>  'light-green',
+				)
+			);
+		}
+		
 		if ( ! empty( $appointment_types ) ) {
 
 			// Query all labels that were inserted to access their ids

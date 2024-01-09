@@ -52,8 +52,19 @@ class SSA_External_Google_Calendar_Api extends SSA_External_Calendar_Api {
 		$this->api->setHttpClient($httpClient);	
 
 		$settings = ssa()->google_calendar_settings->get();
-		$this->api->setClientId( $settings['client_id'] );
-		$this->api->setClientSecret( $settings['client_secret'] );
+
+		// Only initialize if we're not using the new ssa-quick-connect auth flow
+		if( !$settings['quick_connect_gcal_mode'] ){
+			$this->api->setClientId( $settings['client_id'] );
+			$this->api->setClientSecret( $settings['client_secret'] );
+		} else {
+			// if ssa-quick-connect enabled get our own client_id
+			if(!defined('SSA_QUICK_CONNECT_GCAL_CLIENT_ID')){
+				ssa_debug_log('SSA_QUICK_CONNECT_GCAL_CLIENT_ID not defined!');
+				return false;
+			}
+			$this->api->setClientId( SSA_QUICK_CONNECT_GCAL_CLIENT_ID );
+		}
 
 		return $this->api;
 	}
@@ -144,7 +155,9 @@ class SSA_External_Google_Calendar_Api extends SSA_External_Calendar_Api {
 				}
 				$pageToken = $calendarList->getNextPageToken();
 				if ( $pageToken ) {
-					$optParams    = array( 'pageToken' => $pageToken );
+					$optParams    = array( 'pageToken' => $pageToken, 
+					'quotaUser' => ssa()->google_calendar->getQuotaUser(),
+				 );
 					$calendarList = $this->service->calendarList->listCalendarList( $optParams );
 				} else {
 					break;
@@ -213,6 +226,15 @@ class SSA_External_Google_Calendar_Api extends SSA_External_Calendar_Api {
 					}
 					$event_transparency = ( $event->getTransparency() === null || $event->getTransparency() === 'opaque' ) ? 'opaque' : 'transparent';
 
+					// if event was declined by the current staff/admin ($calendar->id), consider it transparent
+					if ( $event->getAttendees() ) {
+						foreach ( $event->getAttendees() as $attendee ) {
+							if ( $attendee->email == $calendar->id && $attendee->responseStatus == 'declined' ) {
+								$event_transparency = 'transparent';
+							}
+						}
+					}
+					
 					// Get start/end dates of event and transform them into WP timezone (Google doesn't transform whole day events into our timezone).
 					$event_start = $event->getStart();
 					$event_end   = $event->getEnd();

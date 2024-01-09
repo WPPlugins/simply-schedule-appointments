@@ -23,6 +23,7 @@ class SSA_Appointment_Type_Label_Model extends SSA_Db_Model {
 	 * @var   Simply_Schedule_Appointments
 	 */
 	protected $plugin = null;
+	
 	/**
 	 * Constructor.
 	 *

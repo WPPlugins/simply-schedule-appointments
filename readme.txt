@@ -3,8 +3,8 @@ Contributors:      croixhaug, nataliemac, simplyscheduleappointments
 Donate link:       https://simplyscheduleappointments.com
 Tags:              appointments, booking, scheduling, booking calendar, appointment booking, schedule, coaching, booking system, booking plugin, consultations, time slots, calendly
 Requires at least: 5.1
-Tested up to:      6.4.1
-Stable tag:        1.6.6.1
+Tested up to:      6.4.2
+Stable tag:        1.6.6.7
 Requires PHP:      7.2
 License:           GPLv2
 License URI:       http://www.gnu.org/licenses/gpl-2.0.html
@@ -233,6 +233,24 @@ See our guide on [how to get started](https://simplyscheduleappointments.com/gui
 
 === Changelog ===
 
+== 1.6.6.5 - 2023-12-26 ==
+
+= Fixes =
+
+- Fix - Infinite getting your Calendar spinner when GCal is not connected
+- Bug fix: prevent visually overlapping time slots in new booking app
+
+== 1.6.6.3 - 2023-12-08 ==
+
+= Fixes =
+
+- Fix dates boundaries on availability load
+- Fix autofill multiple fields on Chrome
+
+= Features and Improvements =
+
+- Add Dutch (formal) language support
+
 == 1.6.6.1 - 2023-11-08 ==
 
 = Fixes =
@@ -282,24 +300,6 @@ See our guide on [how to get started](https://simplyscheduleappointments.com/gui
 
 - Avoid fatal error if Google Calendar API quota was exceeded
 - Fix errors preventing a customer from booking an appointment with checkboxes or radio buttons
-
-= Features and Improvements =
-
-- Add round robin team booking option
-
-== 1.6.5.16 - 2023-08-15 ==
-
-= Fixes =
-
-- Fix/new booking app/ provided type not loading
-- Bug-Fix: <br> characters displayed as text in SSA's appointment details and reschedule screen
-- Bug-Fix: allow translating the placeholder of the phone input
-- Fix undefined index notice (stripe_payment)
-- Changed id var to str
-
-= Features and Improvements =
-
-- Gravity Forms Integration: Allow selecting booking flow in the editor
 
 
 For older changelog entries, please see the [additional changelog.txt file](https://plugins.svn.wordpress.org/simply-schedule-appointments/trunk/CHANGELOG.md) delivered with the plugin.
