@@ -4,7 +4,7 @@ Donate link:       https://simplyscheduleappointments.com
 Tags:              appointments, booking, scheduling, booking calendar, appointment booking, schedule, coaching, booking system, booking plugin, consultations, time slots, calendly
 Requires at least: 5.1
 Tested up to:      6.4.2
-Stable tag:        1.6.6.7
+Stable tag:        1.6.6.16
 Requires PHP:      7.2
 License:           GPLv2
 License URI:       http://www.gnu.org/licenses/gpl-2.0.html
@@ -233,6 +233,34 @@ See our guide on [how to get started](https://simplyscheduleappointments.com/gui
 
 === Changelog ===
 
+== 1.6.6.16 - 2024-01-30 ==
+
+= Fixes =
+
+- Fix team members settings in the WP block editor
+
+== 1.6.6.12 - 2024-01-23 ==
+
+= Fixes =
+
+- Prevent passing incorrect locale to the internationalization JS API
+- Improve automated cleanup to handle a wider variety of server environments
+
+= Features and Improvements =
+
+- Added Appointment types editor block for elementor.
+
+== 1.6.6.11 - 2024-01-16 ==
+
+= Fixes =
+
+- Fix Form Confirmation Screen With Team Member Selection
+
+= Features and Improvements =
+
+- Removed the beta tag from the resorces settings card.
+- Added customizable block for upcoming appointments
+
 == 1.6.6.5 - 2023-12-26 ==
 
 = Fixes =
@@ -274,32 +302,5 @@ See our guide on [how to get started](https://simplyscheduleappointments.com/gui
 
 - Allow Stripe to be used in test mode even if live mode settings are empty
 
-== 1.6.5.27 - 2023-09-28 ==
 
-= Fixes =
-
-- Fixed: Gravity Form not showing the selected appointment when going back in a multi-page form
-- Fix Infinite Loading on Round Robin Selection in Team Members
-- Resolved bug causing SSA to skip inserting PayPal payments into ssa_payments table
-
-== 1.6.5.20 - 2023-09-05 ==
-
-= Features and Improvements =
-
-- Add filters for advanced customization of notifications
-
-== 1.6.5.19 - 2023-08-27 ==
-
-= Fixes =
-
-- Fix error on appointment types without any team members required
-
-== 1.6.5.17 - 2023-08-19 ==
-
-= Fixes =
-
-- Avoid fatal error if Google Calendar API quota was exceeded
-- Fix errors preventing a customer from booking an appointment with checkboxes or radio buttons
-
-
-For older changelog entries, please see the [additional changelog.txt file](https://plugins.svn.wordpress.org/simply-schedule-appointments/trunk/CHANGELOG.md) delivered with the plugin.
+For older changelog entries, please see the [additional CHANGELOG.md file](https://plugins.svn.wordpress.org/simply-schedule-appointments/trunk/CHANGELOG.md) delivered with the plugin.

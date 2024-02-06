@@ -46,12 +46,14 @@ class SSA_Wp_Admin {
 
 		add_action( 'admin_init', array( $this, 'ssa_gravity_forms_editor_styles' ), 10, 0 );
 		add_action( 'admin_init', array( $this, 'dashboard_upcoming_appointments_widget' ) );
+		add_action( 'admin_init', array( $this, 'upcoming_appointments_widget' ) );
 		add_action( 'admin_init', array( $this, 'maybe_redirect' ), 0 );
 		add_action( 'admin_init', array( $this, 'store_enqueued_styles_scripts' ), 0 );
 		add_action( 'admin_enqueue_scripts', array( $this, 'disable_third_party_styles_scripts' ), 9999999 );
 		add_action( 'admin_body_class', array( $this, 'body_class' ) );
 
 		add_action( 'admin_print_scripts', array( $this, 'remove_admin_notices' ) );
+		add_filter( 'plugin_action_links', array( $this, 'plugin_action_upgrade_link'), 10, 2 );
 
 	}
 
@@ -61,6 +63,10 @@ class SSA_Wp_Admin {
 	
 	public function dashboard_upcoming_appointments_widget() {
 		wp_enqueue_style( 'dashboard_upcoming_appointments_widget_styles', $this->plugin->url( 'assets/css/dashboard-upcoming-appointments-widget.css' ), array(), Simply_Schedule_Appointments::VERSION );
+	}
+	
+	public function upcoming_appointments_widget() {
+		wp_enqueue_style( 'upcoming_appointments_widget_styles', $this->plugin->url( 'assets/css/upcoming-appointments.css' ), array(), Simply_Schedule_Appointments::VERSION );
 	}
 
 	public function maybe_redirect() {
@@ -170,6 +176,39 @@ class SSA_Wp_Admin {
 			wp_dequeue_style( $handle );
 		}
 
+	}
+
+	public function plugin_action_upgrade_link( $links, $file ) {
+		if ( strpos($file, 'simply-schedule-appointments.php') === false ) {
+			return $links;
+		}
+
+		if ( $this->plugin->get_current_edition() !== 1 ) {
+			return $links;
+		}
+
+		$ssa_pricing_url = 'https://simplyscheduleappointments.com/pricing/?utm_source=plugin&utm_medium=ads&utm_campaign=upgrade&utm_content=upgrade-plugin-listing';
+
+		echo "<style id='ssa-admin-dash-upgrade-link-css'>
+			.ssa-basic-upgrade-link-admin-dash {
+				padding: 2px 4px;
+				border-radius: 2px;
+				background-color: #037b77;
+				color: #fff;
+				border: none;
+			}
+			
+			.ssa-basic-upgrade-link-admin-dash:hover {
+				background-color: #046a66;
+				color: white;
+			}
+		</style>";
+
+		$upgrade_link = '<a class="ssa-basic-upgrade-link-admin-dash" target="_blank" href="' . $ssa_pricing_url . '">' . __('Upgrade', 'simply-schedule-appointments') . '</a>';
+
+		$links['upgrade'] = $upgrade_link;
+		return $links;
+		
 	}
 
 	public function register_admin_menu() {

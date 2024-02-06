@@ -75,7 +75,8 @@ class SSA_Async_Action_Model extends TD_Async_Action_Model {
 		$all_async_actions = $this->query(
 			array(
 				'date_completed_max' => gmdate( 'Y-m-d H:i:s', strtotime( '-90 days' ) ),
-				'date_completed_min' => SSA_Constants::EPOCH_START_DATE
+				'date_completed_min' => SSA_Constants::EPOCH_START_DATE,
+				'number'              => 10000,
 			)
 		);
 

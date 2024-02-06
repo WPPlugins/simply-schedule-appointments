@@ -5,49 +5,129 @@
 $upcoming_appointments = ssa()->appointment_model->query( $atts );
 
 $settings    = ssa()->settings->get();
-$date_format = SSA_Utils::localize_default_date_strings( 'F j, Y g:i a' ) . ' (T)';
+$date_format = 'l, ' . SSA_Utils::localize_default_date_strings('F j, Y \a\t g:i a') . ' (T)';
 ?>
-
-<div class="ssa-upcoming-appointments">
-	<ul class="ssa-upcoming-appointments">
+<div class="ssa-upcoming-appointments-container" role="region" aria-labelledby="appointments-heading">
+	<div class="ssa-upcoming-appointments">
 		<?php if ( ! is_user_logged_in() ) : ?>
 			<?php echo $atts['logged_out_message']; ?>
 		<?php elseif ( empty( $upcoming_appointments ) ) : ?>
 			<?php echo $atts['no_results_message']; ?>
 		<?php else : ?>
 			<?php foreach ( $upcoming_appointments as $upcoming_appointment ) : ?>
-				<li>
-					<span class="ssa-upcoming-appointments-appointment">
-						<span class="ssa-upcoming-appointments-start-date">
-							<?php
-							$upcoming_appointment_datetime = ssa_datetime( $upcoming_appointment['start_date'] );
-							if ( ! empty( $upcoming_appointment['customer_timezone'] ) ) {
-								$customer_timezone_string = $upcoming_appointment['customer_timezone'];
-							} else {
-								$customer_timezone_string = 'UTC';
-							}
-							$customer_timezone = new DateTimezone( $customer_timezone_string );
-							$localized_string  = $upcoming_appointment_datetime->setTimezone( $customer_timezone )->format( $date_format );
-							$localized_string  = SSA_Utils::translate_formatted_date( $localized_string );
+				<?php $staff_details = ssa()->staff_appointment_model->get_staff_details_for_appointment_id( $upcoming_appointment['id'] );
+				$resources = ssa()->resource_appointment_model->get_resource_details( $upcoming_appointment['id'] );
+				$show_staff_image = false;
+				$show_staff_name = false;
+				$show_appointment_type = false;
+				$hide_team_member = false;
+				$hide_resources = false;
+				if (!empty($atts['block_settings']['memberInformation']) && is_array($atts['block_settings']['memberInformation'])) {
+					foreach ($atts['block_settings']['memberInformation'] as $setting) {
+						if ($setting['value'] === 'Display Team Members' && $setting['checked'] == "true") {
+							$hide_team_member = true;
+						}
+						if ($setting['value'] === 'Display Member Images' && $setting['checked'] == "true") {
+							$show_staff_image = true;
+						}
+						if ($setting['value'] === 'Display Member Names' && $setting['checked'] == "true") {
+							$show_staff_name = true;
+						}
+					}
+				}
+				if (!empty($atts['block_settings']['appointmentDisplay']) && is_array($atts['block_settings']['appointmentDisplay'])) {
+					foreach ($atts['block_settings']['appointmentDisplay'] as $options) {
+						if ($options['value'] === 'Display Appointment Types' && $options['checked'] == "true") {
+							$show_appointment_type = true;
+						}
+					}
+				}
+				if (!empty($atts['block_settings']['resourceDisplay']) && is_array($atts['block_settings']['resourceDisplay'])) {
+					foreach ($atts['block_settings']['resourceDisplay'] as $options) {
+						if ($options['value'] === 'Display Resources' && $options['checked'] == "true") {
+							$hide_resources = true;
+						}
+					}
+				}
+				?>
+						<div class="appointment-card" role="article" aria-labelledby="appointment-<?php echo $upcoming_appointment['id']; ?>">
+							<div class="appointment-card-header">
+									<?php
+									if ($staff_details) {
+										if (!$hide_team_member){
+											if ($show_staff_image){
+												echo '<img src="' . esc_url( get_avatar_url( $staff_details['email']) ) . '" />';
+											}
+										}
+									}
+									?>
+								<div class="appointment-information">
+									<div class="appointment-header">
+										<?php
+											$upcoming_appointment_datetime = ssa_datetime( $upcoming_appointment['start_date'] );
+											if ( ! empty( $upcoming_appointment['customer_timezone'] ) ) {
+												$customer_timezone_string = $upcoming_appointment['customer_timezone'];
+											} else {
+												$customer_timezone_string = 'UTC';
+											}
+											$customer_timezone = new DateTimezone( $customer_timezone_string );
+											$localized_string  = $upcoming_appointment_datetime->setTimezone( $customer_timezone )->format( $date_format );
+											$localized_string  = SSA_Utils::translate_formatted_date( $localized_string );
 
-							echo $localized_string;
+											echo '<p>' . esc_html__($localized_string, 'simply-schedule-appointments') . '</p>';
+											$upcoming_appointment_type = new SSA_Appointment_Type_Object( $upcoming_appointment['appointment_type_id'] );
+											$upcoming_appointment_title = $upcoming_appointment_type->get_title();
 
-							if ( filter_var( $atts['appointment_type_displayed'], FILTER_VALIDATE_BOOLEAN ) ) {
-								$upcoming_appointment_type = new SSA_Appointment_Type_Object( $upcoming_appointment['appointment_type_id'] );
-								echo ' ' . $upcoming_appointment_type->get_title();
-							}
+											if ($staff_details && $show_appointment_type && !$hide_team_member && $show_staff_name) {
+												echo '<p>' .esc_html__( $upcoming_appointment_title, 'simply-schedule-appointments' ) . ' ' . esc_html__( 'with', 'simply-schedule-appointments' ) . ' <span class="appointment-staff">' . esc_html( $staff_details['name'] ) . '</span></p>';
+											}else if ($staff_details && !$hide_team_member && $show_staff_name){
+												echo '<p>' .esc_html__( 'With', 'simply-schedule-appointments' ) . ' <span class="appointment-staff">' . esc_html( $staff_details['name'] ) . '</span></p>';
+											}else if ($show_appointment_type){
+												echo '<p>' . esc_html__($upcoming_appointment_title, 'simply-schedule-appointments') . '</p>';
+											}
+										?>
+									</div>
+									<div class="appointment-details">
+										<ul>
+											<?php 
+												if (!empty($resources) && !$hide_resources){
+													$appointmentResources = $atts['block_settings']['resourceTypes'];
 
-							if ( ! empty( $upcoming_appointment['web_meeting_url'] ) && filter_var( $atts['web_meeting_url'], FILTER_VALIDATE_BOOLEAN ) ) {
-								echo ' <a target="_blank" href="' . $upcoming_appointment['web_meeting_url'] . '">' . 'Open Web Meeting' . '</a>';
-							}
-							if ( ! empty( $atts['details_link_displayed'] ) ) {
-								echo ' <a target="_blank" href="' . ssa()->appointment_model->get_public_edit_url( $upcoming_appointment['id'] ) . '">' . $atts['details_link_label'] . '</a>';
-							}
-							?>
-						</span>
-					</span>
-				</li>
+													if (!empty($appointmentResources) && $appointmentResources === 'All') {
+														foreach ($resources as $resource) {
+															echo '<li>' . esc_html__($resource['group_title'] . ': ' . $resource['resource_title'], 'simply-schedule-appointments') . '</li>';
+														}
+													} else {
+														foreach ($resources as $resource) {
+															if (
+																is_array($appointmentResources) &&
+																in_array($resource['group_title'], $appointmentResources)
+															) {
+																echo '<li>' . esc_html__($resource['group_title'] . ': ' . $resource['resource_title'], 'simply-schedule-appointments') . '</li>';
+															}
+														}
+													}
+												}
+											?>
+											<?php 	if ( ! empty( $upcoming_appointment['web_meeting_url'] ) && filter_var( $atts['web_meeting_url'], FILTER_VALIDATE_BOOLEAN ) ) : ?>
+												<li>
+													<?php echo esc_html__( 'On', 'simply-schedule-appointments'); ?>
+													<a target="_blank" href="<?php echo esc_url( $upcoming_appointment['web_meeting_url'] ); ?>"><?php esc_html_e( 'Web Meeting', 'simply-schedule-appointments' ); ?></a>
+												</li>
+											<?php endif; ?>
+										</ul>
+									</div>
+								</div>
+							</div>
+							<div class="action-bar">
+								<?php
+								if ( ! empty( $atts['details_link_displayed'] ) ) {
+									echo '<button onclick="window.open(\'' . ssa()->appointment_model->get_public_edit_url($upcoming_appointment['id']) . '\', \'_blank\')">' . $atts['details_link_label'] . '</button>';
+								}
+								?>
+							</div>
+						</div>
 			<?php endforeach; ?>
 		<?php endif ?>
-	</ul>
+	</div>
 </div>

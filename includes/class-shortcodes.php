@@ -307,6 +307,7 @@ class SSA_Shortcodes {
 		wp_register_style( 'ssa-iframe-inner', $this->plugin->url( 'assets/css/iframe-inner.css' ), array(), Simply_Schedule_Appointments::VERSION );
 		wp_register_style( 'ssa-styles', $this->plugin->url( 'assets/css/ssa-styles.css' ), array(), Simply_Schedule_Appointments::VERSION );
 		wp_register_style( 'ssa-unsupported-style', $this->plugin->url( 'assets/css/unsupported.css' ), array(), Simply_Schedule_Appointments::VERSION );
+		wp_register_style( 'ssa-upcoming-appointments-card-style', $this->plugin->url( 'assets/css/upcoming-appointments.css' ), array(), Simply_Schedule_Appointments::VERSION );
 	}
 
 	public function enqueue_styles() {
@@ -318,6 +319,7 @@ class SSA_Shortcodes {
 			wp_enqueue_style( 'ssa-booking-roboto-font' );
 			wp_enqueue_style( 'ssa-iframe-inner' );
 		} elseif ( is_a( $post, 'WP_Post' ) ) {
+			wp_enqueue_style( 'ssa-upcoming-appointments-card-style' );
 			wp_enqueue_style( 'ssa-styles' );
 		}
 	}
@@ -739,6 +741,8 @@ class SSA_Shortcodes {
 	}
 
 	public function ssa_upcoming_appointments( $atts ) {
+		$block_settings = isset($atts['block_settings']) ? $atts['block_settings'] : array();
+		
 		$atts = shortcode_atts(
 			array(
 				'status'                     => 'booked',
@@ -756,6 +760,7 @@ class SSA_Shortcodes {
 
 				'web_meeting_url'            => true,
 				'appointment_type_displayed' => false,
+				'block_settings' => $block_settings,
 			),
 			$atts,
 			'ssa_upcoming_appointments'

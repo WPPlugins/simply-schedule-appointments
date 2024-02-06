@@ -760,7 +760,7 @@ class SSA_Revision_Model extends SSA_Db_Model {
 		}
 
 		// We shouldn't really end up here
-		ssa_debug_log( "Action does not exist in get_action_title\n", 10 );
+		ssa_debug_log( "Action `$action` does not exist in get_action_title\n", 10 );
 		return 'Unknown Action';
 	}
 

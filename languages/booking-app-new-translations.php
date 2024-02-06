@@ -59,6 +59,7 @@
     'calendarSave' => __( 'Save to calendar', 'simply-schedule-appointments' ),
     'calendarSaveGoogle' => __( 'Google calendar', 'simply-schedule-appointments' ),
     'calendarSaveOther' => __( 'Other', 'simply-schedule-appointments' ),
+    'invitationHasBeenSent' => __( 'A calendar invitation has been sent to your email address', 'simply-schedule-appointments' ),
     'dateSelect' => __( 'Select a date', 'simply-schedule-appointments' ),
     'timeSelect' => __( 'Select a time on', 'simply-schedule-appointments' ),
     'smsOptIn' => __( 'Please remind me about this appointment by text message at this number', 'simply-schedule-appointments' ),
