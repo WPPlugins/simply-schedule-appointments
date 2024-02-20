@@ -732,7 +732,7 @@
       'description' => __( 'Description', 'simply-schedule-appointments' ),
       'descriptionHelp' => __( 'This controls the description which your customer sees during checkout.', 'simply-schedule-appointments' ),
       'statementDescriptor' => __( 'Statement Descriptor', 'simply-schedule-appointments' ),
-      'statementDescriptorError' => __( '11 characters maximum. Alphanumeric, at least one letter, and no < > \\ \' or "', 'simply-schedule-appointments' ),
+      'statementDescriptorError' => __( '10 characters maximum. Alphanumeric, at least one letter, and no < > \\ \' or "', 'simply-schedule-appointments' ),
       'statementDescriptorHelp' => __( 'This gets displayed on your customer\'s credit card statement (after first 10 characters of your company name)', 'simply-schedule-appointments' ),
       'confirmIgnoreChangesTitle' => __( 'Are you sure?', 'simply-schedule-appointments' ),
       'confirmIgnoreChangesContent' => __( 'Are you sure you want to leave this page? Any unsaved changes to this payment gateway will be lost.', 'simply-schedule-appointments' ),

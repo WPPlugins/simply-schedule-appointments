@@ -872,10 +872,10 @@ class SSA_Revision_Model extends SSA_Db_Model {
 				return 'Appointment reassigned to {{ staff }}';
 			case 'edited':
 				return 'Appointment edited by {{ user }}';
-			case 'booked':
-			case 'canceled':
 			case 'rescheduled':
 				return 'Appointment rescheduled by {{ user }} from {{ business_previous_start_date }} at {{ business_previous_start_time }} to {{ business_start_date }} at {{ business_start_time }}';
+			case 'booked':
+			case 'canceled':
 			case 'abandoned':
 			case 'pending_payment':
 			case 'pending_form':

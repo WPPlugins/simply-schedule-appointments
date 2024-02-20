@@ -54,7 +54,51 @@ class SSA_Wp_Admin {
 
 		add_action( 'admin_print_scripts', array( $this, 'remove_admin_notices' ) );
 		add_filter( 'plugin_action_links', array( $this, 'plugin_action_upgrade_link'), 10, 2 );
+		
+		// rest api
+		add_action( 'rest_api_init', array( $this, 'register_wp_endpoints' ) );
 
+	}
+	
+	public function register_wp_endpoints(){
+		$namespace = 'ssa/v1';
+		$base = 'wp-admin';
+
+		register_rest_route( $namespace, '/' . $base . '/pages', array(
+			array(
+				'methods'         => WP_REST_Server::READABLE,
+				'callback'        => array( $this, 'get_wp_pages' ),
+				'permission_callback' => array( $this, 'get_wp_pages_permissions_check' ),
+				'args'            => array(
+					'context'          => array(
+						'default'      => 'view',
+					),
+				),
+			),
+		) );
+	}
+	
+	public function get_wp_pages_permissions_check( $request ) {
+		return current_user_can( 'ssa_manage_site_settings' );
+	}
+	
+	public function get_wp_pages( $request ) {
+		$args = array(
+			'sort_order' => 'ASC',
+			'sort_column' => 'title',
+		);
+		
+		$pages = get_pages($args);
+		
+		// Adjust structure to match what the front-end expects
+		foreach ($pages as $key => $page) {
+			$pages[$key]->id = $page->ID;
+			$pages[$key]->title = array(
+				'rendered' => $page->post_title,
+			);
+		}
+		
+		return rest_ensure_response( $pages );
 	}
 
 	public function ssa_gravity_forms_editor_styles() {

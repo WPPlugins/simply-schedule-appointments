@@ -1034,9 +1034,9 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 		// if existing appointment has status of booked, prevent updating it to a status of abandoned
 		// this can happen in edge cases where the booking app sends an update to mark a booked appointment as abandoned
 		// this is not supported behavior so we just prevent it.
-		if ( isset( $params['status'] ) && 'abandoned' === $params['status'] && isset( $appointment->data['status'] ) && 'booked' === $appointment->data['status'] ) {
+		if ( isset( $params['status'] ) && in_array( $params['status'], ['abandoned', 'pending_form']) && isset( $appointment->data['status'] ) && 'booked' === $appointment->data['status'] ) {
 			// log stack trace
-			ssa_debug_log( "Cannot update status from booked to abandoned!" );
+			ssa_debug_log( "Cannot update status from booked to " . $params['status'] );
 			ssa_debug_log( ssa_get_stack_trace() );
 			return array(
 				'error' => array(

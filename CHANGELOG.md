@@ -1,5 +1,32 @@
 # Changelog
 
+## SSA-VERSION-PREFIX.6.6.20 - 2024-02-13
+
+### Fixes
+
+- Fixing Booking form single appointment not showing up bug.
+- Avoid error on sending notifications
+- Circumvent issue with WP pages endpoint returning html on some sites
+- Fix/staff objects not passed to appt types
+- Gravity Form Booking Incorrectly Marked as Abandoned
+- Fixed dropdown options for mapping formidable form fields to SSA fields
+
+### Features and Improvements
+
+- Added Booking Flows editor block for Elementor.
+- Added Appointment types editor block for Elementor.
+- Improve performance of options autoloading
+
+## SSA-VERSION-PREFIX.6.6.18 - 2024-02-06
+
+### Fixes
+
+- Prevent warnings in upcoming appointments shortcode
+- Fixes around appointment revisions
+- Booking with Stripe throwing error with code 400 for some customers
+- Fix Display Back Button
+- Added preview icons for Booking Flow time views.
+
 ## SSA-VERSION-PREFIX.6.6.16 - 2024-01-30
 
 ### Fixes

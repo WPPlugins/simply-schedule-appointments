@@ -52,7 +52,8 @@ class SSA_Block_Upcoming_Appointments {
 			wp_register_script(
 				'ssa-upcoming-appointments-block-js',
 				$this->plugin->url( 'assets/js/block-upcoming-appointments.js' ),
-				array( 'wp-blocks', 'wp-element', 'wp-components', 'wp-editor' )
+				array( 'wp-blocks', 'wp-element', 'wp-components', 'wp-editor' ),
+				Simply_Schedule_Appointments::VERSION
 			);
 
 			wp_register_style(

@@ -776,6 +776,8 @@ abstract class TD_DB_Model extends TD_API_Model {
 		$field_formats = shortcode_atts( $data, $field_formats );
 
 		if ( false === $wpdb->update( $this->get_table_name(), $data, array( $where => $row_id ), $field_formats ) ) {
+			// this should never happen, we failed to update a row
+			ssa_debug_log( 'Failed to update row in ' . $this->get_table_name() . ' with ID: ' . $row_id ."\n" . ssa_get_stack_trace() . "wpdb last_error: " . $wpdb->last_error);
 			return false;
 		}
 

@@ -202,6 +202,14 @@ class SSA_Appointment_Type_Model extends SSA_Db_Model {
 			$item[ 'label_color' ] = $label[ 'color' ];
 		}
 
+		if( $this->plugin->settings_installed->is_enabled( 'staff' ) ) {
+			$item = $this->append_staff_objects( $item );
+		}
+
+		if( $this->plugin->settings_installed->is_enabled( 'resources' ) ) {
+			$item = $this->append_resources_object( $item );
+		}
+
 		return $item;
 	}
 
@@ -957,6 +965,7 @@ class SSA_Appointment_Type_Model extends SSA_Db_Model {
 		$params = $request->get_params();
 		$data = $this->query( $params );
 
+		// Set staff_ids and resource_group_ids
 		if ( $this->plugin->settings_installed->is_enabled( 'staff' ) ) {
 			foreach ( $data as $key => $appointment_type ) {
 				if ( empty( $appointment_type['staff_ids'] ) ) {
@@ -972,7 +981,7 @@ class SSA_Appointment_Type_Model extends SSA_Db_Model {
 				}
 			}
 		}
-
+	
 		$response = array(
 			'response_code' => 200,
 			'error' => '',
@@ -980,6 +989,75 @@ class SSA_Appointment_Type_Model extends SSA_Db_Model {
 		);
 
 		return new WP_REST_Response( $response, 200 );
+	}
+
+	public function append_staff_objects( $appointment_type ) {
+
+		if ( empty( $appointment_type['staff']['required'] ) ) {
+			return $appointment_type;
+		}
+	
+		if ( ! empty( $appointment_type['staff_objects'] ) ) {
+			return $appointment_type;
+		}
+	
+		$associated_staff_ids = $this->plugin->staff_appointment_type_model->get_staff_ids_for_appointment_type_id( $appointment_type['id'] );
+		$associated_staff = $this->plugin->staff_model->query( array(
+			'id' => $associated_staff_ids,
+			'fields' => array(
+				'id',
+				'display_name',
+				'name'
+			)
+		));
+
+		$appointment_type['staff_objects'] = $associated_staff;
+
+		return $appointment_type;
+	}
+
+	public function append_resources_object( $appointment_type ) {
+
+		if ( empty( $appointment_type['resources_settings'] ) ) {
+			return $appointment_type;
+		}
+	
+		if ( ! empty( $appointment_type['resources_objects'] ) ) {
+			return $appointment_type;
+		}
+	
+		$associated_resource_group_ids = $this->plugin->resource_group_appointment_type_model->get_resource_group_ids( $appointment_type['id'] );
+	
+		$associated_resource_groups = $this->plugin->resource_group_model->query( array(
+			'id' => $associated_resource_group_ids,
+			'fields' => array(
+				'id',
+				'title',
+				'resource_type'
+			)
+		));
+	
+		foreach( $associated_resource_groups as $resource_group ) {
+			if( $resource_group['resource_type'] === 'identifiable' ) {
+				$associated_resource_ids = $this->plugin->resource_group_resource_model->get_resource_ids( $resource_group['id'] );
+				$associated_resources = array();
+				if ( !empty( $associated_resource_ids ) ) {
+					$associated_resources = $this->plugin->resource_model->query( array(
+						'id' => $associated_resource_ids,
+						'status' => 'publish',
+						'fields' => array(
+							'id',
+							'title',
+						)
+					));
+				}
+				$resource_group['resources'] = $associated_resources;
+			}
+
+			$appointment_type['resources_objects'][] = $resource_group;
+		}
+
+		return $appointment_type;
 	}
 
 
@@ -1229,93 +1307,6 @@ class SSA_Appointment_Type_Model extends SSA_Db_Model {
 		);
 
 		return $response;
-	}
-
-	public function get_all_appointment_types_booking_app_new() {
-		$transient = ssa_cache_get( 'appointment_types_booking_app_new' );
-
-		if( $transient ) {
-			return $transient;
-		}
-
-		$items = $this->query(
-			array(
-				'fetch' => array(
-				  'has_sms' => true,
-				),
-			  ) 
-		);
-		// Add Staff to Appointment Type
-		if( $this->plugin->settings_installed->is_installed( 'staff' ) ) {
-			foreach ( $items as $appointment_type_key => $appointment_type ) {
-				if ( empty( $appointment_type['staff']['required'] ) ) {
-					continue;
-				}
-			
-				if ( ! empty( $appointment_type['staff_objects'] ) ) {
-					continue;
-				}
-			
-				$associated_staff_ids = $this->plugin->staff_appointment_type_model->get_staff_ids_for_appointment_type_id( $appointment_type['id'] );
-				$associated_staff = $this->plugin->staff_model->query( array(
-					'id' => $associated_staff_ids,
-					'fields' => array(
-						'id',
-						'display_name',
-						'name'
-					)
-				));
-			
-				$items[$appointment_type_key]['staff_objects'] = $associated_staff;
-			}
-		}
-
-		// Add Resources to Appointment Type
-		if( $this->plugin->settings_installed->is_installed( 'resources' ) ) {
-			foreach ( $items as $appointment_type_key => $appointment_type ) {
-				if ( empty( $appointment_type['resources_settings'] ) ) {
-					continue;
-				}
-			
-				if ( ! empty( $appointment_type['resources_objects'] ) ) {
-					continue;
-				}
-			
-				$associated_resource_group_ids = $this->plugin->resource_group_appointment_type_model->get_resource_group_ids( $appointment_type['id'] );
-			
-				$associated_resource_groups = $this->plugin->resource_group_model->query( array(
-					'id' => $associated_resource_group_ids,
-					'fields' => array(
-						'id',
-						'title',
-						'resource_type'
-					)
-				));
-			
-				foreach( $associated_resource_groups as $resource_group ) {
-					if( $resource_group['resource_type'] === 'identifiable' ) {
-						$associated_resource_ids = $this->plugin->resource_group_resource_model->get_resource_ids( $resource_group['id'] );
-						$associated_resources = array();
-						if ( !empty( $associated_resource_ids ) ) {
-							$associated_resources = $this->plugin->resource_model->query( array(
-								'id' => $associated_resource_ids,
-								'status' => 'publish',
-								'fields' => array(
-									'id',
-									'title',
-								)
-							));
-						}
-						$resource_group['resources'] = $associated_resources;
-					}
-					$items[$appointment_type_key]['resources_objects'][] = $resource_group;
-				}
-			}
-		}
-
-		$transient = ssa_cache_set( 'appointment_types_booking_app_new', $items, '', MONTH_IN_SECONDS );
-
-		return $items;
 	}
 
 	public function get_all_appointment_types() {

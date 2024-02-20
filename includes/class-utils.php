@@ -942,3 +942,17 @@ function ssa_is_new_booking_app() {
 function ssa_should_render_booking_flow() {
 	return ssa()->settings_installed->is_installed( 'booking_flows' ) && ssa_is_new_booking_app() ? 1 : 0;
 }
+
+/**
+ * Unles the notification is sent to a customer, it's categorized as a staff notification
+ * 
+ * @param array $recipients
+ * @return string
+ */
+function ssa_get_recipient_type_for_recipients_array ( array $recipients ) {
+	$recipients_string = implode( ',', $recipients );
+	if ( strpos( $recipients_string, 'customer_email' ) === false && strpos( $recipients_string, 'customer_phone' ) === false ){
+		return 'staff';
+	}
+	return  'customer';
+}

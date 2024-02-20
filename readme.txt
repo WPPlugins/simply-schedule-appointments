@@ -4,7 +4,7 @@ Donate link:       https://simplyscheduleappointments.com
 Tags:              appointments, booking, scheduling, booking calendar, appointment booking, schedule, coaching, booking system, booking plugin, consultations, time slots, calendly
 Requires at least: 5.1
 Tested up to:      6.4.2
-Stable tag:        1.6.6.16
+Stable tag:        1.6.6.20
 Requires PHP:      7.2
 License:           GPLv2
 License URI:       http://www.gnu.org/licenses/gpl-2.0.html
@@ -233,6 +233,33 @@ See our guide on [how to get started](https://simplyscheduleappointments.com/gui
 
 === Changelog ===
 
+== 1.6.6.20 - 2024-02-13 ==
+
+= Fixes =
+
+- Fixing Booking form single appointment not showing up bug.
+- Avoid error on sending notifications
+- Circumvent issue with WP pages endpoint returning html on some sites
+- Fix/staff objects not passed to appt types
+- Gravity Form Booking Incorrectly Marked as Abandoned
+- Fixed dropdown options for mapping formidable form fields to SSA fields
+
+= Features and Improvements =
+
+- Added Booking Flows editor block for Elementor.
+- Added Appointment types editor block for Elementor.
+- Improve performance of options autoloading
+
+== 1.6.6.18 - 2024-02-06 ==
+
+= Fixes =
+
+- Prevent warnings in upcoming appointments shortcode
+- Fixes around appointment revisions
+- Booking with Stripe throwing error with code 400 for some customers
+- Fix Display Back Button
+- Added preview icons for Booking Flow time views.
+
 == 1.6.6.16 - 2024-01-30 ==
 
 = Fixes =
@@ -274,33 +301,6 @@ See our guide on [how to get started](https://simplyscheduleappointments.com/gui
 
 - Fix dates boundaries on availability load
 - Fix autofill multiple fields on Chrome
-
-= Features and Improvements =
-
-- Add Dutch (formal) language support
-
-== 1.6.6.1 - 2023-11-08 ==
-
-= Fixes =
-
-- Fix Availability Cache During Booking on Back Button
-
-== 1.6.6.0 - 2023-10-31 ==
-
-= Features and Improvements =
-
-- Improve performance of availability schedules
-- Improve compatibility with 3rd party plugins that extend wp admin bar
-
-== 1.6.5.28 - 2023-10-10 ==
-
-= Fixes =
-
-- Fix Resources with Group Appointment Types Bug
-
-= Features and Improvements =
-
-- Allow Stripe to be used in test mode even if live mode settings are empty
 
 
 For older changelog entries, please see the [additional CHANGELOG.md file](https://plugins.svn.wordpress.org/simply-schedule-appointments/trunk/CHANGELOG.md) delivered with the plugin.

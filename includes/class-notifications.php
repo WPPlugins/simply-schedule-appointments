@@ -169,12 +169,12 @@ class SSA_Notifications {
 			$notification_time = $this->plugin->utils->get_datetime_as_local_datetime( $notification_time)->format( $time_format );
 			$notification_time = SSA_Utils::translate_formatted_date( $notification_time );
 			$duration = isset($notification['duration']) ? $notification['duration'] : 0;
-			$recipient = (! empty($notification['sent_to'][0])) ? $notification['sent_to'][0] : '' ;
-			if($recipient === '{{admin_email}}'){
-				$recipient_type = 'staff';
-			}else{
-				$recipient_type = 'customer';
+			$recipients = !empty( $notification['sent_to'] ) ? $notification['sent_to'] : $notification['sms_to'];
+			if( ! is_array( $recipients ) ) {
+				ssa_debug_log( 'Invalid recipients for notification:' . "\n" . var_export( $notification ), 10 ); // phpcs:ignore
+				return;
 			}
+			$recipient_type = ssa_get_recipient_type_for_recipients_array( $recipients );
 			do_action( 'ssa/notification/scheduled', $appointment_id, $action_noun, $action_verb, $notification_date, $notification_time, $duration, $recipient_type,$data_after, $data_before);
 		}
 
@@ -381,10 +381,7 @@ class SSA_Notifications {
 				}
 
 				if ( $recipients_key === 'sent_to' ) {
-					// set recipient type to staff if "To" is not sent to a customer
-					if ( ! in_array( '{{customer_email}}', $notification[$recipients_key] ) ) {
-						$recipient_type = 'staff';
-					}
+					$recipient_type = ssa_get_recipient_type_for_recipients_array( $notification[$recipients_key] );
 				}
 
 				foreach ( $notification[$recipients_key] as $recipient_address_key => $recipient_address ) {

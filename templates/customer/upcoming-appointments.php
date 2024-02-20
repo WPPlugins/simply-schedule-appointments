@@ -90,10 +90,10 @@ $date_format = 'l, ' . SSA_Utils::localize_default_date_strings('F j, Y \a\t g:i
 									<div class="appointment-details">
 										<ul>
 											<?php 
-												if (!empty($resources) && !$hide_resources){
+												if (!empty($resources) && !$hide_resources && !empty( $atts['block_settings']['resourceTypes'] )){
 													$appointmentResources = $atts['block_settings']['resourceTypes'];
-
-													if (!empty($appointmentResources) && $appointmentResources === 'All') {
+													
+													if( 'All' === $appointmentResources ){
 														foreach ($resources as $resource) {
 															echo '<li>' . esc_html__($resource['group_title'] . ': ' . $resource['resource_title'], 'simply-schedule-appointments') . '</li>';
 														}

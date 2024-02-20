@@ -200,7 +200,7 @@ class SSA_Notices_Api extends WP_REST_Controller {
 		$dismissed_notices = get_option( 'ssa_dismissed_notices', array() );
 		if ( !in_array( $notice_name, $dismissed_notices ) ) {
 			$dismissed_notices[] = $notice_name;
-			update_option( 'ssa_dismissed_notices', $dismissed_notices );
+			update_option( 'ssa_dismissed_notices', $dismissed_notices, false );
 
 			// Delete top notice transient since we have new changes
 			$this->plugin->notices->delete_top_notice_cached_transient();
@@ -229,7 +229,7 @@ class SSA_Notices_Api extends WP_REST_Controller {
 
 		if ( !in_array( $notice_name, $pinned_notices ) ) {
 			$pinned_notices[] = $notice_name;
-			update_option( 'ssa_pinned_notices', $pinned_notices );
+			update_option( 'ssa_pinned_notices', $pinned_notices, false );
 
 			// Delete top notice transient since we have new changes
 			$this->plugin->notices->delete_top_notice_cached_transient();
@@ -260,7 +260,7 @@ class SSA_Notices_Api extends WP_REST_Controller {
 			unset( $pinned_notices[ array_search( $notice_name, $pinned_notices ) ] );
 			// Reseting the indexes
 			$pinned_notices = array_values($pinned_notices);
-			update_option( 'ssa_pinned_notices', $pinned_notices );
+			update_option( 'ssa_pinned_notices', $pinned_notices, false );
 
 			// Delete top notice transient since we have new changes
 			$this->plugin->notices->delete_top_notice_cached_transient();
@@ -289,7 +289,7 @@ class SSA_Notices_Api extends WP_REST_Controller {
 		if ( in_array( $notice_name, $dismissed_notices ) ) {
 			$pos = array_search( $notice_name, $dismissed_notices );
 			unset( $dismissed_notices[$pos] );
-			update_option( 'ssa_dismissed_notices', $dismissed_notices );
+			update_option( 'ssa_dismissed_notices', $dismissed_notices, false );
 		}
 
 		return array(

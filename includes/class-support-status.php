@@ -376,7 +376,7 @@ class SSA_Support_Status {
 			) 
 		);
 
-		$update = update_option( 'ssa_export_backups', $backups );
+		$update = update_option( 'ssa_export_backups', $backups, false );
 
 		if( ! $update ) {
 			return new WP_Error( 'ssa-export-backup-not-saved', __( 'An error occurred while trying to save a backup.', 'simply-schedule-appointments' ) );
