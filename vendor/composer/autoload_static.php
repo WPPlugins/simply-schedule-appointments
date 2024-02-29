@@ -4,20 +4,13 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInitedb8eb37e3bca9131ec084ec8dec3945
+class ComposerStaticInit742bdba1f458e18b7fbe7de6e66f15fd
 {
     public static $files = array (
-        '7b11c4dc42b3b3023073cb14e519683c' => __DIR__ . '/..' . '/ralouphie/getallheaders/src/getallheaders.php',
-        '6e3fae29631ef280660b3cdad06f25a8' => __DIR__ . '/..' . '/symfony/deprecation-contracts/function.php',
         '320cde22f66dd4f5d3fd621d3e88b98f' => __DIR__ . '/..' . '/symfony/polyfill-ctype/bootstrap.php',
         '0e6d7bf4a5811bfa5cf40c5ccd6fae6a' => __DIR__ . '/..' . '/symfony/polyfill-mbstring/bootstrap.php',
         'a4a119a56e50fbb293281d9a48007e0e' => __DIR__ . '/..' . '/symfony/polyfill-php80/bootstrap.php',
-        '37a3dc5111fe8f707ab4c132ef1dbc62' => __DIR__ . '/..' . '/guzzlehttp/guzzle/src/functions_include.php',
         '794a8c4f11f45485d800443266f99e7a' => __DIR__ . '/..' . '/league/period/src/functions_include.php',
-        '2e6c046487ee809dd2716777039e842c' => __DIR__ . '/../..' . '/includes/third-party/google/google/apiclient/src/aliases.php',
-        '1e92193be1057319b2001532bf187d5a' => __DIR__ . '/../..' . '/includes/third-party/google/guzzlehttp/guzzle/src/functions.php',
-        'f04ed3adf8c502607a7b972bfeb1e62b' => __DIR__ . '/../..' . '/includes/third-party/google/guzzlehttp/psr7/src/functions_include.php',
-        'e8d2cc7c523d57f28adc2645bd27da80' => __DIR__ . '/../..' . '/includes/third-party/google/guzzlehttp/promises/src/functions_include.php',
     );
 
     public static $prefixLengthsPsr4 = array (
@@ -31,29 +24,9 @@ class ComposerStaticInitedb8eb37e3bca9131ec084ec8dec3945
             'Symfony\\Polyfill\\Mbstring\\' => 26,
             'Symfony\\Polyfill\\Ctype\\' => 23,
         ),
-        'P' => 
-        array (
-            'Psr\\Http\\Message\\' => 17,
-            'Psr\\Http\\Client\\' => 16,
-        ),
-        'N' => 
-        array (
-            'NSquared\\SSA\\Vendor\\Twilio\\' => 27,
-            'NSquared\\SSA\\Vendor\\GuzzleHttp\\Psr7\\' => 36,
-            'NSquared\\SSA\\Vendor\\GuzzleHttp\\Promise\\' => 39,
-            'NSquared\\SSA\\Vendor\\GuzzleHttp\\' => 31,
-            'NSquared\\SSA\\Vendor\\Google\\Auth\\' => 32,
-            'NSquared\\SSA\\Vendor\\Google\\' => 27,
-        ),
         'L' => 
         array (
             'League\\Period\\' => 14,
-        ),
-        'G' => 
-        array (
-            'GuzzleHttp\\Psr7\\' => 16,
-            'GuzzleHttp\\Promise\\' => 19,
-            'GuzzleHttp\\' => 11,
         ),
     );
 
@@ -74,54 +47,9 @@ class ComposerStaticInitedb8eb37e3bca9131ec084ec8dec3945
         array (
             0 => __DIR__ . '/..' . '/symfony/polyfill-ctype',
         ),
-        'Psr\\Http\\Message\\' => 
-        array (
-            0 => __DIR__ . '/..' . '/psr/http-factory/src',
-            1 => __DIR__ . '/..' . '/psr/http-message/src',
-        ),
-        'Psr\\Http\\Client\\' => 
-        array (
-            0 => __DIR__ . '/..' . '/psr/http-client/src',
-        ),
-        'NSquared\\SSA\\Vendor\\Twilio\\' => 
-        array (
-            0 => __DIR__ . '/../..' . '/includes/third-party/twilio',
-        ),
-        'NSquared\\SSA\\Vendor\\GuzzleHttp\\Psr7\\' => 
-        array (
-            0 => __DIR__ . '/../..' . '/includes/third-party/google/guzzlehttp/psr7/src',
-        ),
-        'NSquared\\SSA\\Vendor\\GuzzleHttp\\Promise\\' => 
-        array (
-            0 => __DIR__ . '/../..' . '/includes/third-party/google/guzzlehttp/promises/src',
-        ),
-        'NSquared\\SSA\\Vendor\\GuzzleHttp\\' => 
-        array (
-            0 => __DIR__ . '/../..' . '/includes/third-party/google/guzzlehttp/guzzle/src',
-        ),
-        'NSquared\\SSA\\Vendor\\Google\\Auth\\' => 
-        array (
-            0 => __DIR__ . '/../..' . '/includes/third-party/google/google/auth/src',
-        ),
-        'NSquared\\SSA\\Vendor\\Google\\' => 
-        array (
-            0 => __DIR__ . '/../..' . '/includes/third-party/google/google/apiclient/src',
-        ),
         'League\\Period\\' => 
         array (
             0 => __DIR__ . '/..' . '/league/period/src',
-        ),
-        'GuzzleHttp\\Psr7\\' => 
-        array (
-            0 => __DIR__ . '/..' . '/guzzlehttp/psr7/src',
-        ),
-        'GuzzleHttp\\Promise\\' => 
-        array (
-            0 => __DIR__ . '/..' . '/guzzlehttp/promises/src',
-        ),
-        'GuzzleHttp\\' => 
-        array (
-            0 => __DIR__ . '/..' . '/guzzlehttp/guzzle/src',
         ),
     );
 
@@ -147,10 +75,10 @@ class ComposerStaticInitedb8eb37e3bca9131ec084ec8dec3945
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInitedb8eb37e3bca9131ec084ec8dec3945::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInitedb8eb37e3bca9131ec084ec8dec3945::$prefixDirsPsr4;
-            $loader->prefixesPsr0 = ComposerStaticInitedb8eb37e3bca9131ec084ec8dec3945::$prefixesPsr0;
-            $loader->classMap = ComposerStaticInitedb8eb37e3bca9131ec084ec8dec3945::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit742bdba1f458e18b7fbe7de6e66f15fd::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit742bdba1f458e18b7fbe7de6e66f15fd::$prefixDirsPsr4;
+            $loader->prefixesPsr0 = ComposerStaticInit742bdba1f458e18b7fbe7de6e66f15fd::$prefixesPsr0;
+            $loader->classMap = ComposerStaticInit742bdba1f458e18b7fbe7de6e66f15fd::$classMap;
 
         }, null, ClassLoader::class);
     }

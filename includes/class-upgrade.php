@@ -33,7 +33,8 @@ class SSA_Upgrade {
 		'6.4.9', // Handle upgrade to new class-error-notices logic
 		'6.5.1', // Add cancelation_note to the admin and customers canceled notifications
 		'6.5.4', // Enforce encrypting stripe keys and secrets
-		'6.5.20' // Remove public_edit_url from event_type_group_shared type
+		'6.5.20', // Remove public_edit_url from event_type_group_shared type
+		'6.6.21', // Remove public_edit_url from event_type_group_admin type
 	);
 
 	/**
@@ -1188,6 +1189,29 @@ class SSA_Upgrade {
 		$this->plugin->calendar_events_settings->update( $settings );
 
 		$this->record_version( '6.5.20' );
+
+	}
+
+	/**
+	 * Remove public_edit_url from calendar admin group event
+	 *
+	 * @param string $from_version
+	 * @return void
+	 */
+	public function migrate_to_version_6_6_21( $from_version ) {
+		$settings = $this->plugin->calendar_events_settings->get();
+
+		if ( ! isset( $settings[ 'event_type_group_admin' ] ) ) {
+			$this->record_version( '6.6.21' );
+			return;
+		}
+
+		$settings[ 'event_type_group_admin' ] = str_replace('Need to make changes to this event?', '',$settings[ 'event_type_group_admin' ]);
+		$settings[ 'event_type_group_admin' ] = str_replace('{{ Appointment.public_edit_url }}', '',$settings[ 'event_type_group_admin' ]);
+
+		$this->plugin->calendar_events_settings->update( $settings );
+
+		$this->record_version( '6.6.21' );
 
 	}
 

@@ -1,5 +1,32 @@
 # Changelog
 
+## SSA-VERSION-PREFIX.6.6.24 - 2024-02-27
+
+### Fixes
+
+- Replace Google PHP SDK with raw wp_remote_post() / wp_remote_get() API calls
+- Preventing identical resource types from showing up in upcoming appointments component.
+- Prevent reflected xss attack - sanitize ssa_state parameter
+
+### Features and Improvements
+
+- Adding ids to Admin App Buttons
+- Added Romanian translation pack to Simply Schedule Appointments Plugin.
+- Added Upcoming appointments widget Elementor editor blocks.
+
+## SSA-VERSION-PREFIX.6.6.22 - 2024-02-20
+
+### Fixes
+
+- Pass the customer locale to the custom confirmation screen
+- Adapt SSA to any table prefix set in wp-config
+- Persist  team member or resource selections when booking within a form integration
+- More validation around appointment type slug
+
+### Features and Improvements
+
+- Adding appointment type layout view for elementor.
+
 ## SSA-VERSION-PREFIX.6.6.20 - 2024-02-13
 
 ### Fixes

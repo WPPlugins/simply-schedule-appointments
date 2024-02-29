@@ -20,6 +20,8 @@ class SSA_Block_Upcoming_Appointments {
 	 * @var   Simply_Schedule_Appointments
 	 */
 	protected $plugin = null;
+	var $is_staff_initialized = false;
+
 
 	/**
 	 * Constructor.
@@ -69,9 +71,13 @@ class SSA_Block_Upcoming_Appointments {
 				$is_resources_initialized = $this->plugin->resource_group_model->query( array(
 					'status' => 'publish'
 				));
+
+				$filtered_resources = array_values(array_filter($is_resources_initialized, function($resource) {
+					return $resource['resource_type'] !== 'identical';
+				}));
 				
-				if (is_array($is_resources_initialized) && count($is_resources_initialized) > 0) {
-					$ssa_resource_key_values = wp_list_pluck( $is_resources_initialized, 'title', 'description' );
+				if (is_array($filtered_resources) && count($filtered_resources) > 0) {
+					$ssa_resource_key_values = wp_list_pluck( $filtered_resources, 'title', 'id' );
 					asort( $ssa_resource_key_values );
 					
 					wp_localize_script('ssa-upcoming-appointments-block-js', 'ssaResources', [
@@ -96,20 +102,20 @@ class SSA_Block_Upcoming_Appointments {
 
 			if( $is_staff_enabled ) {
 
-				$is_staff_initialized = $this->plugin->staff_model->query( array(
+				$staff_object_query = $this->plugin->staff_model->query( array(
 					'status' => 'publish',
 				));
 				
-				if (is_array($is_staff_initialized) && count($is_staff_initialized) > 0) {
-					$is_staff_initialized = true;
+				if (is_array($staff_object_query) && count($staff_object_query) > 0) {
+					$this->is_staff_initialized = true;
 					wp_localize_script('ssa-upcoming-appointments-block-js', 'staff', [
-						'enabled' => $is_staff_initialized,
+						'enabled' => $this->is_staff_initialized,
 						'types' => []
 					]);
 				} else {
-					$is_staff_initialized = false;
+					$this->is_staff_initialized = false;
 					wp_localize_script('ssa-upcoming-appointments-block-js', 'staff', [
-						'enabled' => $is_staff_initialized,
+						'enabled' => $this->is_staff_initialized,
 						'types' => []
 					]);
 				}
@@ -140,7 +146,7 @@ class SSA_Block_Upcoming_Appointments {
 						'type' => 'string',
 						'default' => __( 'No upcoming appointments', 'simply-schedule-appointments' ),
 					),
-					'resourceTypes' => array (
+					'selectedResourceTypes' => array (
 						'type' => 'array',
 						'default' => [] ,
 					),
@@ -188,6 +194,16 @@ class SSA_Block_Upcoming_Appointments {
 								'checked' => true,
 							),
 						),
+					),
+					'allResourcesTypeOption' => array (
+						'type' => 'array',
+						'default' => array(
+							array(
+								'value' => 'All',
+								'label' => 'All',
+								'checked' => false,
+							),
+						),
 					)
 				),
 
@@ -206,21 +222,18 @@ class SSA_Block_Upcoming_Appointments {
 	// }
 	public function render( $settings ) {
 		$attrs = array();
-		if ( ! empty( $settings['resourceTypes'] ) ) {
-			if( in_array( 'All', $settings['resourceTypes'] ) ) {
-				$settings['resourceTypes'] = [];
-				$attrs['resourceTypes'] = 'All';
-			} else {
-				$attrs['resourceTypes'] = $settings['resourceTypes'] ;
-			}
+		if ( ! empty( $settings['selectedResourceTypes'] ) ) {
+			$attrs['resourceTypes'] = $settings['selectedResourceTypes'] ;
 		} else {
 			$attrs['resourceTypes'] = [];
 		}
-		if( ! empty($settings['memberInfo'])){
-			if( in_array( 'All', $settings['memberInfo'] ) ) {
-				$attrs['memberInformation'] = '';
-			} else {
-				$attrs['memberInformation'] = $settings['memberInfo'];
+		if ($this->is_staff_initialized) {
+			if( ! empty($settings['memberInfo'])){
+				if( in_array( 'All', $settings['memberInfo'] ) ) {
+					$attrs['memberInformation'] = '';
+				} else {
+					$attrs['memberInformation'] = $settings['memberInfo'];
+				}
 			}
 		}
 		if( ! empty($settings['appointmentDisplay'])){
@@ -232,6 +245,9 @@ class SSA_Block_Upcoming_Appointments {
 		}
 		if( ! empty($settings['resourceOptions'])){
 			$attrs['resourceDisplay'] = $settings['resourceOptions'];
+		}
+		if( ! empty($settings['allResourcesTypeOption'])){
+			$attrs['allResourcesTypeOption'] = $settings['allResourcesTypeOption'];
 		}
 		
 		return $this->plugin->shortcodes->ssa_upcoming_appointments( array('block_settings' => $attrs) );

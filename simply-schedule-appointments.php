@@ -3,7 +3,7 @@
  * Plugin Name: Simply Schedule Appointments
  * Plugin URI:  https://simplyscheduleappointments.com
  * Description: Easy appointment scheduling
- * Version:     1.6.6.20
+ * Version:     1.6.6.24
  * Requires PHP: 7.2
  * Author:      N Squared
  * Author URI:  http://nsqua.red
@@ -15,7 +15,7 @@
  * @link    https://simplyscheduleappointments.com
  *
  * @package Simply_Schedule_Appointments
- * @version 1.6.6.20
+ * @version 1.6.6.24
  *
  * Built using generator-plugin-wp (https://github.com/WebDevStudios/generator-plugin-wp)
  */
@@ -84,7 +84,7 @@ final class Simply_Schedule_Appointments {
 	 * @var    string
 	 * @since  0.0.0
 	 */
-	const VERSION = '1.6.6.20';
+	const VERSION = '1.6.6.24';
 
 	/**
 	 * URL of plugin directory.
@@ -265,6 +265,7 @@ final class Simply_Schedule_Appointments {
 
 			'google_calendar_settings'               => 'SSA_Google_Calendar_Settings',
 			'google_calendar'                        => 'SSA_Google_Calendar',
+			'google_calendar_client'                        => 'SSA_Google_Calendar_Client',
 			'google_calendar_admin'                  => 'SSA_Google_Calendar_Admin',
 
 			'gravityforms'                           => 'SSA_Gravityforms',
@@ -427,29 +428,29 @@ final class Simply_Schedule_Appointments {
 
 	public static function _uninstall(){
 		global $wpdb;
-	
+		$table_prefix = $wpdb->prefix;
 		// Get Developer Settings
 		$wpdb->query("SELECT option_value FROM $wpdb->options WHERE option_name = 'ssa_settings_json'");
 		$settings = json_decode($wpdb->last_result[0]->option_value);
 	
 		if ( ! empty( $settings->developer->remove_data_on_uninstall) ) {
 			// Finds and delete all rows from the wp_options table that contains "ssa_" in the option_name column.
-			$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE 'ssa\_%' OR option_name LIKE 'wp_ssa\_%'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE 'ssa\_%' OR option_name LIKE 'wp_ssa\_%' OR option_name LIKE '{$table_prefix}ssa\_%'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		
 			// Truncate all ssa database tables.
-			$wpdb->query("DROP TABLE wp_ssa_appointments");
-			$wpdb->query("DROP TABLE wp_ssa_appointment_meta");
-			$wpdb->query("DROP TABLE wp_ssa_appointment_types");
-			$wpdb->query("DROP TABLE wp_ssa_availability");
-			$wpdb->query("DROP TABLE wp_ssa_availability_external");
-			$wpdb->query("DROP TABLE wp_ssa_async_actions");
-			$wpdb->query("DROP TABLE wp_ssa_payments");
-			$wpdb->query("DROP TABLE wp_ssa_staff");
-			$wpdb->query("DROP TABLE wp_ssa_staff_appointments");
-			$wpdb->query("DROP TABLE wp_ssa_staff_appointment_types");
-			$wpdb->query("DROP TABLE wp_ssa_appointment_type_labels");
-			$wpdb->query("DROP TABLE wp_ssa_revisions");
-			$wpdb->query("DROP TABLE wp_ssa_revision_meta");
+			$wpdb->query("DROP TABLE {$table_prefix}ssa_appointments");
+			$wpdb->query("DROP TABLE {$table_prefix}ssa_appointment_meta");
+			$wpdb->query("DROP TABLE {$table_prefix}ssa_appointment_types");
+			$wpdb->query("DROP TABLE {$table_prefix}ssa_availability");
+			$wpdb->query("DROP TABLE {$table_prefix}ssa_availability_external");
+			$wpdb->query("DROP TABLE {$table_prefix}ssa_async_actions");
+			$wpdb->query("DROP TABLE {$table_prefix}ssa_payments");
+			$wpdb->query("DROP TABLE {$table_prefix}ssa_staff");
+			$wpdb->query("DROP TABLE {$table_prefix}ssa_staff_appointments");
+			$wpdb->query("DROP TABLE {$table_prefix}ssa_staff_appointment_types");
+			$wpdb->query("DROP TABLE {$table_prefix}ssa_appointment_type_labels");
+			$wpdb->query("DROP TABLE {$table_prefix}ssa_revisions");
+			$wpdb->query("DROP TABLE {$table_prefix}ssa_revision_meta");
 		}
 	}
 
@@ -665,6 +666,7 @@ final class Simply_Schedule_Appointments {
 			case 'staff_appointment_type_model':
 			case 'staff_availability':
 			case 'google_calendar':
+			case 'google_calendar_client':
 			case 'google_calendar_admin':
 			case 'google_calendar_settings':
 			case 'google_calendar_api':

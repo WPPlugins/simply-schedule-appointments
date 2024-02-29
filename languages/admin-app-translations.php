@@ -1383,6 +1383,7 @@
     'slug' => __( 'Slug', 'simply-schedule-appointments' ),
     'current' => __( '(current)', 'simply-schedule-appointments' ),
     'slugError' => __( 'Slug is required for appointment types', 'simply-schedule-appointments' ),
+    'slugCharactersError' => __( 'Slug can include alphanumeric characters, underscores, and dashes.', 'simply-schedule-appointments' ),
     'bookingLayout' => __( 'Booking Layout', 'simply-schedule-appointments' ),
     'bookingFlow' => __( 'Main Booking Flow', 'simply-schedule-appointments' ),
     'showEndTime' => __( 'Show end time for available appointment time slots', 'simply-schedule-appointments' ),

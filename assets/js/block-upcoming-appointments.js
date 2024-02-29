@@ -117,72 +117,83 @@ registerBlockType("ssa/upcoming-appointments", {
 
 		if(props.attributes.type){
 			let type = props.attributes.type;
-			props.setAttributes({ resourceTypes : [type] });
+			props.setAttributes({ selectedResourceTypes : [type] });
 			props.setAttributes({ type : '' } );
 		}
 
-		var rssTypeOptions = 
-			{
-				All: 'All',
-			};
+		var rssTypeOptions = {};
 		Object.keys(ssaResources.types).forEach(function (key) {
 			rssTypeOptions[key] = ssaResources.types[key]
 		});
+		var disableResourceOption = props.attributes.resourceOptions.some(option => option.checked);
 
-		function onCheckChange(label, isChecked) {
-			const currentTypes = props.attributes.resourceTypes;
-		
-			if (isChecked && !currentTypes.includes(label)) {
-				const updatedTypes = label === 'All' ? ['All'] : [...currentTypes, label];
-				props.setAttributes({ resourceTypes: updatedTypes });
-			} else if (!isChecked && currentTypes.includes(label)) {
-				let updatedTypes;
-				if (label === 'All') {
-					updatedTypes = [];
-				} else {
-					updatedTypes = currentTypes.filter(type => type !== label);
-					if (currentTypes.includes('All')) {
-						updatedTypes = updatedTypes.filter(type => type !== 'All');
-					}
-				}
-				props.setAttributes({ resourceTypes: updatedTypes });
-			}
+		if (!disableResourceOption) {
+			var toggleDisplayAllResourceType = props.attributes.allResourcesTypeOption
+			.filter(toggle => toggle.label === 'All')
+			.map((toggle, index) => {
+				return el(
+					"div",
+					{ className: "ssa-checkboxes-input-container" },
+					el(CheckboxControl, {
+						onChange: function (isChecked) {
+							const updatedOptionsDisplays = props.attributes.allResourcesTypeOption.map((item, idx) => {
+								if (idx === index) {
+									return { ...item, checked: isChecked ? true : false };
+								}
+								return item;
+							});
+							props.setAttributes({ allResourcesTypeOption: updatedOptionsDisplays });
+						},
+						label: toggle.label,
+						checked: toggle.checked,
+					}),
+					(props.attributes.selectedResourceTypes.length) ?
+							el(Button, {
+								isSecondary: true,
+								className: "ssa-block-booking-uncheck-all",
+								onClick: function () {
+									props.setAttributes({
+										selectedResourceTypes: [],
+									});
+								}
+							}, 'Uncheck All') :
+							null,
+				);
+			});
 		}
 
-		var disableResourceOption = props.attributes.resourceOptions.some(option => option.checked);
+		
+		function onCheckChange(id, isChecked) {
+			const currentTypes = props.attributes.selectedResourceTypes;
+		  
+			if (isChecked && !currentTypes.includes(id)) {
+			  const updatedTypes = [...currentTypes, id];
+			  props.setAttributes({ selectedResourceTypes: updatedTypes });
+			} else if (!isChecked && currentTypes.includes(id)) {
+			  const updatedTypes = currentTypes.filter(type => type !== id);
+			  props.setAttributes({ selectedResourceTypes: updatedTypes });
+			}
+		  }
+
+		var allResourceOption = props.attributes.allResourcesTypeOption.some(option => option.checked);
 
 		var apptTypeCheckboxes;
 
 		if (!disableResourceOption) {
-			apptTypeCheckboxes = Object.keys(rssTypeOptions).filter((option) => {
-				if (props.attributes.resourceTypes.includes('All')) {
-					return option === 'All'
-				}
-				return true
-			}).map(function (key) {
-				// Render the checkboxes elements inside a parent container
-				// Only render the uncheck all button besides the All checkbox
-				return el(
-					"div",
-					{ className: "ssa-toggle-input-container" },
-					el(CheckboxControl, {
-						onChange: onCheckChange.bind(null, rssTypeOptions[key]),
-						label: rssTypeOptions[key],
-						checked: props.attributes.resourceTypes.includes(rssTypeOptions[key])
-					}),
-					(key === 'All' && !props.attributes.resourceTypes.includes('All') && props.attributes.resourceTypes.length) ?
-						el(Button, {
-							isSecondary: true,
-							className: "ssa-block-booking-uncheck-all",
-							onClick: function () {
-								props.setAttributes({
-									resourceTypes: [],
-								});
-							}
-						}, 'Uncheck All') :
-						null,
-				)
-			});
+			if (!allResourceOption) {
+				apptTypeCheckboxes = Object.keys(rssTypeOptions).map(function (key) {
+					return el(
+						"div",
+						{ className: "ssa-toggle-input-container" },
+						el(CheckboxControl, {
+							onChange: onCheckChange.bind(null, key),
+							label: rssTypeOptions[key],
+							checked: props.attributes.selectedResourceTypes.includes(key),
+							id: `checkbox_${key}`
+						}),
+					)
+				});
+			}
 		}
 
 		let showTeamMemberBlock = null;
@@ -205,7 +216,7 @@ registerBlockType("ssa/upcoming-appointments", {
 					title: __('Display Resources', 'simply-schedule-appointments'),
 					initialOpen: false,
 				},
-				el('div', { className: 'panel-content' }, toggleDisplayOptionsTwo, apptTypeCheckboxes),
+				el('div', { className: 'panel-content' }, toggleDisplayOptionsTwo,toggleDisplayAllResourceType, apptTypeCheckboxes),
             );
 		}
 

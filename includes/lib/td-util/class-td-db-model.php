@@ -577,8 +577,7 @@ abstract class TD_DB_Model extends TD_API_Model {
 				}
 
 				if ( !empty( $params[$schema_key] ) ) {
-					$slug = trim( $params[$schema_key] );
-					$params[$schema_key] = $slug;
+					$params[$schema_key] = $this->get_unique_slug( $params[$schema_key], $id );
 				} else {
 					if ( !empty( $params['title'] ) ) {
 						$slug = trim( $params['title'] );

@@ -3,8 +3,8 @@ Contributors:      croixhaug, nataliemac, simplyscheduleappointments
 Donate link:       https://simplyscheduleappointments.com
 Tags:              appointments, booking, scheduling, booking calendar, appointment booking, schedule, coaching, booking system, booking plugin, consultations, time slots, calendly
 Requires at least: 5.1
-Tested up to:      6.4.2
-Stable tag:        1.6.6.20
+Tested up to:      6.4.4
+Stable tag:        1.6.6.24
 Requires PHP:      7.2
 License:           GPLv2
 License URI:       http://www.gnu.org/licenses/gpl-2.0.html
@@ -233,6 +233,33 @@ See our guide on [how to get started](https://simplyscheduleappointments.com/gui
 
 === Changelog ===
 
+== 1.6.6.24 - 2024-02-27 ==
+
+= Fixes =
+
+- Replace Google PHP SDK with raw wp_remote_post() / wp_remote_get() API calls
+- Preventing identical resource types from showing up in upcoming appointments component.
+- Prevent reflected xss attack - sanitize ssa_state parameter
+
+= Features and Improvements =
+
+- Adding ids to Admin App Buttons
+- Added Romanian translation pack to Simply Schedule Appointments Plugin.
+- Added Upcoming appointments widget Elementor editor blocks.
+
+== 1.6.6.22 - 2024-02-20 ==
+
+= Fixes =
+
+- Pass the customer locale to the custom confirmation screen
+- Adapt SSA to any table prefix set in wp-config
+- Persist  team member or resource selections when booking within a form integration
+- More validation around appointment type slug
+
+= Features and Improvements =
+
+- Adding appointment type layout view for elementor.
+
 == 1.6.6.20 - 2024-02-13 ==
 
 = Fixes =
@@ -274,33 +301,6 @@ See our guide on [how to get started](https://simplyscheduleappointments.com/gui
 - Improve automated cleanup to handle a wider variety of server environments
 
 = Features and Improvements =
-
-- Added Appointment types editor block for elementor.
-
-== 1.6.6.11 - 2024-01-16 ==
-
-= Fixes =
-
-- Fix Form Confirmation Screen With Team Member Selection
-
-= Features and Improvements =
-
-- Removed the beta tag from the resorces settings card.
-- Added customizable block for upcoming appointments
-
-== 1.6.6.5 - 2023-12-26 ==
-
-= Fixes =
-
-- Fix - Infinite getting your Calendar spinner when GCal is not connected
-- Bug fix: prevent visually overlapping time slots in new booking app
-
-== 1.6.6.3 - 2023-12-08 ==
-
-= Fixes =
-
-- Fix dates boundaries on availability load
-- Fix autofill multiple fields on Chrome
 
 
 For older changelog entries, please see the [additional CHANGELOG.md file](https://plugins.svn.wordpress.org/simply-schedule-appointments/trunk/CHANGELOG.md) delivered with the plugin.

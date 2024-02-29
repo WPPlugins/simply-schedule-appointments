@@ -22,6 +22,7 @@ $date_format = 'l, ' . SSA_Utils::localize_default_date_strings('F j, Y \a\t g:i
 				$show_appointment_type = false;
 				$hide_team_member = false;
 				$hide_resources = false;
+				$show_all_resources = false;
 				if (!empty($atts['block_settings']['memberInformation']) && is_array($atts['block_settings']['memberInformation'])) {
 					foreach ($atts['block_settings']['memberInformation'] as $setting) {
 						if ($setting['value'] === 'Display Team Members' && $setting['checked'] == "true") {
@@ -35,17 +36,39 @@ $date_format = 'l, ' . SSA_Utils::localize_default_date_strings('F j, Y \a\t g:i
 						}
 					}
 				}
-				if (!empty($atts['block_settings']['appointmentDisplay']) && is_array($atts['block_settings']['appointmentDisplay'])) {
-					foreach ($atts['block_settings']['appointmentDisplay'] as $options) {
-						if ($options['value'] === 'Display Appointment Types' && $options['checked'] == "true") {
-							$show_appointment_type = true;
+				if (!empty($atts['block_settings']['memberInfo']) && is_array($atts['block_settings']['memberInfo'])) {
+					if (in_array('Display Team Members', $atts['block_settings']['memberInfo'])) {
+						$hide_team_member = true;
+					}
+					if (in_array('Display Member Images', $atts['block_settings']['memberInfo'])) {
+						$show_staff_image = true;
+					}
+					if (in_array('Display Member Names', $atts['block_settings']['memberInfo'])) {
+						$show_staff_name = true;
+					}
+				}
+				if (!empty($atts['block_settings']['appointmentDisplay'])) {
+					if (is_array($atts['block_settings']['appointmentDisplay'])) {
+						foreach ($atts['block_settings']['appointmentDisplay'] as $options) {
+							if ($options['value'] === 'Display Appointment Types' && $options['checked'] == "true") {
+								$show_appointment_type = true;
+							}
 						}
+					} else {
+						$show_appointment_type = true;
 					}
 				}
 				if (!empty($atts['block_settings']['resourceDisplay']) && is_array($atts['block_settings']['resourceDisplay'])) {
 					foreach ($atts['block_settings']['resourceDisplay'] as $options) {
 						if ($options['value'] === 'Display Resources' && $options['checked'] == "true") {
 							$hide_resources = true;
+						}
+					}
+				}
+				if (!empty($atts['block_settings']['allResourcesTypeOption']) && is_array($atts['block_settings']['allResourcesTypeOption'])) {
+					foreach ($atts['block_settings']['allResourcesTypeOption'] as $options) {
+						if ($options['value'] === 'All' && $options['checked'] == "true") {
+							$show_all_resources = true;
 						}
 					}
 				}
@@ -90,21 +113,22 @@ $date_format = 'l, ' . SSA_Utils::localize_default_date_strings('F j, Y \a\t g:i
 									<div class="appointment-details">
 										<ul>
 											<?php 
-												if (!empty($resources) && !$hide_resources && !empty( $atts['block_settings']['resourceTypes'] )){
-													$appointmentResources = $atts['block_settings']['resourceTypes'];
-													
-													if( 'All' === $appointmentResources ){
-														foreach ($resources as $resource) {
-															echo '<li>' . esc_html__($resource['group_title'] . ': ' . $resource['resource_title'], 'simply-schedule-appointments') . '</li>';
+												if (!empty($resources) && !$hide_resources){
+													if( !$show_all_resources){
+														if( !empty( $atts['block_settings']['resourceTypes'] )){
+															$appointmentResources = $atts['block_settings']['resourceTypes'];
+															foreach ($resources as $resource) {
+																if (
+																	is_array($appointmentResources) &&
+																	in_array($resource['resource_group_id'], $appointmentResources)
+																) {
+																	echo '<li>' . esc_html__($resource['group_title'] . ': ' . $resource['resource_title'], 'simply-schedule-appointments') . '</li>';
+																}
+															}
 														}
 													} else {
 														foreach ($resources as $resource) {
-															if (
-																is_array($appointmentResources) &&
-																in_array($resource['group_title'], $appointmentResources)
-															) {
-																echo '<li>' . esc_html__($resource['group_title'] . ': ' . $resource['resource_title'], 'simply-schedule-appointments') . '</li>';
-															}
+															echo '<li>' . esc_html__($resource['group_title'] . ': ' . $resource['resource_title'], 'simply-schedule-appointments') . '</li>';
 														}
 													}
 												}

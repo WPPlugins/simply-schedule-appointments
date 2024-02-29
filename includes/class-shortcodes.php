@@ -426,8 +426,18 @@ class SSA_Shortcodes {
 			$error_message = '<h3 style="text-align: center">'. __('An error occurred, please check the URL.' , 'simply-schedule-appointments' ) . '</h3>';
 			return $error_message;
 		}
+		// at this point, we know the appointment is valid, we continue to show the confirmation
+		
+		$appointment = new SSA_Appointment_Object( $appointment_id );
+		$customer_locale = $appointment->customer_locale;
 
 		$atts = array( 'edit' => $appointment_id );
+		
+		if ( ! current_user_can( 'ssa_manage_appointments' ) ) {
+			if ( ! empty( $customer_locale ) ) {
+				$atts['ssa_locale'] = $customer_locale;
+			}
+		}
 
 		if ( "1" === $paypal_cancel ) {
 			$atts = array_merge(array( 'view' => 'canceled_payment', 'payment_provider' => 'paypal' ), $atts);
@@ -798,8 +808,9 @@ class SSA_Shortcodes {
 		);
 
 		// Check if we have a 'ssa_state' url parameter on the current page. If so, we need to add it to the iframe src as a url hash.
-		$ssa_state = isset( $_GET['ssa_state'] ) ? sanitize_text_field( $_GET['ssa_state'] ) : '';
+		$ssa_state = isset( $_GET['ssa_state'] ) ? sanitize_text_field( esc_attr( $_GET['ssa_state'] ) ) : '';
 		if ( ! empty( $ssa_state ) ) {
+			// sanitize to avoid reflected xss
 			$link = $link . '#' . $ssa_state;
 		}
 
