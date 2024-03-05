@@ -795,11 +795,11 @@ class SSA_Availability_Schedule implements Countable, Iterator {
 		$this->position = 0;
 	}
 
-	public function current() : mixed {
+	public function current() {
 		return $this->blocks[$this->position];
 	}
 
-	public function key() : mixed {
+	public function key() {
 		return $this->position;
 	}
 

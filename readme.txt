@@ -4,7 +4,7 @@ Donate link:       https://simplyscheduleappointments.com
 Tags:              appointments, booking, scheduling, booking calendar, appointment booking, schedule, coaching, booking system, booking plugin, consultations, time slots, calendly
 Requires at least: 5.1
 Tested up to:      6.4.4
-Stable tag:        1.6.6.24
+Stable tag:        1.6.7.2
 Requires PHP:      7.2
 License:           GPLv2
 License URI:       http://www.gnu.org/licenses/gpl-2.0.html
@@ -233,6 +233,35 @@ See our guide on [how to get started](https://simplyscheduleappointments.com/gui
 
 === Changelog ===
 
+== 1.6.7.2 - 2024-03-04 ==
+
+= Fixes =
+
+- Attach refresh token to access token as early as possible
+
+== 1.6.7.1 - 2024-03-04 ==
+
+= Fixes =
+
+- Infinitely spinning wheel - fixes around handling failed Stripe payments
+- Fixing formatting in the upcoming appointments component.
+
+= Features and Improvements =
+
+- Updating Material Icons to the latest version
+
+== 1.6.7.0 - 2024-03-01 ==
+
+= Fixes =
+
+- Fix Resources + First available
+- Remove return type: mixed to stay consistent with what PHP 7 supports
+- Prevent overriding a valid refresh token with null
+
+= Features and Improvements =
+
+- Adding the Elementor Upcoming Appointments Resource Editor Block
+
 == 1.6.6.24 - 2024-02-27 ==
 
 = Fixes =
@@ -270,35 +299,6 @@ See our guide on [how to get started](https://simplyscheduleappointments.com/gui
 - Fix/staff objects not passed to appt types
 - Gravity Form Booking Incorrectly Marked as Abandoned
 - Fixed dropdown options for mapping formidable form fields to SSA fields
-
-= Features and Improvements =
-
-- Added Booking Flows editor block for Elementor.
-- Added Appointment types editor block for Elementor.
-- Improve performance of options autoloading
-
-== 1.6.6.18 - 2024-02-06 ==
-
-= Fixes =
-
-- Prevent warnings in upcoming appointments shortcode
-- Fixes around appointment revisions
-- Booking with Stripe throwing error with code 400 for some customers
-- Fix Display Back Button
-- Added preview icons for Booking Flow time views.
-
-== 1.6.6.16 - 2024-01-30 ==
-
-= Fixes =
-
-- Fix team members settings in the WP block editor
-
-== 1.6.6.12 - 2024-01-23 ==
-
-= Fixes =
-
-- Prevent passing incorrect locale to the internationalization JS API
-- Improve automated cleanup to handle a wider variety of server environments
 
 = Features and Improvements =
 

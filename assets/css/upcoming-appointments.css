@@ -10,7 +10,6 @@
 .ssa-upcoming-appointments .appointment-card{
     display: flex;
     flex-direction: column;
-    font-family: Roboto;
     color: #858585;
     background-color: white;
     border-radius: 4px;
@@ -119,7 +118,6 @@
     border: none;
     color: #000000;
     content: 'Edit Appointment';
-    font-family: Roboto;
     border-radius: 4px;
 }
 

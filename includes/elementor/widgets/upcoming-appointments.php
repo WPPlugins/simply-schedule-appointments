@@ -142,6 +142,45 @@ class SSA_Elementor_Upcoming_Appointments_Widget extends \Elementor\Widget_Base 
 	}
 
 	/**
+	 * Determines whether to show the Resources section in the Upcoming Appointments editor block.
+	 *
+	 * Checks if the Resources feature is installed, enabled, and has Resource that are not of type identical.
+	 * If these conditions are met, it indicates that the Resources section should be displayed.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return bool True if the Resources section should be shown, false otherwise.
+	 */
+	public function should_show_resources_section() {
+		$is_resources_installed = ssa()->settings_installed->is_installed( 'resources' );
+		$is_resources_enabled = ssa()->settings_installed->is_enabled( 'resources' );
+		$is_resources_initialized = false;
+
+		if( $is_resources_enabled ) {
+
+			$resources_object_query = ssa()->resource_group_model->query( array(
+				'status' => 'publish',
+			));
+
+			$filtered_resources_object = array_values(array_filter($resources_object_query, function($resource) {
+				return $resource['resource_type'] !== 'identical';
+			}));
+			
+			if (is_array($filtered_resources_object) && count($filtered_resources_object) > 0) {
+				$is_resources_initialized = true;
+			}
+		}
+
+		$show_settings_block = false;
+
+		if ( $is_resources_installed && $is_resources_initialized ) {
+			$show_settings_block = true;
+		}
+
+		return $show_settings_block;
+	}
+
+	/**
 	 * Register Upcoming Appointments widget controls.
 	 *
 	 * Adds different input fields to allow the user to change and customize the widget settings.
@@ -205,6 +244,82 @@ class SSA_Elementor_Upcoming_Appointments_Widget extends \Elementor\Widget_Base 
 		);
 
 		$this->end_controls_section();
+
+		/* Display selectable resources */
+		
+		if ($this->should_show_resources_section()) {
+			$this->start_controls_section(
+				'ssa_upcoming_appointments_display_resources',
+				[
+					'label' => __( 'Display Resources', 'simply-schedule-appointments' ),
+				]
+			);
+
+			$resource_display_setting = [
+				'Disable' => __('Display Resources', 'simply-schedule-appointments'),
+			];
+	
+			$default_resource_display_setting = key($resource_display_setting);
+	
+			$this->add_control(
+				'disable_resources',
+				[
+					'label' => esc_html__( $default_resource_display_setting, 'simply-schedule-appointments'),
+					'type' => \Elementor\Controls_Manager::SWITCHER,
+					'label_on' => esc_html__('Hide', 'simply-schedule-appointments'),
+					'label_off' => esc_html__('Show', 'simply-schedule-appointments'),
+					'return_value' => $resource_display_setting[$default_resource_display_setting],
+					'default' => $resource_display_setting[$default_resource_display_setting],
+				]
+			);
+			
+			$all_display_option = [
+				'All' => __('All', 'simply-schedule-appointments'),
+			];
+	
+			$default_all_display_setting = key($all_display_option);
+	
+			$this->add_control(
+				'all_resources',
+				[
+					'label' => esc_html__( $default_all_display_setting, 'simply-schedule-appointments'),
+					'type' => \Elementor\Controls_Manager::SWITCHER,
+					'label_on' => esc_html__('Show', 'simply-schedule-appointments'),
+					'label_off' => esc_html__('Hide', 'simply-schedule-appointments'),
+					'return_value' => $all_display_option[$default_all_display_setting],
+					'default' => $all_display_option[$default_all_display_setting],
+					'condition' => [
+						'disable_resources' => '',
+					],
+				]
+			);
+
+			$appointment_resources = ssa()->resource_group_model->query( array(
+				'status' => 'publish'
+			));
+			$filtered_resources = array_values(array_filter($appointment_resources, function($resource) {
+				return $resource['resource_type'] !== 'identical';
+			}));
+			$ssa_appointment_label_key_values = wp_list_pluck( $filtered_resources, 'title', 'id' );
+
+			$this->add_control(
+				'selected_resources',
+				[
+					'label' => esc_html__('Resources', 'simply-schedule-appointments'),
+					'type' => \Elementor\Controls_Manager::SELECT2,
+					'options' => $ssa_appointment_label_key_values,
+					'label_block' => true,
+					'multiple' => true,
+					'frontend_available' => true,
+					'condition' => [
+						'disable_resources' => '',
+						'all_resources' => ''
+					],
+				]
+			);
+	
+			$this->end_controls_section();
+		}
 
 		/* Display team member information */
 		
@@ -274,6 +389,22 @@ class SSA_Elementor_Upcoming_Appointments_Widget extends \Elementor\Widget_Base 
 
 		if ($settings['appointmentDisplay']) {
 			$attrs['appointmentDisplay'] = $settings['appointmentDisplay'];
+		}
+
+		if ($this->should_show_resources_section()) {
+			if( ! empty($settings['disable_resources'])){
+				$attrs['resourceDisplay'] = $settings['disable_resources'];
+			}
+			if ( ! empty( $settings['selected_resources'] ) ) {
+				$attrs['resourceTypes'] = $settings['selected_resources'] ;
+			} else {
+				$attrs['resourceTypes'] = [];
+			}
+			if($settings['all_resources']){
+				$attrs['allResourcesTypeOption'] = $settings['all_resources'];
+			}
+		} else {
+			$attrs['resourceTypes'] = [];
 		}
 
 		$member_info = [];

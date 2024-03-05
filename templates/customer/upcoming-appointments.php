@@ -58,18 +58,26 @@ $date_format = 'l, ' . SSA_Utils::localize_default_date_strings('F j, Y \a\t g:i
 						$show_appointment_type = true;
 					}
 				}
-				if (!empty($atts['block_settings']['resourceDisplay']) && is_array($atts['block_settings']['resourceDisplay'])) {
-					foreach ($atts['block_settings']['resourceDisplay'] as $options) {
-						if ($options['value'] === 'Display Resources' && $options['checked'] == "true") {
-							$hide_resources = true;
+				if (!empty($atts['block_settings']['resourceDisplay'])) {
+					if (is_array($atts['block_settings']['resourceDisplay'])) {
+						foreach ($atts['block_settings']['resourceDisplay'] as $options) {
+							if ($options['value'] === 'Display Resources' && $options['checked'] == "true") {
+								$hide_resources = true;
+							}
 						}
+					} elseif ($atts['block_settings']['resourceDisplay'] === 'Display Resources'){
+						$hide_resources = true;
 					}
 				}
-				if (!empty($atts['block_settings']['allResourcesTypeOption']) && is_array($atts['block_settings']['allResourcesTypeOption'])) {
-					foreach ($atts['block_settings']['allResourcesTypeOption'] as $options) {
-						if ($options['value'] === 'All' && $options['checked'] == "true") {
-							$show_all_resources = true;
+				if (!empty($atts['block_settings']['allResourcesTypeOption'])) {
+					if (is_array($atts['block_settings']['allResourcesTypeOption'])) {
+						foreach ($atts['block_settings']['allResourcesTypeOption'] as $options) {
+							if ($options['value'] === 'All' && $options['checked'] == "true") {
+								$show_all_resources = true;
+							}
 						}
+					} elseif ($atts['block_settings']['allResourcesTypeOption'] === 'All') {
+						$show_all_resources = true;
 					}
 				}
 				?>
@@ -146,7 +154,7 @@ $date_format = 'l, ' . SSA_Utils::localize_default_date_strings('F j, Y \a\t g:i
 							<div class="action-bar">
 								<?php
 								if ( ! empty( $atts['details_link_displayed'] ) ) {
-									echo '<button onclick="window.open(\'' . ssa()->appointment_model->get_public_edit_url($upcoming_appointment['id']) . '\', \'_blank\')">' . $atts['details_link_label'] . '</button>';
+									echo '<button id="details_button" onclick="window.open(\'' . ssa()->appointment_model->get_public_edit_url($upcoming_appointment['id']) . '\', \'_blank\')">' . $atts['details_link_label'] . '</button>';
 								}
 								?>
 							</div>

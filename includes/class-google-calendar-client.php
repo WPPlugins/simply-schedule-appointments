@@ -429,16 +429,23 @@
 					'client_id' => $client_id,
 					'client_secret' => $client_secret,
 					'grant_type' => 'refresh_token',
+					// return also the refresh token
+					'access_type' => 'offline',
 				),
 			)
 		);
 
 		if ( is_wp_error($response) || wp_remote_retrieve_response_code($response) > 299 ) {
-			ssa_debug_log( print_r( $response, true ) ); // phpcs:ignore
+			ssa_debug_log( print_r( $response, true ), 10 ); // phpcs:ignore
 			return false;
 		}
 		
 		$data = json_decode(wp_remote_retrieve_body($response), true);
+		
+		if( empty( $data['refresh_token'] ) ) {
+			// attach the refresh token to the access token
+			$data['refresh_token'] = $refresh_token;
+		}
 		
 		// Success
 		return $data;
@@ -455,7 +462,6 @@
 		$refresh_token = $access_token['refresh_token'];
 		$response = $this->exchange_refresh_token( $client_id, $client_secret, $refresh_token );
 		if( empty( $response ) || ! is_array( $response ) || empty( $response['access_token'] ) ) {
-			ssa_debug_log( print_r( $response, true ) ); // phpcs:ignore
 			throw new Exception( 'Failed to refresh access token' );
 		}
 		return $response;
@@ -465,8 +471,20 @@
 		$staff_id = $this->staff_id;
 		$access_token = $this->access_token;
 		if(empty($staff_id)){
+			if(empty($access_token['refresh_token'])){
+				// log that we received an access token without a refresh token
+				ssa_debug_log('Received an access token without a refresh token ' . ' for staff id ' . (string) $staff_id . print_r($access_token, true), 10 ); // phpcs:ignore
+				$google_calendar_settings = $this->plugin->google_calendar_settings->get();
+				$access_token['refresh_token'] = !empty($google_calendar_settings['access_token']['refresh_token']) ? $google_calendar_settings['access_token']['refresh_token'] : '';
+			}
 			$this->plugin->google_calendar_settings->update( array( 'access_token' => $access_token ) );
 		} else {
+			if(empty($access_token['refresh_token'])){
+				// log that we received an access token without a refresh token
+				ssa_debug_log('Received an access token without a refresh token ' . ' for staff id ' . (string) $staff_id . print_r($access_token, true), 10 ); // phpcs:ignore
+				$staff = $this->plugin->staff_model->get( $staff_id );
+				$access_token['refresh_token'] = !empty($staff['google_access_token']['refresh_token']) ? $staff['google_access_token']['refresh_token'] : '';
+			}
 			$this->plugin->staff_model->update( $staff_id, array(
 				'google_access_token' => $access_token,
 			) );

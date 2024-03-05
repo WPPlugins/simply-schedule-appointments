@@ -1,5 +1,34 @@
 # Changelog
 
+## SSA-VERSION-PREFIX.6.7.2 - 2024-03-04
+
+### Fixes
+
+- Attach refresh token to access token as early as possible
+
+## SSA-VERSION-PREFIX.6.7.1 - 2024-03-04
+
+### Fixes
+
+- Infinitely spinning wheel - fixes around handling failed Stripe payments
+- Fixing formatting in the upcoming appointments component.
+
+### Features and Improvements
+
+- Updating Material Icons to the latest version
+
+## SSA-VERSION-PREFIX.6.7.0 - 2024-03-01
+
+### Fixes
+
+- Fix Resources + First available
+- Remove return type: mixed to stay consistent with what PHP 7 supports
+- Prevent overriding a valid refresh token with null
+
+### Features and Improvements
+
+- Adding the Elementor Upcoming Appointments Resource Editor Block
+
 ## SSA-VERSION-PREFIX.6.6.24 - 2024-02-27
 
 ### Fixes

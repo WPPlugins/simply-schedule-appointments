@@ -21,6 +21,7 @@ class SSA_Block_Upcoming_Appointments {
 	 */
 	protected $plugin = null;
 	var $is_staff_initialized = false;
+	var $is_resources_initialized = false;
 
 
 	/**
@@ -68,25 +69,27 @@ class SSA_Block_Upcoming_Appointments {
 
 			if( $is_resources_enabled ) {
 
-				$is_resources_initialized = $this->plugin->resource_group_model->query( array(
+				$resources_object_query = $this->plugin->resource_group_model->query( array(
 					'status' => 'publish'
 				));
 
-				$filtered_resources = array_values(array_filter($is_resources_initialized, function($resource) {
+				$filtered_resources = array_values(array_filter($resources_object_query, function($resource) {
 					return $resource['resource_type'] !== 'identical';
 				}));
 				
 				if (is_array($filtered_resources) && count($filtered_resources) > 0) {
 					$ssa_resource_key_values = wp_list_pluck( $filtered_resources, 'title', 'id' );
 					asort( $ssa_resource_key_values );
-					
+					$this->is_resources_initialized = true;
+
 					wp_localize_script('ssa-upcoming-appointments-block-js', 'ssaResources', [
-						'enabled' => true,
+						'enabled' => $this->is_resources_initialized,
 						'types' => $ssa_resource_key_values
 					]);
 				} else {
+					$this->is_resources_initialized = false;
 					wp_localize_script('ssa-upcoming-appointments-block-js', 'ssaResources', [
-						'enabled' => true,
+						'enabled' => $this->is_resources_initialized,
 						'types' => []
 					]);
 				}
@@ -222,10 +225,12 @@ class SSA_Block_Upcoming_Appointments {
 	// }
 	public function render( $settings ) {
 		$attrs = array();
-		if ( ! empty( $settings['selectedResourceTypes'] ) ) {
-			$attrs['resourceTypes'] = $settings['selectedResourceTypes'] ;
-		} else {
-			$attrs['resourceTypes'] = [];
+		if ($this->is_resources_initialized) {
+			if ( ! empty( $settings['selectedResourceTypes'] ) ) {
+				$attrs['resourceTypes'] = $settings['selectedResourceTypes'] ;
+			} else {
+				$attrs['resourceTypes'] = [];
+			}
 		}
 		if ($this->is_staff_initialized) {
 			if( ! empty($settings['memberInfo'])){
