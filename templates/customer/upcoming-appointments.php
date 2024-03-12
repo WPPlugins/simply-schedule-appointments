@@ -84,13 +84,27 @@ $date_format = 'l, ' . SSA_Utils::localize_default_date_strings('F j, Y \a\t g:i
 						<div class="appointment-card" role="article" aria-labelledby="appointment-<?php echo $upcoming_appointment['id']; ?>">
 							<div class="appointment-card-header">
 									<?php
-									if ($staff_details) {
-										if (!$hide_team_member){
-											if ($show_staff_image){
-												echo '<img src="' . esc_url( get_avatar_url( $staff_details['email']) ) . '" />';
+										if ($staff_details && is_array($staff_details) && count($staff_details) > 1) {
+											if (!$hide_team_member && $show_staff_image) {
+												$count = 0;
+												echo "<div class='staff-images-container'>";
+												foreach ($staff_details as $staff_member) {
+													$position_class = ($count === 0) ? 'secondary-image' : 'primary-image';
+													echo '<img class="staff-avatar ' . esc_attr($position_class) . '" src="' . esc_url(get_avatar_url($staff_member['email'])) . '" />';
+													$count++;
+													if ($count >= 2) {
+														break;
+													}
+												}
+												echo "</div>";
+											}
+										} elseif (is_array($staff_details) && count($staff_details) === 1) {
+											if ($staff_details) {
+												if (!$hide_team_member && $show_staff_image) {
+													echo '<img src="' . esc_url(get_avatar_url($staff_details[0]['email'])) . '" />';
+												}
 											}
 										}
-									}
 									?>
 								<div class="appointment-information">
 									<div class="appointment-header">
@@ -110,12 +124,19 @@ $date_format = 'l, ' . SSA_Utils::localize_default_date_strings('F j, Y \a\t g:i
 											$upcoming_appointment_title = $upcoming_appointment_type->get_title();
 
 											if ($staff_details && $show_appointment_type && !$hide_team_member && $show_staff_name) {
-												echo '<p>' .esc_html__( $upcoming_appointment_title, 'simply-schedule-appointments' ) . ' ' . esc_html__( 'with', 'simply-schedule-appointments' ) . ' <span class="appointment-staff">' . esc_html( $staff_details['name'] ) . '</span></p>';
-											}else if ($staff_details && !$hide_team_member && $show_staff_name){
-												echo '<p>' .esc_html__( 'With', 'simply-schedule-appointments' ) . ' <span class="appointment-staff">' . esc_html( $staff_details['name'] ) . '</span></p>';
-											}else if ($show_appointment_type){
+												echo '<p>' . esc_html__($upcoming_appointment_title, 'simply-schedule-appointments') . ' ' . esc_html__('with', 'simply-schedule-appointments') . ' ';
+												$staff_names = array_map('esc_html', array_column($staff_details, 'name'));
+												echo '<span class="appointment-staff">' . implode(', ', $staff_names) . '</span>';
+												echo '</p>';
+											} elseif ($staff_details && !$hide_team_member && $show_staff_name) {
+												echo '<p>' . esc_html__('With', 'simply-schedule-appointments') . ' ';
+												$staff_names = array_map('esc_html', array_column($staff_details, 'name'));
+												echo '<span class="appointment-staff">' . implode(', ', $staff_names) . '</span>';
+												echo '</p>';
+											} elseif ($show_appointment_type) {
 												echo '<p>' . esc_html__($upcoming_appointment_title, 'simply-schedule-appointments') . '</p>';
 											}
+											
 										?>
 									</div>
 									<div class="appointment-details">

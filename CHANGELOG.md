@@ -1,5 +1,11 @@
 # Changelog
 
+## SSA-VERSION-PREFIX.6.7.5 - 2024-03-05
+
+### Fixes
+
+- Updated the Upcoming Appointment component to display multiple team members.
+
 ## SSA-VERSION-PREFIX.6.7.2 - 2024-03-04
 
 ### Fixes

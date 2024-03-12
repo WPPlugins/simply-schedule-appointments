@@ -4,7 +4,7 @@ Donate link:       https://simplyscheduleappointments.com
 Tags:              appointments, booking, scheduling, booking calendar, appointment booking, schedule, coaching, booking system, booking plugin, consultations, time slots, calendly
 Requires at least: 5.1
 Tested up to:      6.4.4
-Stable tag:        1.6.7.2
+Stable tag:        1.6.7.5
 Requires PHP:      7.2
 License:           GPLv2
 License URI:       http://www.gnu.org/licenses/gpl-2.0.html
@@ -233,6 +233,12 @@ See our guide on [how to get started](https://simplyscheduleappointments.com/gui
 
 === Changelog ===
 
+== 1.6.7.5 - 2024-03-05 ==
+
+= Fixes =
+
+- Updated the Upcoming Appointment component to display multiple team members.
+
 == 1.6.7.2 - 2024-03-04 ==
 
 = Fixes =
@@ -295,12 +301,6 @@ See our guide on [how to get started](https://simplyscheduleappointments.com/gui
 
 - Fixing Booking form single appointment not showing up bug.
 - Avoid error on sending notifications
-- Circumvent issue with WP pages endpoint returning html on some sites
-- Fix/staff objects not passed to appt types
-- Gravity Form Booking Incorrectly Marked as Abandoned
-- Fixed dropdown options for mapping formidable form fields to SSA fields
-
-= Features and Improvements =
 
 
 For older changelog entries, please see the [additional CHANGELOG.md file](https://plugins.svn.wordpress.org/simply-schedule-appointments/trunk/CHANGELOG.md) delivered with the plugin.

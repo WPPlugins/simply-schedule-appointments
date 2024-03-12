@@ -49,9 +49,10 @@ class SSA_Error_Notices {
 	 * @return void
 	 */
 	public function scan_for_errors(){
-
 		$this->check_for_aiowps_6g_block_query();
 		$this->check_perfmatters_lazy_loading_settings();
+		$this->check_gcal_missing_refresh_token();
+
 	}
 	
 	/**
@@ -288,6 +289,24 @@ class SSA_Error_Notices {
 				'link_message' 	=> __( 'Go to settings', 'simply-schedule-appointments' ),
 				'callback'	=> 'check_if_gcal_enabled'
 			),
+			'missing_gcal_refresh_token_globally'	=> array(
+				'id'			=> 'missing_gcal_refresh_token_globally',
+				'type'			=> 'error',
+				'priority' 		=> 1,
+				'message'		=> __( 'Lost connection to Google Calendar. Please disconnect and reconnect Google Calendar in the settings and contact support if this error message persists.', 'simply-schedule-appointments' ),
+				'link'			=>  '/ssa/settings/google-calendar',
+				'link_message' 	=> __( 'Go to settings', 'simply-schedule-appointments' ),
+				'callback'	=> 'confirm_gcal_refresh_token_not_missing_globally'
+			),
+			'missing_gcal_refresh_token_for_staff'	=> array(
+				'id'			=> 'missing_gcal_refresh_token_for_staff',
+				'type'			=> 'error',
+				'priority' 		=> 1,
+				'message'		=> __( 'One or more of your team members needs to reauthorize their Google Calendar. Please disconnect and reconnect their calendar in the team settings and contact support if this error message persists.', 'simply-schedule-appointments' ),
+				'link'			=>  '/ssa/settings/staff/all',
+				'link_message' 	=> __( 'Go to Team settings', 'simply-schedule-appointments' ),
+				'callback'	=> 'confirm_gcal_refresh_token_not_missing_for_team'
+			),
 			'google_calendar_get_calendars_by_staff' => array(
 				'id'			=> 'google_calendar_get_calendars_by_staff',
 				'type'			=> 'error',
@@ -295,7 +314,7 @@ class SSA_Error_Notices {
 				'message'		=> __( 'SSA failed to sync Calendars by staff. Please disconnect and reconnect Google Calendar in the settings and contact support if this error message persists.', 'simply-schedule-appointments' ),
 				'link'			=> '/ssa/settings/google-calendar',
 				'link_message' 	=> __( 'Go to settings', 'simply-schedule-appointments' ),
-				'callback'	=> 'check_if_gcal_enabled'
+				'callback'	=> 'check_if_gcal_enabled',
 			),
 			'google_calendar_authentication' => array(
 				'id'			=> 'google_calendar_authentication',
@@ -469,6 +488,65 @@ class SSA_Error_Notices {
 		if( ! class_exists( 'SSA_Google_Calendar' ) || ! $this->plugin->settings_installed->is_enabled( 'google_calendar' ) ) {
 			$this->delete_error_notice( $id );
 		}
+	}
+
+	public function confirm_gcal_refresh_token_not_missing_globally( $id = '' ) {
+		if ( empty( $id ) ) return;
+
+		if( ! class_exists( 'SSA_Google_Calendar' ) || ! $this->plugin->settings_installed->is_enabled( 'google_calendar' ) ) {
+			$this->delete_error_notice( $id );
+		}
+
+		$should_reconnect_main_calendar = $this->plugin->google_calendar_settings->is_main_calendar_refresh_token_lost();
+
+		if( empty( $should_reconnect_main_calendar ) ) {
+			$this->delete_error_notice( $id );
+		}
+		
+	}
+
+	public function confirm_gcal_refresh_token_not_missing_for_team( $id = '' ) {
+		if ( empty( $id ) ) return;
+
+		if( ! class_exists( 'SSA_Google_Calendar' ) || ! $this->plugin->settings_installed->is_enabled( 'google_calendar' ) ) {
+			$this->delete_error_notice( $id );
+		}
+
+		if( ! class_exists( 'SSA_Staff' ) || ! ssa()->settings_installed->is_enabled( 'staff' ) ) {
+			$this->delete_error_notice( $id );
+		}
+
+		$lost_staff_calendar_refresh_tokens = $this->plugin->staff_model->count_lost_staff_gcal_refresh_tokens();
+
+		if( empty( $lost_staff_calendar_refresh_tokens ) ) {
+			$this->delete_error_notice( $id );
+		}
+
+	}
+
+	public function check_gcal_missing_refresh_token() {
+
+		if( ! class_exists( 'SSA_Google_Calendar' ) || ! $this->plugin->settings_installed->is_enabled( 'google_calendar' ) ) {
+			return;
+		}
+
+		$should_reconnect_main_calendar = $this->plugin->google_calendar_settings->is_main_calendar_refresh_token_lost();
+
+		if( ! empty( $should_reconnect_main_calendar ) ) {
+			$this->add_error_notice('missing_gcal_refresh_token_globally');
+		}
+
+		// Check staff
+		if( ! class_exists( 'SSA_Staff' ) || ! ssa()->settings_installed->is_enabled( 'staff' ) ) {
+			return;
+		}
+
+		$lost_staff_calendar_refresh_tokens = $this->plugin->staff_model->count_lost_staff_gcal_refresh_tokens();
+
+		if( ! empty( $lost_staff_calendar_refresh_tokens ) ) {
+			$this->add_error_notice('missing_gcal_refresh_token_for_staff');
+		}
+
 	}
 
 }

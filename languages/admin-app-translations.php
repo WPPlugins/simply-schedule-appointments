@@ -1044,6 +1044,7 @@
       'connectedUser' => __( 'WordPress User', 'simply-schedule-appointments' ),
       'creatUser' => __( 'Can this user login and manage their own appointments?', 'simply-schedule-appointments' ),
       'connectedUserEdit' => __( 'Edit User Profile', 'simply-schedule-appointments' ),
+      'requireGcalReconnect' => __( 'Require Google Calendar Reconnect', 'simply-schedule-appointments' ),
       'editExisting' => 
       array (
         'publish' => 
