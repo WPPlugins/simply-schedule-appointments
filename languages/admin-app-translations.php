@@ -2105,7 +2105,7 @@
     'successMessage' => __( 'Your message was sent!', 'simply-schedule-appointments' ),
     'hearBack' => __( 'You should hear back from us by:', 'simply-schedule-appointments' ),
     'checkSpam' => __( 'Please check your spam folder if you haven\'t heard from us by then.', 'simply-schedule-appointments' ),
-    'successMessageDetails' => __( 'Our support hours are 9am-5pm Monday through Friday (Pacific time)', 'simply-schedule-appointments' ),
+    'successMessageDetails' => __( 'Our support hours are 8am-4pm Monday through Friday (Eastern time)', 'simply-schedule-appointments' ),
     'messageFailedDescription' => __( 'Something stopped us from being able to send your message, but never fear. You can simply email us at support@ssaplugin.com for assistance. Include the debugging information on this page to help us help you as quickly as possible.', 'simply-schedule-appointments' ),
     'messageFailedDetails' => __( 'Error details:', 'simply-schedule-appointments' ),
     'showDebugging' => __( 'Show debugging info', 'simply-schedule-appointments' ),

@@ -4,7 +4,7 @@ Donate link:       https://simplyscheduleappointments.com
 Tags:              appointments, booking, scheduling, booking calendar, appointment booking, schedule, coaching, booking system, booking plugin, consultations, time slots, calendly
 Requires at least: 5.1
 Tested up to:      6.4.4
-Stable tag:        1.6.7.5
+Stable tag:        1.6.7.7
 Requires PHP:      7.2
 License:           GPLv2
 License URI:       http://www.gnu.org/licenses/gpl-2.0.html
@@ -233,6 +233,12 @@ See our guide on [how to get started](https://simplyscheduleappointments.com/gui
 
 === Changelog ===
 
+== 1.6.7.7 - 2024-03-12 ==
+
+= Fixes =
+
+- Improve handling Stripe payments
+
 == 1.6.7.5 - 2024-03-05 ==
 
 = Fixes =
@@ -294,13 +300,6 @@ See our guide on [how to get started](https://simplyscheduleappointments.com/gui
 = Features and Improvements =
 
 - Adding appointment type layout view for elementor.
-
-== 1.6.6.20 - 2024-02-13 ==
-
-= Fixes =
-
-- Fixing Booking form single appointment not showing up bug.
-- Avoid error on sending notifications
 
 
 For older changelog entries, please see the [additional CHANGELOG.md file](https://plugins.svn.wordpress.org/simply-schedule-appointments/trunk/CHANGELOG.md) delivered with the plugin.

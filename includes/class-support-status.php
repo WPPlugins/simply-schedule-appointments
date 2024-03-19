@@ -332,6 +332,8 @@ class SSA_Support_Status {
 			$update = $this->plugin->settings->update( $decoded['settings'] );
 		}
 
+		$delete_revison_meta = $this->plugin->revision_meta_model->truncate();
+		$delete_revision = $this->plugin->revision_model->truncate();
 		$delete = $this->plugin->availability_model->truncate();
 		$this->plugin->availability_cache_invalidation->increment_cache_version();
 		$this->plugin->google_calendar->increment_google_cache_version();

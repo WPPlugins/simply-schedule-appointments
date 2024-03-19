@@ -1,5 +1,11 @@
 # Changelog
 
+## SSA-VERSION-PREFIX.6.7.7 - 2024-03-12
+
+### Fixes
+
+- Improve handling Stripe payments
+
 ## SSA-VERSION-PREFIX.6.7.5 - 2024-03-05
 
 ### Fixes
