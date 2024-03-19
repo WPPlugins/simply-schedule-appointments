@@ -116,11 +116,13 @@ class SSA_Appointment_Meta_Model extends SSA_Db_Model {
 	);
 
 	public function filter_where_conditions( $where, $args ) {
+		global $wpdb;
+		
 		if ( !empty( $args['appointment_id'] ) ) {
-			$where .= ' AND appointment_id="'.sanitize_text_field( $args['appointment_id'] ).'"';
+			$where .= $wpdb->prepare( ' AND appointment_id=%d', sanitize_text_field( $args['appointment_id'] ) );
 		}
 		if ( !empty( $args['meta_key'] ) ) {
-			$where .= ' AND meta_key="'.sanitize_text_field( $args['meta_key'] ).'"';
+			$where .= $wpdb->prepare( ' AND meta_key=%s', sanitize_text_field( $args['meta_key'] ) );
 		}
 		
 		return $where;

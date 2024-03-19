@@ -584,12 +584,14 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 	);
 
 	public function filter_where_conditions( $where, $args ) {
+		global $wpdb;
+		
 		if ( ! empty( $args['customer_id'] ) ) {
-			$where .= ' AND customer_id="' . sanitize_text_field( $args['customer_id'] ) . '"';
+			$where .= $wpdb->prepare( ' AND customer_id=%d', sanitize_text_field( $args['customer_id'] ) );
 		}
 
 		if ( ! empty( $args['group_id'] ) ) {
-			$where .= ' AND group_id="' . sanitize_text_field( $args['group_id'] ) . '"';
+			$where .= $wpdb->prepare( ' AND group_id=%d', sanitize_text_field( $args['group_id'] ) );
 		}
 
 		// If querying by label_id -> convert label_id to appointmnet_type_id(s)
@@ -623,8 +625,6 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 				return $where;
 			}
 		}
-		
-		global $wpdb;
 
 		if ( ! empty( $args['appointment_type_id'] ) ) {
 			if ( is_array( $args['appointment_type_id'] ) ) {

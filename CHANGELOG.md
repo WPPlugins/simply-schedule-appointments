@@ -1,5 +1,11 @@
 # Changelog
 
+## SSA-VERSION-PREFIX.6.7.9 - 2024-03-19
+
+### Fixes
+
+- Prevent SQL injection - reported by Wordfence
+
 ## SSA-VERSION-PREFIX.6.7.7 - 2024-03-12
 
 ### Fixes

@@ -4,7 +4,7 @@ Donate link:       https://simplyscheduleappointments.com
 Tags:              appointments, booking, scheduling, booking calendar, appointment booking, schedule, coaching, booking system, booking plugin, consultations, time slots, calendly
 Requires at least: 5.1
 Tested up to:      6.4.4
-Stable tag:        1.6.7.7
+Stable tag:        1.6.7.9
 Requires PHP:      7.2
 License:           GPLv2
 License URI:       http://www.gnu.org/licenses/gpl-2.0.html
@@ -13,7 +13,7 @@ Unlimited appointments, booking calendars, and notifications. Powerful appointme
 
 == Description ==
 
-**Simply Schedule Appointments is an easy-to-use WordPress appointment booking plugin.** It's an appointment booking system loved by 20,000+ businesses, with a 5-star review average.
+**Simply Schedule Appointments® is an easy-to-use WordPress appointment booking plugin.** It's an appointment booking system loved by 30,000+ businesses, with a 5-star review average.
 
 The Simply Schedule Appointments booking calendars are easy and fast to set up. And enjoyable for your customers and clients to book and schedule appointments. **You can set up the appointment scheduling calendars to take your first booking in less than 5 minutes!**
 
@@ -233,6 +233,12 @@ See our guide on [how to get started](https://simplyscheduleappointments.com/gui
 
 === Changelog ===
 
+== 1.6.7.9 - 2024-03-19 ==
+
+= Fixes =
+
+- Prevent SQL injection - reported by Wordfence
+
 == 1.6.7.7 - 2024-03-12 ==
 
 = Fixes =
@@ -295,11 +301,6 @@ See our guide on [how to get started](https://simplyscheduleappointments.com/gui
 - Pass the customer locale to the custom confirmation screen
 - Adapt SSA to any table prefix set in wp-config
 - Persist  team member or resource selections when booking within a form integration
-- More validation around appointment type slug
-
-= Features and Improvements =
-
-- Adding appointment type layout view for elementor.
 
 
 For older changelog entries, please see the [additional CHANGELOG.md file](https://plugins.svn.wordpress.org/simply-schedule-appointments/trunk/CHANGELOG.md) delivered with the plugin.
