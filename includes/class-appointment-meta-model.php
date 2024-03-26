@@ -124,7 +124,11 @@ class SSA_Appointment_Meta_Model extends SSA_Db_Model {
 		if ( !empty( $args['meta_key'] ) ) {
 			$where .= $wpdb->prepare( ' AND meta_key=%s', sanitize_text_field( $args['meta_key'] ) );
 		}
-		
+
+		if ( ! empty( $args['meta_value'] ) ) {
+			$where .= $wpdb->prepare( ' AND meta_value=%s', sanitize_text_field( $args['meta_value'] ) );
+		  }
+
 		return $where;
 	}
 

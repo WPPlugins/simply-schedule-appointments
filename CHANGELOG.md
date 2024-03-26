@@ -1,5 +1,14 @@
 # Changelog
 
+## SSA-VERSION-PREFIX.6.7.10 - 2024-03-26
+
+### Fixes
+
+- Updating Google Material Icons to the latest version.
+- Defensive fix against having duplicate associations between staff and appointment types
+- Appointment Type shortcodes getting updated on reordering
+- Authorize fetching appointment meta data for logged out users on public edit URL
+
 ## SSA-VERSION-PREFIX.6.7.9 - 2024-03-19
 
 ### Fixes

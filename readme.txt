@@ -1,10 +1,10 @@
 === Appointment Booking Calendar — Simply Schedule Appointments Booking Plugin ===
 Contributors:      croixhaug, nataliemac, simplyscheduleappointments
 Donate link:       https://simplyscheduleappointments.com
-Tags:              appointments, booking, scheduling, booking calendar, appointment booking, schedule, coaching, booking system, booking plugin, consultations, time slots, calendly
+Tags:              booking system, appointments, booking, scheduling, appointment booking
 Requires at least: 5.1
-Tested up to:      6.4.4
-Stable tag:        1.6.7.9
+Tested up to:      6.5
+Stable tag:        1.6.7.10
 Requires PHP:      7.2
 License:           GPLv2
 License URI:       http://www.gnu.org/licenses/gpl-2.0.html
@@ -233,6 +233,15 @@ See our guide on [how to get started](https://simplyscheduleappointments.com/gui
 
 === Changelog ===
 
+== 1.6.7.10 - 2024-03-26 ==
+
+= Fixes =
+
+- Updating Google Material Icons to the latest version.
+- Defensive fix against having duplicate associations between staff and appointment types
+- Appointment Type shortcodes getting updated on reordering
+- Authorize fetching appointment meta data for logged out users on public edit URL
+
 == 1.6.7.9 - 2024-03-19 ==
 
 = Fixes =
@@ -292,15 +301,6 @@ See our guide on [how to get started](https://simplyscheduleappointments.com/gui
 
 - Adding ids to Admin App Buttons
 - Added Romanian translation pack to Simply Schedule Appointments Plugin.
-- Added Upcoming appointments widget Elementor editor blocks.
-
-== 1.6.6.22 - 2024-02-20 ==
-
-= Fixes =
-
-- Pass the customer locale to the custom confirmation screen
-- Adapt SSA to any table prefix set in wp-config
-- Persist  team member or resource selections when booking within a form integration
 
 
 For older changelog entries, please see the [additional CHANGELOG.md file](https://plugins.svn.wordpress.org/simply-schedule-appointments/trunk/CHANGELOG.md) delivered with the plugin.

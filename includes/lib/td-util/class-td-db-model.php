@@ -577,7 +577,12 @@ abstract class TD_DB_Model extends TD_API_Model {
 				}
 
 				if ( !empty( $params[$schema_key] ) ) {
-					$params[$schema_key] = $this->get_unique_slug( $params[$schema_key], $id );
+					// when doing re-ordering, we don't pass the ID and we don't want to change the slug.
+					if ( !empty( $id ) ) {
+						$params[$schema_key] = $this->get_unique_slug( $params[$schema_key], $id );
+					} else {
+						$params[$schema_key] = str_replace('%', '', trim( sanitize_title( $params[$schema_key] ) ) );
+					}
 				} else {
 					if ( !empty( $params['title'] ) ) {
 						$slug = trim( $params['title'] );
