@@ -1036,8 +1036,8 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 		// this is not supported behavior so we just prevent it.
 		if ( isset( $params['status'] ) && in_array( $params['status'], ['abandoned', 'pending_form']) && isset( $appointment->data['status'] ) && 'booked' === $appointment->data['status'] ) {
 			// log stack trace
-			ssa_debug_log( "Cannot update status from booked to " . $params['status'] );
-			ssa_debug_log( ssa_get_stack_trace() );
+			ssa_debug_log( "Cannot update status from booked to " . $params['status'], 10 );
+			ssa_debug_log( ssa_get_stack_trace(), 10 );
 			return array(
 				'error' => array(
 					'code'    => 'invalid_status',

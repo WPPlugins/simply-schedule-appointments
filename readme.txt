@@ -4,7 +4,7 @@ Donate link:       https://simplyscheduleappointments.com
 Tags:              booking system, appointments, booking, scheduling, appointment booking
 Requires at least: 5.1
 Tested up to:      6.5
-Stable tag:        1.6.7.10
+Stable tag:        1.6.7.12
 Requires PHP:      7.2
 License:           GPLv2
 License URI:       http://www.gnu.org/licenses/gpl-2.0.html
@@ -233,6 +233,18 @@ See our guide on [how to get started](https://simplyscheduleappointments.com/gui
 
 === Changelog ===
 
+== 1.6.7.12 - 2024-04-02 ==
+
+= Fixes =
+
+- Improve phone number validation
+- Next dates button disabled when it should not be
+- Fixing new booking app phone field.
+
+= Features and Improvements =
+
+- Adding filter appointment types option to Formidable Forms
+
 == 1.6.7.10 - 2024-03-26 ==
 
 = Fixes =
@@ -288,19 +300,6 @@ See our guide on [how to get started](https://simplyscheduleappointments.com/gui
 = Features and Improvements =
 
 - Adding the Elementor Upcoming Appointments Resource Editor Block
-
-== 1.6.6.24 - 2024-02-27 ==
-
-= Fixes =
-
-- Replace Google PHP SDK with raw wp_remote_post() / wp_remote_get() API calls
-- Preventing identical resource types from showing up in upcoming appointments component.
-- Prevent reflected xss attack - sanitize ssa_state parameter
-
-= Features and Improvements =
-
-- Adding ids to Admin App Buttons
-- Added Romanian translation pack to Simply Schedule Appointments Plugin.
 
 
 For older changelog entries, please see the [additional CHANGELOG.md file](https://plugins.svn.wordpress.org/simply-schedule-appointments/trunk/CHANGELOG.md) delivered with the plugin.

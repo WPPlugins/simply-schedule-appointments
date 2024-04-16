@@ -313,7 +313,7 @@ abstract class TD_DB_Model extends TD_API_Model {
 	public function add_meta ( $foreign_id, $meta_key, $meta_value ){
 		$foreign_key = $this->get_meta_foreign_key();
 		if( is_wp_error( $meta_value ) ){
-			ssa_debug_log("Attempted to insert WP_ERROR meta value: " . $meta_value->get_error_message() );
+			ssa_debug_log("Attempted to insert WP_ERROR meta value: " . $meta_value->get_error_message(), 10 );
 			$meta_value = '';
 		}
 		$meta_record = array(
@@ -781,7 +781,7 @@ abstract class TD_DB_Model extends TD_API_Model {
 
 		if ( false === $wpdb->update( $this->get_table_name(), $data, array( $where => $row_id ), $field_formats ) ) {
 			// this should never happen, we failed to update a row
-			ssa_debug_log( 'Failed to update row in ' . $this->get_table_name() . ' with ID: ' . $row_id ."\n" . ssa_get_stack_trace() . "wpdb last_error: " . $wpdb->last_error);
+			ssa_debug_log( 'Failed to update row in ' . $this->get_table_name() . ' with ID: ' . $row_id ."\n" . ssa_get_stack_trace() . "wpdb last_error: " . $wpdb->last_error, 10);
 			return false;
 		}
 

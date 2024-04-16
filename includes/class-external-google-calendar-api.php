@@ -76,7 +76,6 @@ class SSA_External_Google_Calendar_Api extends SSA_External_Calendar_Api {
 				throw new Exception( 'staff_google_auth_error' . $e->getMessage(), '500' );
 			}
 		}
-
 		return $result;
 	}
 
@@ -100,7 +99,7 @@ class SSA_External_Google_Calendar_Api extends SSA_External_Calendar_Api {
 		$result = array();
 
 		try {
-			$calendar_access = $calendar->accessRole;
+			$calendar_access = isset($calendar->accessRole) ? $calendar->accessRole : '';
 			$limit_events    = 500;
 
 			$timeMin = $args['start_date']->format( \DateTime::RFC3339 );
@@ -141,7 +140,7 @@ class SSA_External_Google_Calendar_Api extends SSA_External_Calendar_Api {
 				$event_start = $event->start;
 				$event_end   = $event->end;
 
-				if ( $event_start->dateTime == null ) {
+				if ( empty( $event_start->dateTime ) ) {
 					// All day event.
 					$event_start_date = new \DateTime( $event_start->date, new \DateTimeZone( 'UTC' ) );
 					$event_end_date = new \DateTime( $event_end->date, new \DateTimeZone( 'UTC' ) );

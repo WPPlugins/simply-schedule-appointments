@@ -1,5 +1,17 @@
 # Changelog
 
+## SSA-VERSION-PREFIX.6.7.12 - 2024-04-02
+
+### Fixes
+
+- Improve phone number validation
+- Next dates button disabled when it should not be
+- Fixing new booking app phone field.
+
+### Features and Improvements
+
+- Adding filter appointment types option to Formidable Forms
+
 ## SSA-VERSION-PREFIX.6.7.10 - 2024-03-26
 
 ### Fixes

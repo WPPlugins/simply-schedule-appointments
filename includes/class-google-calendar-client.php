@@ -64,8 +64,8 @@
 			$this->client_secret = $this->plugin->google_calendar->get_client_secret();
 		} else {
 			// if ssa_quick_connect enabled get our own client_id
-			if(!defined('SSA_QUICK_CONNECT_GCAL_CLIENT_ID')){
-				ssa_debug_log('SSA_QUICK_CONNECT_GCAL_CLIENT_ID not defined!');
+			if( !defined( 'SSA_QUICK_CONNECT_GCAL_CLIENT_ID' ) ){
+				ssa_debug_log( 'SSA_QUICK_CONNECT_GCAL_CLIENT_ID not defined!', 10 );
 				return false;
 			}
 			$this->client_id = SSA_QUICK_CONNECT_GCAL_CLIENT_ID;
@@ -109,14 +109,14 @@
 		}
 
 		if ( empty( $this->access_token ) ) {
-			ssa_debug_log('missing_access_token for staff id '.$this->staff_id);
+			ssa_debug_log( 'missing_access_token for staff id '.$this->staff_id, 10 );
 			return;
 		}
 		
 		// if still expired
 		if( $this->is_access_token_expired( $this->access_token ) ) {
-			ssa_debug_log('expired_access_token for staff id '.$this->staff_id);
-			return;
+			ssa_debug_log( 'expired_access_token for staff id '.$this->staff_id, 10 );
+			throw new Exception( 'Failed to authorize with Google Calendar' );
 		}
 	}
 	
@@ -178,28 +178,38 @@
 		
 		// get all pages of calendar list
 		while(true){
-			$response = wp_remote_get(
-				$current_endpoint,
-				array(
-					'headers' => $this->get_request_headers(),
-					'timeout' => 60
-				)
-			);
-			
-			if ( is_wp_error($response) || wp_remote_retrieve_response_code($response) > 299 ) {
-				ssa_debug_log( print_r( $response, true ) ); // phpcs:ignore
-				return false;
-			}
-			
-			$data = json_decode( wp_remote_retrieve_body( $response ) );
-			
-			// add calendar list to array
-			$calendar_list = array_merge( $calendar_list, $data->items );
-			
-			if ( empty( $data->nextPageToken ) ) {
+			try {
+				$response = wp_remote_get(
+					$current_endpoint,
+					array(
+						'headers' => $this->get_request_headers(),
+						'timeout' => 60
+					)
+				);
+				
+				if ( is_wp_error($response) || wp_remote_retrieve_response_code($response) > 299 ) {
+					ssa_debug_log( print_r( $response, true ), 10); // phpcs:ignore
+					return false;
+				}
+				
+				$data = json_decode( wp_remote_retrieve_body( $response ) );
+				
+				// add calendar list to array
+				$calendar_list = array_merge( $calendar_list, $data->items );
+				
+				if(empty($data->items)){
+					ssa_debug_log( 'No calendars found in calendar list', 10 );
+					ssa_debug_log( print_r( $response, true ), 10); // phpcs:ignore
+				}
+				
+				if ( empty( $data->nextPageToken ) ) {
+					break;
+				} else {
+					$current_endpoint = $gcal_api_endpoint . '&pageToken=' . $data->nextPageToken;
+				}
+			} catch ( \Throwable $th ) {
+				ssa_debug_log( print_r( $th, true ), 10 ); // phpcs:ignore
 				break;
-			} else {
-				$current_endpoint = $gcal_api_endpoint . '&pageToken=' . $data->nextPageToken;
 			}
 		}
 		
@@ -214,24 +224,28 @@
 	 */
 	public function get_calendar_from_calendar_list ( $calendar_id, $options = array() ) {
 		$gcal_api_endpoint = "https://www.googleapis.com/calendar/v3/users/me/calendarList/" . $calendar_id . "?" . $this->get_params_from_options( $options );
-		$response = wp_remote_get(
-			$gcal_api_endpoint,
-			array(
-				'headers' => $this->get_request_headers(),
-				'timeout' => 60
-			)
-		);
-		
-		// we don't want to log 404 errors, because we expect them if the calendar is not found
-		if ( is_wp_error( $response ) || ( wp_remote_retrieve_response_code( $response ) > 299 && wp_remote_retrieve_response_code( $response ) != 404 ) ) {
-			ssa_debug_log( print_r( $response, true ) ); // phpcs:ignore
+		try {
+			$response = wp_remote_get(
+				$gcal_api_endpoint,
+				array(
+					'headers' => $this->get_request_headers(),
+					'timeout' => 60
+				)
+			);
+			
+			// we don't want to log 404 errors, because we expect them if the calendar is not found
+			if ( is_wp_error( $response ) || ( wp_remote_retrieve_response_code( $response ) > 299 && wp_remote_retrieve_response_code( $response ) != 404 ) ) {
+				ssa_debug_log( print_r( $response, true ), 10 ); // phpcs:ignore
+				return false;
+			}
+			
+			$data = json_decode( wp_remote_retrieve_body( $response ) );
+			// Success
+			return $data;
+		} catch ( \Throwable $th ) {
+			ssa_debug_log( print_r( $th, true ), 10 ); // phpcs:ignore
 			return false;
 		}
-		
-		$data = json_decode( wp_remote_retrieve_body( $response ) );
-		
-		// Success
-		return $data;
 	}
 	
 	/**
@@ -241,23 +255,33 @@
 	public function get_events_from_calendar( $calendar_id, $options = array() ) {
 		$gcal_api_endpoint = "https://www.googleapis.com/calendar/v3/calendars/" . $calendar_id . "/events?" . $this->get_params_from_options( $options );
 
-		$response = wp_remote_get(
-			$gcal_api_endpoint,
-			array(
-				'headers' => $this->get_request_headers(),
-				'timeout' => 60
-			)
-		);
+		try {
+			$response = wp_remote_get(
+				$gcal_api_endpoint,
+				array(
+					'headers' => $this->get_request_headers(),
+					'timeout' => 60
+				)
+			);
 
-		if ( is_wp_error($response) || wp_remote_retrieve_response_code($response) > 299 ) {
-			ssa_debug_log( print_r( $response, true ) ); // phpcs:ignore
-			return false;
+			if ( is_wp_error($response) || wp_remote_retrieve_response_code($response) > 299 ) {
+				if( wp_remote_retrieve_response_code($response) == 404 ){
+					// some 404 errors are expected, on holidays calendars for example
+					ssa_debug_log( 'Received 404, getting events for ' . $calendar_id, 10 );
+				} else {
+					ssa_debug_log( print_r( $response, true ), 10 ); // phpcs:ignore
+				}
+				return [];
+			}
+			
+			$data = json_decode( wp_remote_retrieve_body( $response ) );
+			
+			// Success
+			return $data->items;
+		} catch ( \Throwable $th ) {
+			ssa_debug_log( print_r( $th, true ), 10 ); // phpcs:ignore
+			return [];
 		}
-		
-		$data = json_decode( wp_remote_retrieve_body( $response ) );
-		
-		// Success
-		return $data->items;
 	}
 	
 	/**
@@ -268,25 +292,30 @@
 	public function insert_event_into_calendar( $calendar_id, $event, $options = array() ) {
 		$gcal_api_endpoint = "https://www.googleapis.com/calendar/v3/calendars/" . $calendar_id . "/events?" . $this->get_params_from_options( $options );
 		
-		$response = wp_remote_post(
-			$gcal_api_endpoint,
-			array(
-				'headers' => $this->get_request_headers(),
-				'timeout' => 60,
-				'body' => json_encode($event),
-			)
-		);
-		
-		if ( is_wp_error($response) || wp_remote_retrieve_response_code($response) > 299 ) {
-			ssa_debug_log( print_r( $response, true ) ); // phpcs:ignore
+		try {
+			$response = wp_remote_post(
+				$gcal_api_endpoint,
+				array(
+					'headers' => $this->get_request_headers(),
+					'timeout' => 60,
+					'body' => json_encode($event),
+				)
+			);
+			
+			if ( is_wp_error($response) || wp_remote_retrieve_response_code($response) > 299 ) {
+				ssa_debug_log( print_r( $response, true ), 10 ); // phpcs:ignore
+				return false;
+			}
+			
+			$event = json_decode(wp_remote_retrieve_body($response) );
+			
+			// Success
+			// return event ID
+			return $event;
+		} catch ( \Throwable $th ) {
+			ssa_debug_log( print_r( $th, true ), 10 ); // phpcs:ignore
 			return false;
 		}
-		
-		$event = json_decode(wp_remote_retrieve_body($response) );
-		
-		// Success
-		// return event ID
-		return $event;
 	}
 	
 	
@@ -296,25 +325,34 @@
 	 * 
 	 */
 	public function get_event_from_calendar( $calendar_id, $event_id, $options = array() ) {
-		$gcal_api_endpoint = "https://www.googleapis.com/calendar/v3/calendars/" . $calendar_id . "/events/" . $event_id . "?" . $this->get_params_from_options( $options );
-		
-		$response = wp_remote_get(
-			$gcal_api_endpoint,
-			array(
-				'headers' => $this->get_request_headers(),
-				'timeout' => 60
-			)
-		);
-		
-		if ( is_wp_error($response) || wp_remote_retrieve_response_code($response) > 299 ) {
-			ssa_debug_log( print_r( $response, true ) ); // phpcs:ignore
+		if(empty($calendar_id) || empty($event_id)){
+			ssa_debug_log( 'Warning: called get_event_from_calendar with calendar_id:' . $calendar_id . ' & event_id:' . $event_id , 10 );
 			return false;
 		}
+		$gcal_api_endpoint = "https://www.googleapis.com/calendar/v3/calendars/" . $calendar_id . "/events/" . $event_id . "?" . $this->get_params_from_options( $options );
 		
-		$data = json_decode(wp_remote_retrieve_body($response) );
-		
-		// Success
-		return $data;
+		try {
+			$response = wp_remote_get(
+				$gcal_api_endpoint,
+				array(
+					'headers' => $this->get_request_headers(),
+					'timeout' => 60
+				)
+			);
+			
+			if ( is_wp_error($response) || wp_remote_retrieve_response_code($response) > 299 ) {
+				ssa_debug_log( print_r( $response, true ), 10 ); // phpcs:ignore
+				return false;
+			}
+			
+			$data = json_decode(wp_remote_retrieve_body($response) );
+			
+			// Success
+			return $data;
+		} catch ( \Throwable $th ) {
+			ssa_debug_log( print_r( $th, true ), 10 ); // phpcs:ignore
+			return false;
+		}
 	}
 	
 	
@@ -325,25 +363,30 @@
 	public function update_event_in_calendar( $calendar_id, $event_id, $event_updated, $options = array() ) {
 		$gcal_api_endpoint = "https://www.googleapis.com/calendar/v3/calendars/" . $calendar_id . "/events/" . $event_id . "?" . $this->get_params_from_options( $options );
 		
-		$response = wp_remote_request(
-			$gcal_api_endpoint,
-			array(
-				'headers' => $this->get_request_headers(),
-				'timeout' => 60,
-				'body' => json_encode( $event_updated ),
-				'method'    => 'PUT'
-			)
-		);
+		try {
+			$response = wp_remote_request(
+				$gcal_api_endpoint,
+				array(
+					'headers' => $this->get_request_headers(),
+					'timeout' => 60,
+					'body' => json_encode( $event_updated ),
+					'method'    => 'PUT'
+				)
+			);
+			
+			if ( is_wp_error($response) || wp_remote_retrieve_response_code($response) > 299 ) {
+				ssa_debug_log( print_r( $response, true ), 10 ); // phpcs:ignore
+				return false;
+			}
+			
+			$data = json_decode(wp_remote_retrieve_body($response) );
 		
-		if ( is_wp_error($response) || wp_remote_retrieve_response_code($response) > 299 ) {
-			ssa_debug_log( print_r( $response, true ) ); // phpcs:ignore
+			// Success
+			return $data;
+		} catch ( \Throwable $th ) {
+			ssa_debug_log( print_r( $th, true ), 10 ); // phpcs:ignore
 			return false;
 		}
-		
-		$data = json_decode(wp_remote_retrieve_body($response) );
-		
-		// Success
-		return $data;
 	}
 	
 	
@@ -353,23 +396,28 @@
 	public function delete_event_from_calendar( $calendar_id, $event_id, $options = array() ) {
 		$gcal_api_endpoint = "https://www.googleapis.com/calendar/v3/calendars/" . $calendar_id . "/events/" . $event_id . "?" . $this->get_params_from_options( $options );
 		
-		$response = wp_remote_request(
-			$gcal_api_endpoint,
-			array(
-				'headers' => $this->get_request_headers(),
-				'timeout' => 60,
-				'method'    => 'DELETE'
-			)
-		);
-		
-		if ( is_wp_error($response) || wp_remote_retrieve_response_code($response) > 299 ) {
-			ssa_debug_log( print_r( $response, true ) ); // phpcs:ignore
+		try {
+			$response = wp_remote_request(
+				$gcal_api_endpoint,
+				array(
+					'headers' => $this->get_request_headers(),
+					'timeout' => 60,
+					'method'    => 'DELETE'
+				)
+			);
+			
+			if ( is_wp_error($response) || wp_remote_retrieve_response_code($response) > 299 ) {
+				ssa_debug_log( print_r( $response, true ), 10 ); // phpcs:ignore
+				return false;
+			}
+			
+			// Success
+			// the delete method returns an empty body
+			return true;
+		} catch ( \Throwable $th ) {
+			ssa_debug_log( print_r( $th, true ), 10 ); // phpcs:ignore
 			return false;
 		}
-		
-		// Success
-		// the delete method returns an empty body
-		return true;
 	}
 	
 	/**
@@ -421,34 +469,39 @@
 	private function exchange_refresh_token( $client_id, $client_secret, $refresh_token ){
 		$gcal_api_endpoint = 'https://www.googleapis.com/oauth2/v4/token';
 		
-		$response = wp_remote_post(
-			$gcal_api_endpoint,
-			array(
-				'body' => array(
-					'refresh_token' => $refresh_token,
-					'client_id' => $client_id,
-					'client_secret' => $client_secret,
-					'grant_type' => 'refresh_token',
-					// return also the refresh token
-					'access_type' => 'offline',
-				),
-			)
-		);
+		try {
+			$response = wp_remote_post(
+				$gcal_api_endpoint,
+				array(
+					'body' => array(
+						'refresh_token' => $refresh_token,
+						'client_id' => $client_id,
+						'client_secret' => $client_secret,
+						'grant_type' => 'refresh_token',
+						// return also the refresh token
+						'access_type' => 'offline',
+					),
+				)
+			);
 
-		if ( is_wp_error($response) || wp_remote_retrieve_response_code($response) > 299 ) {
-			ssa_debug_log( print_r( $response, true ), 10 ); // phpcs:ignore
+			if ( is_wp_error($response) || wp_remote_retrieve_response_code($response) > 299 ) {
+				ssa_debug_log( print_r( $response, true ), 10 ); // phpcs:ignore
+				return false;
+			}
+			
+			$data = json_decode(wp_remote_retrieve_body($response), true);
+			
+			if( empty( $data['refresh_token'] ) ) {
+				// attach the refresh token to the access token
+				$data['refresh_token'] = $refresh_token;
+			}
+			
+			// Success
+			return $data;
+		} catch ( \Throwable $th ) {
+			ssa_debug_log( print_r( $th, true ), 10 ); // phpcs:ignore
 			return false;
 		}
-		
-		$data = json_decode(wp_remote_retrieve_body($response), true);
-		
-		if( empty( $data['refresh_token'] ) ) {
-			// attach the refresh token to the access token
-			$data['refresh_token'] = $refresh_token;
-		}
-		
-		// Success
-		return $data;
 	}
 	
 	/**
@@ -569,7 +622,7 @@
 
 			return true;
 		} catch ( \Throwable $th ) {
-			ssa_debug_log( print_r( $th, true ) ); // phpcs:ignore
+			ssa_debug_log( print_r( $th, true ), 10 ); // phpcs:ignore
 			return false;
 		}
 
