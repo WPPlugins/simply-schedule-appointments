@@ -1,5 +1,23 @@
 # Changelog
 
+## SSA-VERSION-PREFIX.6.7.14 - 2024-04-16
+
+### Fixes
+
+- Expose appointment rescheduling history
+- Upcoming Appointments message block fix.
+- Secure & re-introduce the secret URLs used for SSA support tasks
+- Better security around SQL procedures
+- Fixed displaying upcoming appointments titles via shortcode.
+- Trim leading and trailing whitespace in values text-area input of custom customer info
+- Toggle old booking app off when resources feature is enabled
+
+### Features and Improvements
+
+- DO NOT MERGE - Added the new booking app banner alerts.
+- Adding Booking Flows new Sidecards.
+- Expose rescheduling history using twig variables
+
 ## SSA-VERSION-PREFIX.6.7.12 - 2024-04-02
 
 ### Fixes

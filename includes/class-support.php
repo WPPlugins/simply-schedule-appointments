@@ -20,7 +20,134 @@ class SSA_Support {
 	 * @var   Simply_Schedule_Appointments
 	 */
 	protected $plugin = null;
-
+	protected $secret_urls = array(
+		array(
+			'callback' => 'fix_appointment_durations',
+			'title' => 'Fix appointment durations',
+			'details' => 'Pass 1 as a parameter to update the end date of all appointments to match the duration of the appointment type.',
+			'param' => 'ssa-fix-appointment-durations',
+			'param_default_value' => '1'
+		),
+		array(
+			'callback' => 'fix_appointment_group_ids',
+			'title' => 'Fix appointment group ids',
+			'details' => 'Pass 1 as a parameter to update the group id of all appointments to match the group id of the first appointment in the group.',
+			'param' => 'ssa-fix-appointment-group-ids',
+			'param_default_value' => '1'
+		),
+		array(
+			'callback' => 'fix_db_datetime_schema',
+			'title' => 'Fix database datetime schema',
+			'details' => 'Pass 1 as a parameter to update the datetime schema of all appointments and appointment types.',
+			'param' => 'ssa-fix-db-datetime-schema',
+			'param_default_value' => '1'
+		),
+		array(
+			'callback' => 'fix_db_availability_schema',
+			'title' => 'Fix database availability schema',
+			'details' => 'Pass 1 as a parameter to drop and recreate the availability table.',
+			'param' => 'ssa-fix-db-availability-schema',
+			'param_default_value' => '1'
+		),
+		array(
+			'callback' => 'fix_appointment_types',
+			'title' => 'Fix appointment types',
+			'details' => 'Pass 1 as a parameter to update the custom customer information and customer information fields of all appointment types',
+			'param' => 'ssa-fix-appointment-types',
+			'param_default_value' => '1'
+		),
+		array(
+			'callback' => 'fix_missing_appointment_types',
+			'title' => 'Fix missing appointment types',
+			'details' => 'Pass 1 as a parameter to update appointments with appointment types replacing the deleted ones.',
+			'param' => 'ssa-fix-missing-appointment-types',
+			'param_default_value' => '1'
+		),
+		array(
+			'callback' => 'purge_abandoned_appointments',
+			'title' => 'Purge abandoned appointments',
+			'details' => 'Pass 1 as a parameter to delete all appointments with a status of "abandoned" from the database.',
+			'param' => 'ssa-purge-abandoned-appointments',
+			'param_default_value' => '1'
+		),
+		array(
+			'callback' => 'reset_settings',
+			'title' => 'Reset SSA settings',
+			'details' => 'Pass 1 as a parameter to delete all SSA setings from the database.',
+			'param' => 'ssa-reset-settings',
+			'param_default_value' => '1'
+		),
+		array(
+			'callback' => 'ssa_factory_reset',
+			'title' => 'Factory reset SSA',
+			'details' => 'Pass 1 as a parameter to delete all SSA settings from the database and truncate all SSA database tables.',
+			'param' => 'ssa-factory-reset',
+			'param_default_value' => '1'
+		),
+		array(
+			'callback' => 'rebuild_db',
+			'title' => 'Rebuild SSA database',
+			'details' => 'Pass 1 as a parameter to recreate all SSA database tables.',
+			'param' => 'ssa-rebuild-db',
+			'param_default_value' => '1'
+		),
+		array(
+			'callback' => 'clear_google_cache',
+			'title' => 'Clear Google cache',
+			'details' => 'Pass 1 as a parameter to clear the Google Calendar cache.',
+			'param' => 'ssa-clear-google-cache',
+			'param_default_value' => '1'
+		),
+		array(
+			'callback' => 'set_google_query_limit',
+			'title' => 'Set Google Calendar query limit',
+			'details' => 'Pass a new limit to use for Google Calendar events. SSA defaults to 500.',
+			'param' => 'ssa-set-google-query-limit',
+			'param_default_value' => '500'
+		),
+		array(
+			'callback' => 'clear_all_cache',
+			'title' => 'Clear all cache',
+			'details' => 'Pass 1 as a parameter to clear all cache.',
+			'param' => 'ssa-clear-all-cache',
+			'param_default_value' => '1'
+		),
+		array(
+			'callback' => 'populate_cache',
+			'title' => 'Populate cache',
+			'details' => 'Pass 1 as a parameter to populate the cache.',
+			'param' => 'ssa-populate-cache',
+			'param_default_value' => '1'
+		),
+		array(
+			'callback' => 'restore_plugin_backup',
+			'title' => 'Restore plugin backup',
+			'details' => 'Pass 1 as a parameter to restore the last backup of the plugin settings.',
+			'param' => 'ssa-restore-backup',
+			'param_default_value' => '1'
+		),
+		array(
+			'callback' => 'bulk_send_notifications',
+			'title' => 'Bulk send notifications',
+			'details' => 'Pass 1 as a parameter to send notifications for all future booked appointments.',
+			'param' => 'ssa-resend-booked-notifications',
+			'param_default_value' => '1'
+		),
+		array(
+			'callback' => 'set_display_capacity_available',
+			'title' => 'Set display capacity available',
+			'details' => 'Pass 1 as a parameter to set the display capacity available setting to true. Pass 0 as a parameter to set the display capacity available setting to false.',
+			'param' => 'ssa-set-display-capacity-available',
+			'param_default_value' => '1'
+		),
+		array(
+			'callback' => 'ssa_set_license',
+			'title' => 'Set license',
+			'details' => 'Pass the license key as a parameter to activate it.',
+			'param' => 'ssa-set-license',
+			'param_default_value' => '1'
+		),
+	);
 	/**
 	 * Constructor.
 	 *
@@ -39,51 +166,131 @@ class SSA_Support {
 	 * @since  2.1.6
 	 */
 	public function hooks() {
-		// add_action( 'admin_init', array( $this, 'fix_appointment_durations' ) );
-		// add_action( 'admin_init', array( $this, 'fix_appointment_group_ids' ) );
-		// add_action( 'admin_init', array( $this, 'fix_db_datetime_schema' ) );
-		// add_action( 'admin_init', array( $this, 'fix_db_availability_schema' ) );
-		// add_action( 'admin_init', array( $this, 'fix_appointment_types' ) );
-		// add_action( 'admin_init', array( $this, 'fix_missing_appointment_types' ) );
-		// add_action( 'admin_init', array( $this, 'purge_abandoned_appointments' ) );
-		// add_action( 'admin_init', array( $this, 'reset_settings' ) );
-		// add_action( 'admin_init', array( $this, 'ssa_factory_reset' ) );
-		// add_action( 'admin_init', array( $this, 'rebuild_db' ) );
-		// add_action( 'admin_init', array( $this, 'clear_google_cache' ) );
-		// add_action( 'admin_init', array( $this, 'set_google_query_limit' ) );
-		// add_action( 'admin_init', array( $this, 'clear_all_cache' ) );
-		// add_action( 'admin_init', array( $this, 'populate_cache' ) );
-		// add_action( 'admin_init', array( $this, 'restore_plugin_backup' ) );
-		// add_action( 'admin_init', array( $this, 'bulk_send_notifications' ) );
-
-		// add_action( 'admin_init', array( $this, 'set_display_capacity_available' ) );
-		// add_action( 'admin_init', array( $this, 'ssa_set_license' ) );
-		// add_action( 'admin_init', 	  array( $this, 'set_beta_booking_app_setting' ) );
-		
-		// Temporary handlers to enable/disable GCAL quick connect feature
-		add_action( 'admin_init', array( $this, 'toggle_quick_connect' ) );
+		foreach( $this->secret_urls as $secret_url ) {
+			if ( ! method_exists( $this, $secret_url['callback'] ) ) {
+				// if method does not exist on this class
+				// throw an exception here to catch the problems in the CI/CD pipeline
+				throw new Exception( 'Method does not exist on this class: ' . $secret_url['callback'] );
+			}
+			add_action( 'admin_init', array( $this, $secret_url['callback'] ) );
+		}
+		// maybe render support page
+		add_action( 'admin_init', array( $this, 'render_secret_support_page' ), 0 );
 	}
 	
-	public function toggle_quick_connect() {
-		if ( ! isset ( $_GET['ssa-gcal-quick-connect'] )) {
+	/**
+	 * Render support page.
+	 * Called from wp-admin/admin.php
+	 */
+	public function render_secret_support_page() {
+		
+		if ( empty( $_GET['ssa-support-admin'] ) || $_GET['ssa-support-admin'] !== '1') {
 			return;
 		}
 		
-		$new_value = (bool) $_GET['ssa-gcal-quick-connect'];
+		if( !current_user_can( 'ssa_manage_site_settings' ) ) {
+			return;
+		}
 		
-		$this->plugin->developer_settings->update(
-			array(
-				'quick_connect_gcal_mode' => $new_value
-			)
-		);
-		
-		wp_redirect( $this->plugin->wp_admin->url('/ssa/settings/google-calendar') );
-		
-		exit;		
+		header( 'Content-Type: text/html' );
+		?>
+		<main>
+			<style>
+				* {
+					font-family: Arial, sans-serif;
+					margin: 0;
+					padding: 0;
+				}
+				main {
+					padding: 40px;
+				}
+				main > div > * {
+					margin-bottom: 20px;
+				}
+				h1 {
+					font-size: 2em;
+				}
+				h2 {
+					font-size: 1.5em;
+				}
+				p {
+					font-size: 1em;
+				}
+				.danger {
+					color: red;
+				}
+				.actions-container {
+					display: flex;
+					flex-direction: column;
+					gap: 50px;
+				}
+				.actions-container section {
+					border-top: 1px solid #ccc;
+					padding-top: 20px;
+					display: flex;
+					flex-direction: column;
+					gap: 20px;
+				}
+				
+				section span {
+					display: flex;
+					gap: 80px;
+				}
+				.link {
+					color: blue;
+					margin-right: auto;
+				}
+				input {
+					height: 30px;
+					padding: 10px;
+				}
+			</style>
+			<div>
+				<h1 class="danger"><?php echo home_url()?></h1>
+				<h2>You are on the SSA secret support page</h2>
+				<p>This is available to site administrators only, and should only be used for debugging and support purposes.</p>
+			</div>
+			<br>
+			<h2>Actions</h2>
+			<div class="actions-container">
+				<?php
+					foreach( $this->secret_urls as $secret_url ) {
+						$nonce = wp_create_nonce( $secret_url['param'] );
+						$link = admin_url() . '?ssa_nonce=' . $nonce . '&' . $secret_url['param'] . '=' . $secret_url['param_default_value'];
+						echo $this->generateSupportUrl($secret_url, $link);
+					}
+				?>
+			</div>
+		</main>
+		<?php
+		// exit to avoid rendering any other content
+		exit;
+	}
+	
+	
+	/**
+	 * Generate a support url
+	 */
+	public function generateSupportUrl( $secret_url, $link ) {
+		return '
+		<section>
+			<h3>' . $secret_url['title'] . '</h3>' . 
+			( empty($secret_url['details']) ? '' : '<p>' . $secret_url['details'] .'</p>' ) . 
+			'<a class="link" href="' . $link . '" id="' . $secret_url['param'] . '-link">' . $link . '</a>
+		</section>
+		';
 	}
 	
 	public function ssa_set_license() {
 		if ( empty( $_GET['ssa-set-license'] )) {
+			return;
+		}
+		
+		if (!current_user_can('ssa_manage_site_settings')) {
+			return;
+		}
+		
+		if ( wp_verify_nonce( $_GET['ssa_nonce'], 'ssa-set-license' ) === false ) {
 			return;
 		}
 
@@ -102,6 +309,10 @@ class SSA_Support {
 		if ( ! current_user_can( 'ssa_manage_site_settings' ) ) {
 			return;
 		}
+		
+		if ( wp_verify_nonce( $_GET['ssa_nonce'], 'ssa-populate-cache' ) === false ) {
+			return;
+		}
 
 		$this->plugin->availability_cache->populate_cache();
 
@@ -115,6 +326,10 @@ class SSA_Support {
 		}
 
 		if ( ! current_user_can( 'ssa_manage_site_settings' ) ) {
+			return;
+		}
+		
+		if ( wp_verify_nonce( $_GET['ssa_nonce'], 'ssa-clear-google-cache' ) === false ) {
 			return;
 		}
 
@@ -134,6 +349,10 @@ class SSA_Support {
 		}
 
 		if ( ! current_user_can( 'ssa_manage_site_settings' ) ) {
+			return;
+		}
+		
+		if ( wp_verify_nonce( $_GET['ssa_nonce'], 'ssa-set-google-query-limit' ) === false ) {
 			return;
 		}
 
@@ -156,7 +375,14 @@ class SSA_Support {
 		if ( ! isset ( $_GET['ssa-set-display-capacity-available'] ) ) {
 			return;
 		}
+		
+		if (!current_user_can('ssa_manage_site_settings')) {
+			return;
+		}
 
+		if ( wp_verify_nonce( $_GET['ssa_nonce'], 'ssa-set-display-capacity-available' ) === false ) {
+			return;
+		}
 		// if ( ! is_user_logged_in() ) {
 		// 	return;
 		// }
@@ -178,6 +404,10 @@ class SSA_Support {
 		if ( ! current_user_can( 'ssa_manage_site_settings' ) ) {
 			return;
 		}
+		
+		if ( wp_verify_nonce( $_GET['ssa_nonce'], 'ssa-clear-all-cache' ) === false ) {
+			return;
+		}
 
 		$this->plugin->availability_external_model->bulk_delete( array(
 			'type' => 'appointment_type',
@@ -196,6 +426,10 @@ class SSA_Support {
 		}
 
 		if ( ! current_user_can( 'ssa_manage_site_settings' ) ) {
+			return;
+		}
+		
+		if ( wp_verify_nonce( $_GET['ssa_nonce'], 'ssa-fix-appointment-durations' ) === false ) {
 			return;
 		}
 
@@ -234,6 +468,10 @@ class SSA_Support {
 			return;
 		}
 
+		if ( wp_verify_nonce( $_GET['ssa_nonce'], 'ssa-purge-abandoned-appointments' ) === false ) {
+			return;
+		}
+		
 		$this->plugin->appointment_model->delete_abandoned();
 
 		wp_redirect( $this->plugin->wp_admin->url(), $status = 302);
@@ -249,6 +487,9 @@ class SSA_Support {
 			return;
 		}
 
+		if ( wp_verify_nonce( $_GET['ssa_nonce'], 'ssa-fix-db-availability-schema' ) === false ) {
+			return;
+		}
 
 		$this->plugin->availability_model->drop();
 		$this->plugin->availability_model->create_table();
@@ -266,6 +507,10 @@ class SSA_Support {
 			return;
 		}
 
+		if ( wp_verify_nonce( $_GET['ssa_nonce'], 'ssa-fix-appointment-types' ) === false ) {
+			return;
+		}
+		
 		$appointment_types = $this->plugin->appointment_type_model->query( array(
 			'number' => -1,
 		) );
@@ -333,6 +578,10 @@ class SSA_Support {
 		if ( ! current_user_can( 'ssa_manage_site_settings' ) ) {
 			return;
 		}
+		
+		if ( wp_verify_nonce( $_GET['ssa_nonce'], 'ssa-fix-missing-appointment-types' ) === false ) {
+			return;
+		}
 
 		$this->plugin->upgrade->maybe_fix_deleted_appointment_types();
 
@@ -345,6 +594,10 @@ class SSA_Support {
 		}
 
 		if ( ! current_user_can( 'ssa_manage_site_settings' ) ) {
+			return;
+		}
+		
+		if ( wp_verify_nonce( $_GET['ssa_nonce'], 'ssa-fix-db-datetime-schema' ) === false ) {
 			return;
 		}
 
@@ -420,6 +673,10 @@ class SSA_Support {
 		if ( ! current_user_can( 'ssa_manage_site_settings' ) ) {
 			return;
 		}
+		
+		if ( wp_verify_nonce( $_GET['ssa_nonce'], 'ssa-fix-appointment-group-ids' ) === false ) {
+			return;
+		}
 
 		$appointments = $this->plugin->appointment_model->query( array(
 			'number' => -1,
@@ -486,6 +743,10 @@ class SSA_Support {
 			return;
 		}
 		
+		if ( wp_verify_nonce( $_GET['ssa_nonce'], 'ssa-reset-settings' ) === false ) {
+			return;
+		}
+		
 		global $wpdb;
 		$table_prefix = $wpdb->prefix;
 
@@ -537,6 +798,10 @@ class SSA_Support {
 			return;
 		}
 
+		if ( wp_verify_nonce( $_GET['ssa_nonce'], 'ssa-factory-reset' ) === false ) {
+			return;
+		}
+
 		// Finds and delete all rows from the wp_options table that contains "ssa_" in the option_name column.
 		global $wpdb;
 
@@ -573,6 +838,10 @@ class SSA_Support {
 		if ( ! current_user_can( 'ssa_manage_site_settings' ) ) {
 			return;
 		}
+		
+		if ( wp_verify_nonce( $_GET['ssa_nonce'], 'ssa-rebuild-db' ) === false ) {
+			return;
+		}
 
 		$this->plugin->appointment_model->create_table();
 		$this->plugin->appointment_meta_model->create_table();
@@ -606,6 +875,10 @@ class SSA_Support {
 			return;
 		}
 
+		if ( wp_verify_nonce( $_GET['ssa_nonce'], 'ssa-restore-backup' ) === false ) {
+			return;
+		}
+		
 		// restore previous backup file
 		$restore = $this->plugin->support_status->restore_settings_backup();
 
@@ -632,6 +905,10 @@ class SSA_Support {
 		}
 
 		if ( ! current_user_can( 'ssa_manage_site_settings' ) ) {
+			return;
+		}
+		
+		if ( wp_verify_nonce( $_GET['ssa_nonce'], 'ssa-resend-booked-notifications' ) === false ) {
 			return;
 		}
 
@@ -673,31 +950,6 @@ class SSA_Support {
 		}
 
 		wp_safe_redirect( $this->plugin->wp_admin->url(), $status = 302 );
-		exit();
-	}
-
-
-
-	/**
-	 * Defines the SSA_DEBUG_LOG constant to identify if we need to log information specific to the plugin on the
-	 * ssa_debug.log file.
-	 *
-	 * @return void
-	 */
-	public function set_beta_booking_app_setting() {
-		if (!isset($_GET['ssa-beta-booking-app'])) {
-			return;
-		}
-
-		if (!current_user_can('ssa_manage_site_settings')) {
-			return;
-		}
-
-		$developer_settings = $this->plugin->developer_settings->get();
-		$developer_settings['beta_booking_app'] = (int)$_GET['ssa-beta-booking-app'];
-		$this->plugin->developer_settings->update( $developer_settings );
-		
-		wp_safe_redirect($this->plugin->wp_admin->url(), $status = 302);
 		exit();
 	}
 

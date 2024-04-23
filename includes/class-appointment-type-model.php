@@ -188,7 +188,7 @@ class SSA_Appointment_Type_Model extends SSA_Db_Model {
 
 		// If Edition is Downgraded to Basic or Plus (or using old booking app)
 		$developer_settings = $this->plugin->developer_settings->get();
-		if ( empty( $developer_settings['beta_booking_app'] ) ||  !$this->plugin->settings_installed->is_installed( 'booking_flows' ) ) {
+		if ( !empty( $developer_settings['old_booking_app'] ) ||  !$this->plugin->settings_installed->is_installed( 'booking_flows' ) ) {
 			$item["booking_flow_settings"] = $default_booking_flow_settings;
 			// If Booking Layout is Not Week or Month
 			if ($item['booking_layout'] !== 'week' && $item['booking_layout'] !== 'month' ) {

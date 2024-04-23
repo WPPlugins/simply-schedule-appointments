@@ -11,6 +11,8 @@ $date_format = 'l, ' . SSA_Utils::localize_default_date_strings('F j, Y \a\t g:i
 	<div class="ssa-upcoming-appointments">
 		<?php if ( ! is_user_logged_in() ) : ?>
 			<?php echo $atts['logged_out_message']; ?>
+		<?php elseif ( empty( $upcoming_appointments ) && !empty( $atts['block_settings']['no_results_message'] ) ) : ?>
+			<?php echo $atts['block_settings']['no_results_message']; ?>
 		<?php elseif ( empty( $upcoming_appointments ) ) : ?>
 			<?php echo $atts['no_results_message']; ?>
 		<?php else : ?>
@@ -134,6 +136,8 @@ $date_format = 'l, ' . SSA_Utils::localize_default_date_strings('F j, Y \a\t g:i
 												echo '<span class="appointment-staff">' . implode(', ', $staff_names) . '</span>';
 												echo '</p>';
 											} elseif ($show_appointment_type) {
+												echo '<p>' . esc_html__($upcoming_appointment_title, 'simply-schedule-appointments') . '</p>';
+											} elseif ( filter_var( $atts['appointment_type_displayed'], FILTER_VALIDATE_BOOLEAN ) ) {
 												echo '<p>' . esc_html__($upcoming_appointment_title, 'simply-schedule-appointments') . '</p>';
 											}
 											

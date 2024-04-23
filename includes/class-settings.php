@@ -28,6 +28,8 @@ class SSA_Settings {
 	protected $schema;
 
 	protected $settings;
+	
+	protected $computed_schema = array();
 
 	/**
 	 * Constructor

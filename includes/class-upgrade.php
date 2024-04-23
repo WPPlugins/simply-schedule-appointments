@@ -34,8 +34,10 @@ class SSA_Upgrade {
 		'6.5.1', // Add cancelation_note to the admin and customers canceled notifications
 		'6.5.4', // Enforce encrypting stripe keys and secrets
 		'6.5.20', // Remove public_edit_url from event_type_group_shared type
+		'6.6.19', // Handle displaying new booking app banners
 		'6.6.21', // Remove public_edit_url from event_type_group_admin type
 		'6.7.4', // Email Admins who need to reconnect their calendars or their staff's calendars
+		'6.7.13', // Disable old booking app if enabled with resources enabled at the same time
 	);
 
 	/**
@@ -1194,6 +1196,46 @@ class SSA_Upgrade {
 	}
 
 	/**
+	* Migrates settings after specifically checking for the presence of a custom CSS file.
+	*
+	* @param string $from_version The version from which the migration is being performed.
+	*
+	* @return void
+	*/
+	public function migrate_to_version_6_6_19( $from_version ) {
+		$settings = $this->plugin->settings->get();
+
+		if ( $settings ) {
+				$theme_directory = get_stylesheet_directory();
+
+				// Build the path to the custom CSS directory
+				$custom_css_dir = $theme_directory . '/ssa/booking-app/';
+			
+				// List all files in the custom CSS directory
+				if (is_dir($custom_css_dir)) {
+					// List all files in the custom CSS directory
+					$files = scandir($custom_css_dir);
+
+					// Check if there's at least one CSS file
+					foreach ($files as $file) {
+						if (pathinfo($file, PATHINFO_EXTENSION) === 'css') {
+							$settings['global'][ 'should_display_new_booking_app_banner' ] = 'notice';
+							$this->plugin->settings->update( $settings );
+						}
+					}
+				}
+				$is_custom_css_existing = $this->plugin->styles_settings->get()['css'];
+				if ($is_custom_css_existing !== '') {
+					$settings['global'][ 'should_display_new_booking_app_banner' ] = 'notice';
+				}
+
+				$this->plugin->settings->update( $settings );
+
+		}
+		$this->record_version( '6.6.19' );
+	}
+
+	/*
 	 * Remove public_edit_url from calendar admin group event
 	 *
 	 * @param string $from_version
@@ -1213,7 +1255,6 @@ class SSA_Upgrade {
 		$this->plugin->calendar_events_settings->update( $settings );
 
 		$this->record_version( '6.6.21' );
-
 	}
 	
 	/**
@@ -1288,4 +1329,24 @@ class SSA_Upgrade {
 		$this->record_version( '6.7.4' );
 	}
 
+		
+	/**
+	 * Disable old booking app if enabled with resources enabled at the same time
+	 *
+	 * @param string $from_version
+	 * @return void
+	 */
+	public function migrate_to_version_6_7_13( $from_version ) {
+		$ssa_settings = $this->plugin->settings->get();
+		// if resources are enabled
+		if( !empty( $ssa_settings['resources']['enabled'] ) ) {
+			// disable the old booking app
+			$developer_settings = $this->plugin->developer_settings->get();
+			if ( !empty( $developer_settings['old_booking_app'] ) ) {
+				$developer_settings['old_booking_app'] = false;
+				$this->plugin->developer_settings->update( $developer_settings );
+			}
+		}
+		$this->record_version( '6.7.13' );
+	}
 }

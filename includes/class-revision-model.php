@@ -366,40 +366,41 @@ class SSA_Revision_Model extends SSA_Db_Model {
 
 	// TODO IMPORTANT: if each action only has one foreign id populated, 2 or more of the below where conditions will eliminate every result
 	public function filter_where_conditions( $where, $args ) {
+		global $wpdb;
 		if ( ! empty( $args['appointment_id'] ) ) {
-			$where .= ' AND appointment_id="' . sanitize_text_field( $args['appointment_id'] ) . '"';
+			$where .=  $wpdb->prepare( ' AND appointment_id=%d', sanitize_text_field( $args['appointment_id'] ) );
 		}
 
 		if ( ! empty( $args['appointment_type_id'] ) ) {
-			$where .= ' AND appointment_type_id="' . sanitize_text_field( $args['appointment_type_id'] ) . '"';
+			$where .=  $wpdb->prepare( ' AND appointment_type_id=%d', sanitize_text_field( $args['appointment_type_id'] ) );
 		}
 
 		if ( ! empty( $args['user_id'] ) ) {
-			$where .= ' AND user_id="' . sanitize_text_field( $args['user_id'] ) . '"';
+			$where .=  $wpdb->prepare( ' AND user_id=%d', sanitize_text_field( $args['user_id'] ) );
 		}
 
 		if ( ! empty( $args['staff_id'] ) ) {
-			$where .= ' AND staff_id="' . sanitize_text_field( $args['staff_id'] ) . '"';
+			$where .=  $wpdb->prepare( ' AND staff_id=%d', sanitize_text_field( $args['staff_id'] ) );
 		}
 
 		if ( ! empty( $args['async_action_id'] ) ) {
-			$where .= ' AND async_action_id="' . sanitize_text_field( $args['async_action_id'] ) . '"';
+			$where .=  $wpdb->prepare( ' AND async_action_id=%d', sanitize_text_field( $args['async_action_id'] ) );
 		}
 
 		if ( ! empty( $args['date_created'] ) ) {
-			$where .= ' AND date_created="' . sanitize_text_field( $args['date_created'] ) . '"';
+			$where .=  $wpdb->prepare( ' AND date_created=%s', sanitize_text_field( $args['date_created'] ) );
 		}
 
 		if ( ! empty( $args['action'] ) ) {
-			$where .= ' AND action="' . sanitize_text_field( $args['action'] ) . '"';
+			$where .=  $wpdb->prepare( ' AND action=%s', sanitize_text_field( $args['action'] ) );
 		}
 
 		if ( ! empty( $args['context'] ) ) {
-			$where .= ' AND context="' . sanitize_text_field( $args['context'] ) . '"';
+			$where .=  $wpdb->prepare( ' AND context=%s', sanitize_text_field( $args['context'] ) );
 		}
 
 		if ( ! empty( $args['sub_context'] ) ) {
-			$where .= ' AND sub_context="' . sanitize_text_field( $args['sub_context'] ) . '"';
+			$where .=  $wpdb->prepare( ' AND sub_context=%s', sanitize_text_field( $args['sub_context'] ) );
 		}
 
 		// Only query where the action_title is set, this will help querying after the revisions table had been updated

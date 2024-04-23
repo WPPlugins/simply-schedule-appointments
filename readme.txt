@@ -4,7 +4,7 @@ Donate link:       https://simplyscheduleappointments.com
 Tags:              booking system, appointments, booking, scheduling, appointment booking
 Requires at least: 5.1
 Tested up to:      6.5
-Stable tag:        1.6.7.12
+Stable tag:        1.6.7.14
 Requires PHP:      7.2
 License:           GPLv2
 License URI:       http://www.gnu.org/licenses/gpl-2.0.html
@@ -233,6 +233,24 @@ See our guide on [how to get started](https://simplyscheduleappointments.com/gui
 
 === Changelog ===
 
+== 1.6.7.14 - 2024-04-16 ==
+
+= Fixes =
+
+- Expose appointment rescheduling history
+- Upcoming Appointments message block fix.
+- Secure & re-introduce the secret URLs used for SSA support tasks
+- Better security around SQL procedures
+- Fixed displaying upcoming appointments titles via shortcode.
+- Trim leading and trailing whitespace in values text-area input of custom customer info
+- Toggle old booking app off when resources feature is enabled
+
+= Features and Improvements =
+
+- DO NOT MERGE - Added the new booking app banner alerts.
+- Adding Booking Flows new Sidecards.
+- Expose rescheduling history using twig variables
+
 == 1.6.7.12 - 2024-04-02 ==
 
 = Fixes =
@@ -283,23 +301,6 @@ See our guide on [how to get started](https://simplyscheduleappointments.com/gui
 = Fixes =
 
 - Infinitely spinning wheel - fixes around handling failed Stripe payments
-- Fixing formatting in the upcoming appointments component.
-
-= Features and Improvements =
-
-- Updating Material Icons to the latest version
-
-== 1.6.7.0 - 2024-03-01 ==
-
-= Fixes =
-
-- Fix Resources + First available
-- Remove return type: mixed to stay consistent with what PHP 7 supports
-- Prevent overriding a valid refresh token with null
-
-= Features and Improvements =
-
-- Adding the Elementor Upcoming Appointments Resource Editor Block
 
 
 For older changelog entries, please see the [additional CHANGELOG.md file](https://plugins.svn.wordpress.org/simply-schedule-appointments/trunk/CHANGELOG.md) delivered with the plugin.

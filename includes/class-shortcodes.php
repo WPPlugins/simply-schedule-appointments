@@ -192,7 +192,7 @@ class SSA_Shortcodes {
 		}
 
 		$developer_settings = ssa()->developer_settings->get();
-		if( ! empty( $developer_settings['beta_booking_app'] ) ){
+		if( empty( $developer_settings['old_booking_app'] ) ){
 			return $this->plugin->dir( 'booking-app-new/iframe-inner.php' );}
 		else {
 			return $this->plugin->dir( 'booking-app/iframe-inner.php' );}
@@ -231,7 +231,7 @@ class SSA_Shortcodes {
 		global $ssa_current_appointment_id;
 		$ssa_current_appointment_id = $appointment_id;
 		$developer_settings = ssa()->developer_settings->get();
-        if( ! empty( $developer_settings['beta_booking_app'] ) ){
+        if( empty( $developer_settings['old_booking_app'] ) ){
             return $this->plugin->dir( 'booking-app-new/page-appointment-edit.php' );
         }else{
             return $this->plugin->dir( 'booking-app/page-appointment-edit.php' );
@@ -271,7 +271,7 @@ class SSA_Shortcodes {
 		global $ssa_current_appointment_id;
 		$ssa_current_appointment_id = $appointment_id;
 		$developer_settings = ssa()->developer_settings->get();
-        if( ! empty( $developer_settings['beta_booking_app'] ) ){
+        if( empty( $developer_settings['old_booking_app'] ) ){
             return $this->plugin->dir( 'booking-app-new/page-appointment-edit.php' );
         }else{
             return $this->plugin->dir( 'booking-app/page-appointment-edit.php' );
@@ -925,8 +925,8 @@ class SSA_Shortcodes {
 		$developer_settings      = ssa()->developer_settings->get();
 		$include_new_booking_app = false;
 
-		// if beta_booking_app feature is enabled, we need to include the new booking app.
-		if ( ! empty( $developer_settings['beta_booking_app'] ) ) {
+		// unless old_booking_app feature is enabled, we include the new booking app by default.
+		if ( empty( $developer_settings['old_booking_app'] ) ) {
 			$include_new_booking_app = true;
 		}
 
@@ -945,7 +945,7 @@ class SSA_Shortcodes {
 			$include_new_booking_app = true;
 		}
 
-		// Include new booking app instead of the old one IF the beta_booking_app feature is enabled.
+		// Include new booking app instead of the old one UNLESS the old_booking_app feature is enabled.
 		if ( $include_new_booking_app ) {
 			include $this->plugin->dir( 'booking-app-new/iframe-inner.php' );
 		} else {

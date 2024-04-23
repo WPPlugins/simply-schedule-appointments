@@ -1032,8 +1032,7 @@ abstract class TD_DB_Model extends TD_API_Model {
 			} else {
 				$ids = intval( $args['id'] );
 			}
-
-			$where .= " AND `".$this->primary_key."` IN( {$ids} ) ";
+			$where .= " AND `".$this->primary_key."` IN( $ids ) ";
 
 		}
 
@@ -1047,7 +1046,7 @@ abstract class TD_DB_Model extends TD_API_Model {
 					$author_ids = intval( $args['author_id'] );
 				}
 
-				$where .= " AND `author_id` IN( {$author_ids} ) ";
+				$where .= " AND `author_id` IN( $author_ids ) ";
 
 			}
 		}
@@ -1222,7 +1221,7 @@ abstract class TD_DB_Model extends TD_API_Model {
 
 		$where = 'WHERE meta_key="'.$meta_key.'"';
 		if ( !empty( $args['post_type'] ) ) {
-			$where .= ' AND post_type="'.esc_attr( $args['post_type'] ).'"';
+			$where .= $wpdb->prepare( ' AND post_type=%s', esc_attr( $args['post_type'] ) );
 		}
 		$where .= $this->db_where_conditions( $args );
 		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT post_id as ".$this->post_id_field.",meta_value as ".$args['field'].",post_type,post_title,post_name FROM $wpdb->postmeta INNER JOIN $wpdb->posts on $wpdb->posts.ID=$wpdb->postmeta.post_id $where", null ) );

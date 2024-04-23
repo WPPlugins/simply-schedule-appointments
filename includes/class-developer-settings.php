@@ -55,7 +55,7 @@ class SSA_Developer_Settings extends SSA_Settings_Schema {
 		// Caution: When schema modified, please modify usage in ssa_uninstall function in simply-schedule-appointments.php
 		$this->schema = array(
 			// YYYY-MM-DD
-			'version' => '2023-04-07',
+			'version' => '2024-04-09',
 			'fields' => array(				
 				'enabled' => array(
 					'name' => 'enabled',
@@ -78,9 +78,9 @@ class SSA_Developer_Settings extends SSA_Settings_Schema {
 				),
 				// Beta Features
 
-				// Booking App V2
-				'beta_booking_app' => array(
-					'name' => 'beta_booking_app',
+				// Old Booking App V1
+				'old_booking_app' => array(
+					'name' => 'old_booking_app',
 					'default_value' => false
 				),
 

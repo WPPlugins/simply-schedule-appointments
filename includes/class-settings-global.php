@@ -50,7 +50,7 @@ class SSA_Settings_Global extends SSA_Settings_Schema {
 		}
 
 		$this->schema = array(
-			'version' => '2022-12-16',
+			'version' => '2024-02-09',
 			'fields' => array(
 				'enabled' => array(
 					'name' => 'enabled',
@@ -136,6 +136,12 @@ class SSA_Settings_Global extends SSA_Settings_Schema {
 					'default_value' => 0,
 					'validate_callback' => array( 'SSA_Validation', 'validate_string' ),
 				),
+
+				'should_display_new_booking_app_banner' => array(
+					'name' => 'should_display_new_booking_app_banner',
+					'default_value' => '',
+				),
+
 			),
 		);
 

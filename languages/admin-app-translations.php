@@ -197,6 +197,16 @@
   'promo' => 
   array (
     'dismissNotice' => __( 'Dismiss this notice', 'simply-schedule-appointments' ),
+    'newBookingAppNotice' => 
+    array (
+      'notice' => __( 'New Booking App Is Now Enabled! Please Double-Check Your Calendars & Opt-Out If You Need Time To Test Or Transition.', 'simply-schedule-appointments' ),
+      'message' => __( 'You\'ve temporarily opted-out of the new booking app. Please note that this extension is only for 30-days, make sure to review and make updates to transition soon.', 'simply-schedule-appointments' ),
+      'actions' => 
+      array (
+        'optOut' => __( 'Temporary Opt-Out', 'simply-schedule-appointments' ),
+        'optIn' => __( 'Keep Changes', 'simply-schedule-appointments' ),
+      ),
+    ),
     'proHeading' => __( 'Now available!', 'simply-schedule-appointments' ),
     'businessText' => __( 'Growing team? Need to book rooms or equipment? No problem, upgrade to our Business edition to take advantage of powerful scheduling features:', 'simply-schedule-appointments' ),
     'businessTextBullets' => 
@@ -285,6 +295,28 @@
       ),
       'moreDetails' => __( 'If you need more details, please %1$s read our guide, %2$s complete with screen shots of each step. Or %3$s contact support %4$s for more assistance.', 'simply-schedule-appointments' ),
     ),
+    'bookingFlowsPromo' => 
+    array (
+      'available' => 
+      array (
+        'title' => __( 'Check Out Booking Flows!', 'simply-schedule-appointments' ),
+        'text1' => __( 'The highly anticipated Booking Flows feature is now available. Check it out and spice up your booking forms!', 'simply-schedule-appointments' ),
+        'textCta' => __( 'Learn More', 'simply-schedule-appointments' ),
+      ),
+      'unavailable' => 
+      array (
+        'title' => __( 'Introducing: Booking Flows!', 'simply-schedule-appointments' ),
+        'text1' => __( 'Upgrade to either the Professional or Business Edition now to unlock the power of our new Booking Flows feature.', 'simply-schedule-appointments' ),
+        'textCta' => __( 'Unlock pro features', 'simply-schedule-appointments' ),
+      ),
+      'text2' => __( 'The Booking Flows feature allows each Appointment Type to set the sequence of Views for the booking form. New flows include:', 'simply-schedule-appointments' ),
+      'bookingFlowsPromoTextBullets' => 
+      array (
+        'time' => __( 'Express Flow displays the time and date selection on the same page within the booking form.', 'simply-schedule-appointments' ),
+        'availability' => __( 'First Available Flow suggests the next available time slot during the booking process.', 'simply-schedule-appointments' ),
+        'customization' => __( 'Bunches of customizations and combinations!', 'simply-schedule-appointments' ),
+      ),
+    ),
     'zoomUpgrade' => 
     array (
       'title' => __( 'Schedule Zoom meetings with Simply Schedule Appointments', 'simply-schedule-appointments' ),
@@ -307,6 +339,13 @@
         'paymentOptions' => __( 'Robust payment options including varying prices, coupons, and running totals', 'simply-schedule-appointments' ),
         'gravityPerks' => __( 'Gravity Perks compatibility including Limit Submissions, Populate Anything, and Preview Submissions', 'simply-schedule-appointments' ),
       ),
+    ),
+    'NewBookingAppPromo' => 
+    array (
+      'title' => __( 'New Booking App Enabled!', 'simply-schedule-appointments' ),
+      'text1' => __( 'The new booking app is a complete revamp of our front-end app framework. It comes jam-packed with awesome new features and improvements for every edition!', 'simply-schedule-appointments' ),
+      'text2' => __( 'Visit our new booking app guide to read about all the great additions this will bring to your booking form experience.', 'simply-schedule-appointments' ),
+      'textCta' => __( 'Learn More About New Booking App', 'simply-schedule-appointments' ),
     ),
     'paymentsUpsell' => 
     array (
@@ -502,10 +541,10 @@
         'help' => __( 'Connect your Google Calendar without creating your own Google Cloud Platform project. Requires an active plugin license.', 'simply-schedule-appointments' ),
         'warning' => __( 'This is only available when SSA is not connected to Google Calendar. After toggling this setting, you will need to reconnect your main Google Calendar, and the team member calendars.', 'simply-schedule-appointments' ),
       ),
-      'beta_booking_app' => 
+      'old_booking_app' => 
       array (
-        'label' => __( 'Try the new booking app', 'simply-schedule-appointments' ),
-        'help' => __( 'Improves performance and adds new features including Booking Flows, Resources, and the ability to select Team Members.', 'simply-schedule-appointments' ),
+        'label' => __( 'Use the old booking app', 'simply-schedule-appointments' ),
+        'help' => __( 'The old booking app will be deprecated soon, offers slower performance, and lacks new features like Booking Flows, Resources, and the ability to select Team Members. Kindly make sure you report any issues you encounter with the new booking app.', 'simply-schedule-appointments' ),
       ),
       'display_appointment_revisions' => 
       array (
@@ -900,6 +939,10 @@
         'canceled_by_name' => __( 'The name of the user who canceled the appointment', 'simply-schedule-appointments' ),
         'rescheduling_note' => __( 'An optional note added when rescheduling the appointment', 'simply-schedule-appointments' ),
         'rescheduled_by_name' => __( 'The name of the user who rescheduled the appointment', 'simply-schedule-appointments' ),
+        'Appointment.customer_prev_start_date' => __( 'The previous start date of an appointment that has been rescheduled, in the customer\'s timezone', 'simply-schedule-appointments' ),
+        'Appointment.customer_prev_start_dates' => __( 'List of previous start dates of an appointment that has been rescheduled, in the customer\'s timezone', 'simply-schedule-appointments' ),
+        'Appointment.business_prev_start_date' => __( 'The previous start date of an appointment that has been rescheduled, in the business timezone', 'simply-schedule-appointments' ),
+        'Appointment.business_prev_start_dates' => __( 'List of previous start dates of an appointment that has been rescheduled, in the business timezone', 'simply-schedule-appointments' ),
         'TEC.venue.name' => __( 'The name of the venue in the Events Calendar', 'simply-schedule-appointments' ),
         'TEC.venue.address' => __( 'The address of the venue in the Events Calendar', 'simply-schedule-appointments' ),
         'TEC.venue.city' => __( 'The city of the venue in the Events Calendar', 'simply-schedule-appointments' ),
@@ -1832,6 +1875,7 @@
     'viewAll' => __( 'View all appointments', 'simply-schedule-appointments' ),
     'status' => __( 'Status', 'simply-schedule-appointments' ),
     'sms' => __( 'SMS reminders', 'simply-schedule-appointments' ),
+    'reschedulingHistory' => __( 'Rescheduling History', 'simply-schedule-appointments' ),
     'created' => __( 'Created', 'simply-schedule-appointments' ),
     'author' => __( 'Booked by', 'simply-schedule-appointments' ),
     'customer' => __( 'Customer', 'simply-schedule-appointments' ),

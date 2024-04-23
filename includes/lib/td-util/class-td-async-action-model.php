@@ -22,7 +22,7 @@ abstract class TD_Async_Action_Model extends TD_DB_Model {
 	public function date_filter_where_conditions( $where, $args ) {
 		global $wpdb;
 		if ( !empty( $args['action'] ) ) {
-			$where .= ' AND action="'.sanitize_text_field( $args['action'] ).'"';
+			$where .= $wpdb->prepare( ' AND action=%s', sanitize_text_field( $args['action'] ) );
 		}
 
 		if ( !empty( $this->schema['date_queued'] ) ) {		
