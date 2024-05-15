@@ -41,6 +41,8 @@ class SSA_Notifications {
 	public function hooks() {
 		add_action( 'ssa/appointment/booked', array( $this, 'queue_booked_notifications' ), 1000, 4 );
 		add_action( 'ssa/appointment/rescheduled', array( $this, 'queue_rescheduled_notifications' ), 1000, 4 );
+		add_action( 'ssa/appointment/rescheduled', array( $this, 'cleanup_outdated_notifications'), 10, 4 );
+		add_action( 'ssa/appointment/rescheduled', array( $this, 'queue_start_date_notifications'), 10, 4 );
 		add_action( 'ssa/appointment/booked', array( $this, 'queue_start_date_notifications' ), 1000, 4 );
 		add_action( 'ssa/appointment/customer_information_edited', array( $this, 'queue_customer_information_edited_notifications' ), 1000, 4 );
 		add_action( 'ssa/appointment/canceled', array( $this, 'queue_canceled_notifications' ), 1000, 4 );
@@ -190,6 +192,36 @@ class SSA_Notifications {
 		ssa_complete_action( $async_action['id'], $response );
 	}
 
+	/**
+	 * Remove outdated actions for rescheduled appointments
+	 *
+	 * @param $single_notification_settings
+	 * @param $payload
+	 * @return void
+	 */
+	 public function cleanup_outdated_notifications(  $appointment_id, $data, $data_before = array(), $response = null  ) {
+		$appointment_object = new SSA_Appointment_Object( $appointment_id );
+		$to_remove_action_ids = array();
+		$corresponding_scheduled_actions = $this->plugin->async_action_model->query(
+			array(
+				'object_id' => $appointment_object->id,
+				'action' => 'ssa_fire_appointment_start_date_notifications'
+			)
+		);
+		foreach ( $corresponding_scheduled_actions as $scheduled_action ) {
+			if( ! empty( $scheduled_action['payload']['appointment']['start_date'] ) ) {
+				if ( $scheduled_action['payload']['appointment']['start_date'] !== $appointment_object->start_date ) {
+					$to_remove_action_ids[] = $scheduled_action['id'];
+				}
+			}
+		}
+		if ( ! empty( $to_remove_action_ids ) ) {
+			$this->plugin->async_action_model->bulk_delete( array( 
+				'id' => $to_remove_action_ids
+			) );
+		}
+	 }
+	 
 	public function should_fire_notification( $single_notification_settings, $payload ) {
 		// ssa_debug_log( __FUNCTION__ .'()' );
 		// ssa_debug_log( $single_notification_settings, 1, '$single_notification_settings' );

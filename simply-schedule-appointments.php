@@ -3,8 +3,8 @@
  * Plugin Name: Simply Schedule Appointments
  * Plugin URI:  https://simplyscheduleappointments.com
  * Description: Easy appointment scheduling
- * Version:     1.6.7.14
- * Requires PHP: 7.2
+ * Version:     1.6.7.18
+ * Requires PHP: 7.4
  * Author:      N Squared
  * Author URI:  http://nsqua.red
  * Donate link: https://simplyscheduleappointments.com
@@ -15,7 +15,7 @@
  * @link    https://simplyscheduleappointments.com
  *
  * @package Simply_Schedule_Appointments
- * @version 1.6.7.14
+ * @version 1.6.7.18
  *
  * Built using generator-plugin-wp (https://github.com/WebDevStudios/generator-plugin-wp)
  */
@@ -203,7 +203,7 @@ final class Simply_Schedule_Appointments {
 	 * @var    string
 	 * @since  0.0.0
 	 */
-	const VERSION = '1.6.7.14';
+	const VERSION = '1.6.7.18';
 
 	/**
 	 * URL of plugin directory.
@@ -642,8 +642,8 @@ final class Simply_Schedule_Appointments {
 	 * @return boolean True if requirements are met.
 	 */
 	public function meets_requirements() {
-		if ( version_compare( phpversion(), '7.2.5', '<' ) ) {
-			$this->activation_errors[] = 'Simply Schedule Appointments requires <strong>PHP version 7.2.5 or higher</strong>. Most WordPress hosts are supporting PHP 7, so your web host should easily be able to update you to PHP 7.2.5 or higher if you contact them. <br />A higher PHP version is safer, faster, and best of all lets you use Simply Schedule Appointments :) <br /><a href="https://simplyscheduleappointments.com/">Learn More</a>';
+		if ( version_compare( phpversion(), '7.4', '<' ) ) {
+			$this->activation_errors[] = 'Simply Schedule Appointments requires <strong>PHP version 7.4 or higher</strong>. Most WordPress hosts are supporting PHP 7, so your web host should easily be able to update you to PHP 7.4 or higher if you contact them. <br />A higher PHP version is safer, faster, and best of all lets you use Simply Schedule Appointments :) <br /><a href="https://simplyscheduleappointments.com/">Learn More</a>';
 			return false;
 		}
 

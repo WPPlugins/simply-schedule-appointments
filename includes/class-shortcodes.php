@@ -464,6 +464,8 @@ class SSA_Shortcodes {
 	public function ssa_booking( $atts, $is_embedded_page = false ) {
 		$atts = shortcode_atts( $this->get_ssa_booking_arg_defaults(), $atts, 'ssa_booking' );
 		$atts = apply_filters( 'ssa_booking_shortcode_atts', $atts );
+		// escape JS
+		$atts = array_map( 'esc_attr', $atts );
 		$paypal_payment = isset($_GET['paypal_payment']) ? esc_attr($_GET['paypal_payment']): '';
 		$stripe_payment = isset($_GET['stripe_payment']) ? esc_attr($_GET['stripe_payment']): '';
 		

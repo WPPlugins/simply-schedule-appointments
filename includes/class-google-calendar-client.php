@@ -89,6 +89,15 @@
 	 * @return void
 	 */
 	private function authorize() {
+		$staff_access_token = $this->get_access_token_for_staff_id();
+		if( $staff_access_token != $this->access_token ) {
+			$this->access_token = $staff_access_token;
+			// switching tokens is expected behavior, we log it when debugging to better understand the flow
+			ssa_debug_log( "Switching Google client to impersonate staff ID " . $this->staff_id, 5 );
+			ssa_debug_log( ssa_get_stack_trace(), 5 );
+		}
+		
+		// check also if the access token is the correct one
 		if( !$this->is_access_token_expired( $this->access_token ) ) {
 			// no need to refresh access token
 			return;
@@ -116,6 +125,7 @@
 		// if still expired
 		if( $this->is_access_token_expired( $this->access_token ) ) {
 			ssa_debug_log( 'expired_access_token for staff id '.$this->staff_id, 10 );
+			ssa_debug_log( ssa_get_stack_trace(), 10 );
 			throw new Exception( 'Failed to authorize with Google Calendar' );
 		}
 	}
@@ -163,6 +173,30 @@
 		return $headers;
 	}
 	
+	/**
+	 * Test and confirm that the access token
+	 * Makes an API call and confirms that the access token is valid
+	 *
+	 * @param array $options
+	 * @return void
+	 */
+	public function validate_access_token( array $access_token ) {
+		$this->access_token = $access_token;
+		$gcal_api_endpoint = 'https://www.googleapis.com/calendar/v3/users/me/calendarList';
+		
+		$response = wp_remote_get(
+			$gcal_api_endpoint,
+			array(
+				'headers' => $this->get_request_headers(),
+				'timeout' => 60
+			)
+		);
+		
+		if ( is_wp_error( $response ) || wp_remote_retrieve_response_code( $response ) > 299 ) {
+			ssa_debug_log( print_r( $response, true ), 10); // phpcs:ignore
+			throw new Exception( 'Failed to validate Google Calendar access token' );
+		}
+	}
 	/**
 	 * use in place of ->calendarList->listCalendarList( $options = array() ) {}
 	 * this method will return all calendars, not just the first page
@@ -267,7 +301,8 @@
 			if ( is_wp_error($response) || wp_remote_retrieve_response_code($response) > 299 ) {
 				if( wp_remote_retrieve_response_code($response) == 404 ){
 					// some 404 errors are expected, on holidays calendars for example
-					ssa_debug_log( 'Received 404, getting events for ' . $calendar_id, 10 );
+					ssa_debug_log( 'Received 404, getting events for ' . $calendar_id . " from " . $gcal_api_endpoint . " working with staff id " . $this->staff_id ); // phpcs:ignore
+					ssa_debug_log( ssa_get_stack_trace(), 10 );
 				} else {
 					ssa_debug_log( print_r( $response, true ), 10 ); // phpcs:ignore
 				}
@@ -515,6 +550,7 @@
 		$refresh_token = $access_token['refresh_token'];
 		$response = $this->exchange_refresh_token( $client_id, $client_secret, $refresh_token );
 		if( empty( $response ) || ! is_array( $response ) || empty( $response['access_token'] ) ) {
+			ssa_debug_log( 'Failed to refresh access token for staff id ' . (string) $this->staff_id . print_r($response, true), 10); // phpcs:ignore
 			throw new Exception( 'Failed to refresh access token' );
 		}
 		return $response;

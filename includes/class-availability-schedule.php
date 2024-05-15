@@ -29,6 +29,7 @@ class SSA_Availability_Schedule implements Countable, Iterator {
 	protected $new_blocks = array();
 	protected $count = 0;
 	protected $position = 0;
+	protected $_queried_appointments = null;
 
 	const MERGE_MODE_MIN = -1;
 	const MERGE_MODE_MAX = 1;

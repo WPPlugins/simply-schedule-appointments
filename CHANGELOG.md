@@ -1,5 +1,37 @@
 # Changelog
 
+## SSA-VERSION-PREFIX.6.7.18 - 2024-05-15
+
+### Fixes
+
+- Fix fonts for mobile
+- Fixed logic to reference the most recent date for the twigs business_prev_start_date & customer_prev_start_date
+- Segment GCAL availability records by calendar ID only - staff and appointment types exclude the events by just the calendar IDs
+- Remove pending reminders corresponding to previous start dates of a rescheduled appointment
+- Better error handling when SSA fails to insert or update a Google Calendar event
+- Admin app - fix timezone conversion appointment start date
+- Ticket: start_date parameter omitted from postMessage in handleSaveAppointment()
+- New booking app - Improve text color on dark background
+- Fix Stored Cross-Site Scripting vulnerability reported by WordFence
+- Update start date notifications after rescheduling an appointment.
+- GCAL conflict-checking not working as expected
+- Quick Connect - Staff excluded calendars wiped out
+
+### Features and Improvements
+
+- Update minimum required PHP version to 7.4
+- Added korean translation.
+
+## SSA-VERSION-PREFIX.6.7.16 - 2024-04-23
+
+### Fixes
+
+- Formidable Forms - fix builder settings not saving appointment types selection
+- Simplify the Webex agenda contents to only include title of appointment type, and home URL - avoid being incorrectly blocked by Webex spam detection
+- TEC issue with the New Booking App - availability end date included as an available start date
+- Tighten the conditions around parsing the short-code passed type as an INT
+- Defensive fix - avoid marking an appointment as abandoned if it has payments
+
 ## SSA-VERSION-PREFIX.6.7.14 - 2024-04-16
 
 ### Fixes
@@ -14,7 +46,7 @@
 
 ### Features and Improvements
 
-- DO NOT MERGE - Added the new booking app banner alerts.
+- Added the new booking app banner alerts.
 - Adding Booking Flows new Sidecards.
 - Expose rescheduling history using twig variables
 

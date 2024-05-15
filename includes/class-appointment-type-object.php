@@ -18,6 +18,7 @@ class SSA_Appointment_Type_Object {
 	protected $data = null;
 
 	protected $status;
+	protected $timezone;
 
 	/**
 	 * Parent plugin class.

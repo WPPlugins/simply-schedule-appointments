@@ -127,7 +127,7 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 		return in_array( $status, self::get_unavailable_statuses() );
 	}
 	public static function is_a_available_status( $status ) {
-		return ! self::is_a_unavailable_status();
+		return ! self::is_a_unavailable_status( $status );
 	}
 
 	/**
@@ -915,7 +915,7 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 			$response = array(
 				'response_code' => $insert_id['error']['code'],
 				'error'         => $insert_id['error']['message'],
-				'data'          => $insert_id['error']['data'],
+				'data'          => empty( $insert_id['error']['data'] ) ? [] : $insert_id['error']['data'],
 			);
 		} else {
 			$response = array(

@@ -4,8 +4,8 @@ Donate link:       https://simplyscheduleappointments.com
 Tags:              booking system, appointments, booking, scheduling, appointment booking
 Requires at least: 5.1
 Tested up to:      6.5
-Stable tag:        1.6.7.14
-Requires PHP:      7.2
+Stable tag:        1.6.7.18
+Requires PHP:      7.4
 License:           GPLv2
 License URI:       http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -233,6 +233,38 @@ See our guide on [how to get started](https://simplyscheduleappointments.com/gui
 
 === Changelog ===
 
+== 1.6.7.18 - 2024-05-15 ==
+
+= Fixes =
+
+- Fix fonts for mobile
+- Fixed logic to reference the most recent date for the twigs business_prev_start_date & customer_prev_start_date
+- Segment GCAL availability records by calendar ID only - staff and appointment types exclude the events by just the calendar IDs
+- Remove pending reminders corresponding to previous start dates of a rescheduled appointment
+- Better error handling when SSA fails to insert or update a Google Calendar event
+- Admin app - fix timezone conversion appointment start date
+- Ticket: start_date parameter omitted from postMessage in handleSaveAppointment()
+- New booking app - Improve text color on dark background
+- Fix Stored Cross-Site Scripting vulnerability reported by WordFence
+- Update start date notifications after rescheduling an appointment.
+- GCAL conflict-checking not working as expected
+- Quick Connect - Staff excluded calendars wiped out
+
+= Features and Improvements =
+
+- Update minimum required PHP version to 7.4
+- Added korean translation.
+
+== 1.6.7.16 - 2024-04-23 ==
+
+= Fixes =
+
+- Formidable Forms - fix builder settings not saving appointment types selection
+- Simplify the Webex agenda contents to only include title of appointment type, and home URL - avoid being incorrectly blocked by Webex spam detection
+- TEC issue with the New Booking App - availability end date included as an available start date
+- Tighten the conditions around parsing the short-code passed type as an INT
+- Defensive fix - avoid marking an appointment as abandoned if it has payments
+
 == 1.6.7.14 - 2024-04-16 ==
 
 = Fixes =
@@ -247,7 +279,7 @@ See our guide on [how to get started](https://simplyscheduleappointments.com/gui
 
 = Features and Improvements =
 
-- DO NOT MERGE - Added the new booking app banner alerts.
+- Added the new booking app banner alerts.
 - Adding Booking Flows new Sidecards.
 - Expose rescheduling history using twig variables
 
@@ -269,38 +301,6 @@ See our guide on [how to get started](https://simplyscheduleappointments.com/gui
 
 - Updating Google Material Icons to the latest version.
 - Defensive fix against having duplicate associations between staff and appointment types
-- Appointment Type shortcodes getting updated on reordering
-- Authorize fetching appointment meta data for logged out users on public edit URL
-
-== 1.6.7.9 - 2024-03-19 ==
-
-= Fixes =
-
-- Prevent SQL injection - reported by Wordfence
-
-== 1.6.7.7 - 2024-03-12 ==
-
-= Fixes =
-
-- Improve handling Stripe payments
-
-== 1.6.7.5 - 2024-03-05 ==
-
-= Fixes =
-
-- Updated the Upcoming Appointment component to display multiple team members.
-
-== 1.6.7.2 - 2024-03-04 ==
-
-= Fixes =
-
-- Attach refresh token to access token as early as possible
-
-== 1.6.7.1 - 2024-03-04 ==
-
-= Fixes =
-
-- Infinitely spinning wheel - fixes around handling failed Stripe payments
 
 
 For older changelog entries, please see the [additional CHANGELOG.md file](https://plugins.svn.wordpress.org/simply-schedule-appointments/trunk/CHANGELOG.md) delivered with the plugin.

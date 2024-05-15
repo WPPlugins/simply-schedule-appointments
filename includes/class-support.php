@@ -147,6 +147,13 @@ class SSA_Support {
 			'param' => 'ssa-set-license',
 			'param_default_value' => '1'
 		),
+		array(
+			'callback' => 'ssa_set_debug_level',
+			'title' => 'Set debug level',
+			'details' => 'Pass the debug level as a parameter to set the ssa_debug_level option.',
+			'param' => 'ssa-set-debug-level',
+			'param_default_value' => '10'
+		),
 	);
 	/**
 	 * Constructor.
@@ -281,6 +288,32 @@ class SSA_Support {
 		';
 	}
 	
+	/**
+	 * Set the debug level.
+	 * Used to write logs of levels lower than 10.
+	 * 
+	 */
+	public function ssa_set_debug_level() {
+		if ( empty( $_GET['ssa-set-debug-level'] ) ) {
+			return;
+		}
+		
+		if (!current_user_can('ssa_manage_site_settings')) {
+			return;
+		}
+		
+		if ( wp_verify_nonce( $_GET['ssa_nonce'], 'ssa-set-debug-level' ) === false ) {
+			return;
+		}
+		
+		$debug_level = (int) sanitize_text_field( $_GET['ssa-set-debug-level'] );
+		
+		update_option( 'ssa_debug_level', $debug_level );
+		
+		wp_redirect( remove_query_arg( 'ssa-set-debug-level' ) );
+		exit;
+	}
+	
 	public function ssa_set_license() {
 		if ( empty( $_GET['ssa-set-license'] )) {
 			return;
@@ -334,7 +367,6 @@ class SSA_Support {
 		}
 
 		$this->plugin->availability_external_model->bulk_delete( array(
-			'type' => 'appointment_type',
 			'service' => 'google',
 		) );
 		$this->plugin->google_calendar->increment_google_cache_version();
@@ -410,7 +442,6 @@ class SSA_Support {
 		}
 
 		$this->plugin->availability_external_model->bulk_delete( array(
-			'type' => 'appointment_type',
 			'service' => 'google',
 		) );
 		$this->plugin->google_calendar->increment_google_cache_version();

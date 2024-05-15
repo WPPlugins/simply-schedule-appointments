@@ -361,6 +361,7 @@ abstract class SSA_Settings_Schema {
 	protected $computed_schema = array();
 	protected $slug;
 	protected $parent_slug;
+	protected $defaults;
 
 	abstract function get_schema();
 	public function get_computed_schema() {

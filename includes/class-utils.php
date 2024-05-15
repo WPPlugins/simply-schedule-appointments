@@ -476,7 +476,8 @@ function ssa_debug_log( $var, $debug_level = 1, $label = '', $file = 'debug' ) {
 	}
 	$developer_settings = ssa()->developer_settings->get();
 	if( empty( $developer_settings['ssa_debug_mode'] ) ) {
-		if ( $debug_level < 10 ) {
+		$ssa_debug_level = get_option( 'ssa_debug_level', 10 );
+		if ( $debug_level < $ssa_debug_level ) {
 			// We want to log really fatal errors (level 10) so the support team can see them when logging in after the fact
 			return;
 		}

@@ -264,7 +264,7 @@ class SSA_Templates {
 			}, array_reverse( $meta['rescheduled_from_start_dates'] ) );
 			// in business timezone
 			$vars['Appointment']['customer_prev_start_dates'] = implode(",\n", $customer_prev_start_dates );
-			$vars['Appointment']['customer_prev_start_date'] = array_pop( $customer_prev_start_dates );
+			$vars['Appointment']['customer_prev_start_date'] = array_shift( $customer_prev_start_dates );
 		} else {
 			$vars['Appointment']['customer_prev_start_dates'] = null;
 			$vars['Appointment']['customer_prev_start_date'] = null;
@@ -294,7 +294,7 @@ class SSA_Templates {
 			}, array_reverse( $meta['rescheduled_from_start_dates'] ) );
 			// in business timezone
 			$vars['Appointment']['business_prev_start_dates'] = implode(",\n", $business_prev_start_dates );
-			$vars['Appointment']['business_prev_start_date'] = array_pop( $business_prev_start_dates );
+			$vars['Appointment']['business_prev_start_date'] = array_shift( $business_prev_start_dates );
 		} else {
 			$vars['Appointment']['business_prev_start_dates'] = null;
 			$vars['Appointment']['business_prev_start_date'] = null;
