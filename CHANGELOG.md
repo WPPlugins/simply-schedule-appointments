@@ -1,5 +1,13 @@
 # Changelog
 
+## SSA-VERSION-PREFIX.6.7.20 - 2024-05-21
+
+### Fixes
+
+- Fixed: Adjusted team schedule calculation with buffer periods and 'any' option.
+- Validate the access token using the API as a last resort, to confirm that it's not expired
+- Ticket: Team Member 'name' passed as empty string to webhook
+
 ## SSA-VERSION-PREFIX.6.7.18 - 2024-05-15
 
 ### Fixes

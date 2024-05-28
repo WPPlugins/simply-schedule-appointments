@@ -181,13 +181,15 @@
 	 * @return void
 	 */
 	public function validate_access_token( array $access_token ) {
-		$this->access_token = $access_token;
 		$gcal_api_endpoint = 'https://www.googleapis.com/calendar/v3/users/me/calendarList';
 		
 		$response = wp_remote_get(
 			$gcal_api_endpoint,
 			array(
-				'headers' => $this->get_request_headers(),
+				'headers' => array(
+					'Content-Type' => 'application/json',
+					'Authorization' => 'Bearer ' . $access_token['access_token'],
+				),
 				'timeout' => 60
 			)
 		);
@@ -196,6 +198,8 @@
 			ssa_debug_log( print_r( $response, true ), 10); // phpcs:ignore
 			throw new Exception( 'Failed to validate Google Calendar access token' );
 		}
+		
+		return true;
 	}
 	/**
 	 * use in place of ->calendarList->listCalendarList( $options = array() ) {}
@@ -486,6 +490,18 @@
 				if ( $payload && isset( $payload['iat'] ) ) {
 					$created = $payload['iat'];
 				}
+			}
+		} else {
+			// id_token is not available, so we can't check the "iat"
+			// check using api response
+			try {
+				$valid = $this->validate_access_token( $token );
+				if( $valid ){
+					return false;
+				}
+			} catch (\Throwable $th) {
+				// we're inside of a method that only checks if the token is expired
+				return true;
 			}
 		}
 

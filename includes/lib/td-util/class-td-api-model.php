@@ -226,6 +226,7 @@ abstract class TD_API_Model extends TD_Model {
 				'data' => $insert_id,
 			);
 			ssa_debug_log( "Insert Error: Insert ID is WP_Error!\n" . print_r( $params, true ) . "\n Insert ID: " . print_r( $insert_id, true ), 5 ); // phpcs:ignore
+			ssa_debug_log( ssa_get_stack_trace(), 5 );
 		} elseif( is_array( $insert_id ) && ! empty( $insert_id['error']['code'] ) ) {
 			$response = array(
 				'response_code' => $insert_id['error']['code'],

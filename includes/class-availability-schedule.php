@@ -432,7 +432,7 @@ class SSA_Availability_Schedule implements Countable, Iterator {
 		$intersect_block = new SSA_Availability_Block();
 		$intersect_block->period = $intersect_period;
 
-		$intersect_block->capacity_reserved = max(
+		$intersect_block->capacity_reserved = min(
 			$original_block->capacity_reserved,
 			$new_block->capacity_reserved
 		);
