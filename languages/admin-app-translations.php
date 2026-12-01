@@ -1,4 +1,7 @@
-<?php $translations = array (
+<?php
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+// phpcs:disable WordPress.WP.I18n.MissingTranslatorsComment,WordPress.WP.I18n.NoEmptyStrings -- Machine-generated from the app strings.js source; per-string translator context and non-empty guarantees live in the JS source, not this build artifact.
+$translations = array (
   'general' => 
   array (
     'loadingInitial' => __( 'Setting Up', 'simply-schedule-appointments' ),
@@ -14,6 +17,10 @@
     'learnMore' => __( 'Learn more', 'simply-schedule-appointments' ),
     'selected' => __( 'selected', 'simply-schedule-appointments' ),
     'create' => __( 'create', 'simply-schedule-appointments' ),
+    'close' => __( 'Close', 'simply-schedule-appointments' ),
+    'clear' => __( 'Clear', 'simply-schedule-appointments' ),
+    'done' => __( 'Done', 'simply-schedule-appointments' ),
+    'notDone' => __( 'Not done', 'simply-schedule-appointments' ),
   ),
   'actions' => 
   array (
@@ -524,10 +531,20 @@
         'label' => __( 'Disable availability caching', 'simply-schedule-appointments' ),
         'help' => __( 'This will slow down your site, so only disable if you are having trouble and are instructed to do so by support.', 'simply-schedule-appointments' ),
       ),
+      'rate_limiting' => 
+      array (
+        'label' => __( 'Enable rate limiting on the booking form', 'simply-schedule-appointments' ),
+        'help' => __( 'Protects your public booking endpoints from scripted abuse. Visitors sending an unusually high number of requests are slowed down, and rapid-fire repeat bookings are quietly discarded. Enable this if you are receiving spam or bot bookings.', 'simply-schedule-appointments' ),
+      ),
       'enqueue_everywhere' => 
       array (
         'label' => __( 'Enqueue scripts everywhere', 'simply-schedule-appointments' ),
         'help' => __( 'Load scripts on every page. Can be helpful if there are issues with loading the booking form via ajax', 'simply-schedule-appointments' ),
+      ),
+      'require_proof_token' => 
+      array (
+        'label' => __( 'Reduce spam bookings', 'simply-schedule-appointments' ),
+        'help' => __( 'Helps block automated spam by checking that bookings come from the booking form. Turn this on if you\'re getting spam bookings.', 'simply-schedule-appointments' ),
       ),
       'beta_updates' => 
       array (
@@ -540,11 +557,6 @@
         'label' => __( 'Connect to Google Calendar with SSA Quick Connect', 'simply-schedule-appointments' ),
         'help' => __( 'Connect your Google Calendar without creating your own Google Cloud Platform project. Requires an active plugin license.', 'simply-schedule-appointments' ),
         'warning' => __( 'This is only available when SSA is not connected to Google Calendar. After toggling this setting, you will need to reconnect your main Google Calendar, and the team member calendars.', 'simply-schedule-appointments' ),
-      ),
-      'old_booking_app' => 
-      array (
-        'label' => __( 'Use the old booking app', 'simply-schedule-appointments' ),
-        'help' => __( 'The old booking app will be deprecated soon, offers slower performance, and lacks new features like Booking Flows, Resources, and the ability to select Team Members. Kindly make sure you report any issues you encounter with the new booking app.', 'simply-schedule-appointments' ),
       ),
       'display_appointment_revisions' => 
       array (
@@ -577,8 +589,10 @@
           'action' => __( 'Purge now', 'simply-schedule-appointments' ),
           'settings' => 
           array (
-            'past_appointments' => __( 'Purge past Appointments', 'simply-schedule-appointments' ),
-            'abandoned_appointments' => __( 'Purge abandoned Appointments', 'simply-schedule-appointments' ),
+            'past_appointments' => __( 'Past Appointments', 'simply-schedule-appointments' ),
+            'abandoned_appointments' => __( 'Abandoned Appointments', 'simply-schedule-appointments' ),
+            'past_canceled_appointments' => __( 'Past Canceled Appointments', 'simply-schedule-appointments' ),
+            'future_canceled_appointments' => __( 'Future Canceled Appointments', 'simply-schedule-appointments' ),
           ),
           'modal' => 
           array (
@@ -590,6 +604,9 @@
             'success' => __( 'Appointments successfully removed from the database.', 'simply-schedule-appointments' ),
             'error' => __( 'Something went wrong while running this job:', 'simply-schedule-appointments' ),
             'download' => __( 'Download .csv file', 'simply-schedule-appointments' ),
+            'download_error' => __( 'The backup could not be downloaded. It may have expired.', 'simply-schedule-appointments' ),
+            'backup_toggle_label' => __( 'Generate backup CSV before deleting', 'simply-schedule-appointments' ),
+            'backup_help' => __( 'On large purges the backup is written across multiple batches into a single file. Closing this tab mid-purge will lose any rows that hadn’t been written yet. Disable to skip the backup entirely.', 'simply-schedule-appointments' ),
           ),
         ),
       ),
@@ -646,6 +663,17 @@
       'import_success_redirect' => __( 'Click here if the page is not automatically refreshed.', 'simply-schedule-appointments' ),
       'restore_backup' => __( 'Restore previous backup', 'simply-schedule-appointments' ),
     ),
+    'embed_booking' => 
+    array (
+      'embed_headline' => __( 'Embed the booking form in any website', 'simply-schedule-appointments' ),
+      'embed_copy' => __( 'Copy the code below and paste it into any page to embed the booking form.', 'simply-schedule-appointments' ),
+      'copied' => __( 'Embed code copied to your clipboard.', 'simply-schedule-appointments' ),
+      'appointment_type_label' => __( 'Appointment Type', 'simply-schedule-appointments' ),
+      'all_types' => __( 'All Appointment Types', 'simply-schedule-appointments' ),
+      'accent_color_label' => __( 'Accent Color', 'simply-schedule-appointments' ),
+      'background_color_label' => __( 'Background Color', 'simply-schedule-appointments' ),
+      'hide_header_label' => __( 'Hide Appointment Title and Duration', 'simply-schedule-appointments' ),
+    ),
     'google_calendar' => 
     array (
       'title' => __( 'Google', 'simply-schedule-appointments' ),
@@ -659,6 +687,8 @@
       'authorize' => __( 'Authorize', 'simply-schedule-appointments' ),
       'googleAuthorize' => __( 'Sign in with Google', 'simply-schedule-appointments' ),
       'quickConnectRequiresLicense' => __( 'SSA Quick Connect requires an active license.', 'simply-schedule-appointments' ),
+      'manualSetup' => __( 'Or setup credentials manually', 'simply-schedule-appointments' ),
+      'quickConnectSetup' => __( 'or connect to Google Calendar with SSA Quick Connect', 'simply-schedule-appointments' ),
       'cloudAuthorize' => __( 'Authorize with SSA Quick Connect', 'simply-schedule-appointments' ),
       'saveAuthorize' => __( 'Save and Authorize', 'simply-schedule-appointments' ),
       'clientSecret' => __( 'Client Secret', 'simply-schedule-appointments' ),
@@ -673,6 +703,7 @@
       'deleteEventsToggleLabel' => __( 'Delete Google Calendar events when appointments are canceled or rescheduled', 'simply-schedule-appointments' ),
       'refreshIntervalHeadline' => __( 'Refresh Google Calendars', 'simply-schedule-appointments' ),
       'refreshIntervalDesc' => __( 'How often should we check Google Calendar for new events?', 'simply-schedule-appointments' ),
+      'refreshIntervalMin' => __( 'Enter at least 1 minute', 'simply-schedule-appointments' ),
     ),
     'calendar_events' => 
     array (
@@ -793,6 +824,7 @@
         'sandboxMode' => __( 'PayPal is in sandbox mode.', 'simply-schedule-appointments' ),
         'ipn_url' => __( 'IPN Notification URL', 'simply-schedule-appointments' ),
         'ipnCopied' => __( 'Your PayPal IPN Notification URL has been copied to your clipboard', 'simply-schedule-appointments' ),
+        'ipnCopy' => __( 'Copy IPN notification URL', 'simply-schedule-appointments' ),
         'ipnHelpPrefix' => __( 'You must add this URL to your PayPal settings.', 'simply-schedule-appointments' ),
         'ipnHelp' => __( 'Get instructions.', 'simply-schedule-appointments' ),
         'sslWarning' => __( 'A valid SSL certificate is required to use PayPal payments', 'simply-schedule-appointments' ),
@@ -830,23 +862,28 @@
             'regexValidator' => __( 'Please enter a valid test webhook secret', 'simply-schedule-appointments' ),
           ),
         ),
+        'noPaymentMethodsError' => __( 'Please select at least one payment method', 'simply-schedule-appointments' ),
+        'noCardPaymentMethodWarning' => __( 'Payments may not work if card is disabled and other payment methods are not configured properly', 'simply-schedule-appointments' ),
         'publishableKey' => __( 'Publishable key', 'simply-schedule-appointments' ),
         'publishableKeyHelp' => __( 'Get your API keys from your Stripe account.', 'simply-schedule-appointments' ),
         'secretKey' => __( 'Secret key', 'simply-schedule-appointments' ),
         'secretKeyHelp' => __( 'Get your API keys from your Stripe account.', 'simply-schedule-appointments' ),
-        'webhook' => __( 'Stripe Webhook URL', 'simply-schedule-appointments' ),
+        'webhook' => __( 'Stripe Webhook / Event Destination URL', 'simply-schedule-appointments' ),
         'webhookHelpPrefix' => __( 'You must add this URL to', 'simply-schedule-appointments' ),
-        'webhookHelpTarget' => __( 'your Stripe account Webhook settings', 'simply-schedule-appointments' ),
-        'webhookCopied' => __( 'The webhook has been copied to your clipboard', 'simply-schedule-appointments' ),
-        'webhookSecret' => __( 'Webhook Signing Secret', 'simply-schedule-appointments' ),
+        'webhookHelpTarget' => __( 'your Stripe account Webhook / Event Destination settings', 'simply-schedule-appointments' ),
+        'webhookCopied' => __( 'The webhook / event destination URL has been copied to your clipboard', 'simply-schedule-appointments' ),
+        'webhookCopy' => __( 'Copy webhook URL', 'simply-schedule-appointments' ),
+        'webhookSecret' => __( 'Webhook / Event Destination Signing Secret', 'simply-schedule-appointments' ),
         'webhookSecretHelpPrefix' => __( 'Get your signing secret from', 'simply-schedule-appointments' ),
+        'paymentMethods' => __( 'Payment Methods', 'simply-schedule-appointments' ),
+        'paymentMethodsHelp' => __( 'Make sure to enable the selected payment methods in your Stripe default payment method configuration.', 'simply-schedule-appointments' ),
         'testMode' => __( 'Enable test mode', 'simply-schedule-appointments' ),
         'testModeHelp' => __( 'Place the payment gateway in test mode using test API keys.', 'simply-schedule-appointments' ),
         'testPublishableKey' => __( 'Test publishable key', 'simply-schedule-appointments' ),
         'testPublishableKeyHelp' => __( 'Get your API keys from your Stripe account.', 'simply-schedule-appointments' ),
         'testSecretKey' => __( 'Test secret key', 'simply-schedule-appointments' ),
         'testSecretKeyHelp' => __( 'Get your API keys from your Stripe account.', 'simply-schedule-appointments' ),
-        'testWebhookSecret' => __( 'Test Webhook Signing Secret', 'simply-schedule-appointments' ),
+        'testWebhookSecret' => __( 'Test Webhook / Event Destination Signing Secret', 'simply-schedule-appointments' ),
         'noConnection' => __( 'Stripe is not connected to your Stripe account', 'simply-schedule-appointments' ),
         'testModeWarning' => __( 'Stripe is in test mode.', 'simply-schedule-appointments' ),
       ),
@@ -854,6 +891,7 @@
     'notifications' => 
     array (
       'title' => __( 'Notifications', 'simply-schedule-appointments' ),
+      'notificationOptions' => __( 'Notification options', 'simply-schedule-appointments' ),
       'intro' => __( 'These notifications are sent for this appointment type:', 'simply-schedule-appointments' ),
       'empty' => __( 'There are no notifications.', 'simply-schedule-appointments' ),
       'empty_appointment_type' => __( 'There are no notifications sent for this appointment type', 'simply-schedule-appointments' ),
@@ -866,6 +904,24 @@
         'edit' => __( 'Edit notification', 'simply-schedule-appointments' ),
         'editAll' => __( 'Edit notifications', 'simply-schedule-appointments' ),
       ),
+      'selected' => __( 'Notifications Selected', 'simply-schedule-appointments' ),
+      'optinSettings' => 
+      array (
+        'title' => __( 'Notification Opt-In', 'simply-schedule-appointments' ),
+        'description' => __( 'Enable this option to let customers choose whether they want to receive notifications for their appointments.', 'simply-schedule-appointments' ),
+        'enabled' => __( 'Enabled', 'simply-schedule-appointments' ),
+        'explanation' => __( 'Set the text that will be displayed to customers when they book an appointment. The label appears next to the checkbox, and the description provides additional details.', 'simply-schedule-appointments' ),
+        'labelField' => 
+        array (
+          'label' => __( 'Checkbox Label (required)', 'simply-schedule-appointments' ),
+          'helptext' => __( 'This is the label that will be displayed next to the checkbox.', 'simply-schedule-appointments' ),
+        ),
+        'descriptionField' => 
+        array (
+          'label' => __( 'Checkbox Description', 'simply-schedule-appointments' ),
+          'helptext' => __( 'This text will be displayed below the checkbox.', 'simply-schedule-appointments' ),
+        ),
+      ),
       'fields' => 
       array (
         'title' => __( 'Name', 'simply-schedule-appointments' ),
@@ -873,9 +929,11 @@
         'email' => __( 'Email', 'simply-schedule-appointments' ),
         'sms' => __( 'SMS', 'simply-schedule-appointments' ),
         'sentTo' => __( 'Send to', 'simply-schedule-appointments' ),
+        'anchorText' => __( 'Select predefined email option', 'simply-schedule-appointments' ),
         'smsTo' => __( 'Send to', 'simply-schedule-appointments' ),
         'cc' => __( 'Cc', 'simply-schedule-appointments' ),
         'bcc' => __( 'Bcc', 'simply-schedule-appointments' ),
+        'replyTo' => __( 'Reply-to', 'simply-schedule-appointments' ),
         'trigger' => __( 'Trigger', 'simply-schedule-appointments' ),
         'triggerLegend' => __( 'When to send this notification', 'simply-schedule-appointments' ),
         'when' => __( 'When', 'simply-schedule-appointments' ),
@@ -898,6 +956,7 @@
       ),
       'messages' => 
       array (
+        'titleError' => __( 'Title is required', 'simply-schedule-appointments' ),
         'sentToError' => __( 'Please enter a valid email address', 'simply-schedule-appointments' ),
         'smsToError' => __( 'Please select at least one recipient', 'simply-schedule-appointments' ),
         'triggerError' => __( 'You must select a trigger for a notification', 'simply-schedule-appointments' ),
@@ -906,6 +965,7 @@
         'messageError' => __( 'Message is required', 'simply-schedule-appointments' ),
         'noAdminPhone' => __( 'No admin phone number is set', 'simply-schedule-appointments' ),
         'noCustomerEmail' => __( 'No appointment types have phone number fields', 'simply-schedule-appointments' ),
+        'replyToHelpText' => __( 'Reply-To is filled in automatically depending on the recipient (admin, staff, or customer). Leave it empty unless you need to set your own.', 'simply-schedule-appointments' ),
       ),
       'tokenDetailsTitle' => __( 'Notification Template Details', 'simply-schedule-appointments' ),
       'tokenDetails' => __( 'Notification templates are created with Twig. The following tokens are available.', 'simply-schedule-appointments' ),
@@ -940,6 +1000,7 @@
         'canceled_by_name' => __( 'The name of the user who canceled the appointment', 'simply-schedule-appointments' ),
         'rescheduling_note' => __( 'An optional note added when rescheduling the appointment', 'simply-schedule-appointments' ),
         'rescheduled_by_name' => __( 'The name of the user who rescheduled the appointment', 'simply-schedule-appointments' ),
+        'mepr_membership_title' => __( 'MemberPress Integration: the membership the appointment is booked under.', 'simply-schedule-appointments' ),
         'Appointment.customer_prev_start_date' => __( 'The previous start date of an appointment that has been rescheduled, in the customer\'s timezone', 'simply-schedule-appointments' ),
         'Appointment.customer_prev_start_dates' => __( 'List of previous start dates of an appointment that has been rescheduled, in the customer\'s timezone', 'simply-schedule-appointments' ),
         'Appointment.business_prev_start_date' => __( 'The previous start date of an appointment that has been rescheduled, in the business timezone', 'simply-schedule-appointments' ),
@@ -968,6 +1029,7 @@
       'warnings' => 
       array (
         'cronWarning' => __( 'This notification might be delayed or not sent as expected.', 'simply-schedule-appointments' ),
+        'cronWarningNoShow' => __( 'This notification will be canceled in the event of a no-show.', 'simply-schedule-appointments' ),
         'cronLinkText' => __( 'More details', 'simply-schedule-appointments' ),
       ),
       'when' => 
@@ -983,6 +1045,8 @@
       'confirmIgnoreChangesOkay' => __( 'Leave without saving', 'simply-schedule-appointments' ),
       'confirmIgnoreChangesCancel' => __( 'Keep editing', 'simply-schedule-appointments' ),
       'ccSent' => __( 'Cc/Bcc', 'simply-schedule-appointments' ),
+      'showCcBccReplyToLabel' => __( 'CC/BCC/Reply-To', 'simply-schedule-appointments' ),
+      'hideCcBccReplyToLabel' => __( 'Hide CC/BCC/Reply-To', 'simply-schedule-appointments' ),
       'preview' => 
       array (
         'title' => __( 'Live Preview', 'simply-schedule-appointments' ),
@@ -1039,6 +1103,7 @@
     array (
       'title' => __( 'Team', 'simply-schedule-appointments' ),
       'action' => __( 'Manage team', 'simply-schedule-appointments' ),
+      'teamMemberOptions' => __( 'Team member options', 'simply-schedule-appointments' ),
       'actions' => 
       array (
         'addNew' => __( 'Add new team member', 'simply-schedule-appointments' ),
@@ -1325,6 +1390,7 @@
       'actions' => 
       array (
         'addNew' => __( 'Add a new webhook', 'simply-schedule-appointments' ),
+        'options' => __( 'Webhook options', 'simply-schedule-appointments' ),
         'edit' => __( 'Edit webhook', 'simply-schedule-appointments' ),
       ),
       'intro' => __( 'The following webhooks are triggered for this appointment type:', 'simply-schedule-appointments' ),
@@ -1337,6 +1403,7 @@
         'token_help' => __( 'This token will be sent in the outgoing payload to help you verify the request came from Simply Schedule Appointments', 'simply-schedule-appointments' ),
         'token_error' => __( 'Token is required. Hit the refresh button to generate a random token.', 'simply-schedule-appointments' ),
         'token_copied' => __( 'Token copied to clipboard', 'simply-schedule-appointments' ),
+        'token_refresh' => __( 'Generate a new token', 'simply-schedule-appointments' ),
         'triggers' => __( 'Select the triggers for this webhook:', 'simply-schedule-appointments' ),
         'trigger_single' => __( 'Trigger:', 'simply-schedule-appointments' ),
         'trigger_plural' => __( 'Triggers:', 'simply-schedule-appointments' ),
@@ -1350,6 +1417,7 @@
         'urls' => __( 'URLs', 'simply-schedule-appointments' ),
         'url_exists' => __( 'That URL has already been added for this webhook', 'simply-schedule-appointments' ),
         'url_invalid' => __( 'Please enter a valid URL', 'simply-schedule-appointments' ),
+        'url_remove' => __( 'Remove URL', 'simply-schedule-appointments' ),
       ),
       'errors' => 
       array (
@@ -1412,15 +1480,20 @@
     'identifiable' => __( 'Unique: ', 'simply-schedule-appointments' ),
     'identifiableDesc' => __( 'Each resource is distinctive and it matters which specific resource from this group is assigned to the booking.', 'simply-schedule-appointments' ),
     'quantity' => __( 'Quantity', 'simply-schedule-appointments' ),
+    'items' => __( 'Items', 'simply-schedule-appointments' ),
     'quantityError' => __( 'Identical resources must have quantity', 'simply-schedule-appointments' ),
     'oneItem' => __( 'One item', 'simply-schedule-appointments' ),
+    'resourceGroupOptions' => __( 'Resource group options', 'simply-schedule-appointments' ),
   ),
   'appointmentTypes' => 
   array (
     'title' => __( 'Name', 'simply-schedule-appointments' ),
     'titleError' => __( 'Appointment types must have names', 'simply-schedule-appointments' ),
+    'titleRegexValidatorError' => __( 'Appointment types title is not valid', 'simply-schedule-appointments' ),
     'empty' => __( 'There are no appointment types.', 'simply-schedule-appointments' ),
     'shortcodeCopied' => __( 'Shortcode copied to clipboard', 'simply-schedule-appointments' ),
+    'shortcodeCopy' => __( 'Copy shortcode', 'simply-schedule-appointments' ),
+    'appointmentTypeOptions' => __( 'Appointment type options', 'simply-schedule-appointments' ),
     'bulkEditExplanation' => __( 'Changes will be applied to the following appointment types: ', 'simply-schedule-appointments' ),
     'duration' => __( 'Duration', 'simply-schedule-appointments' ),
     'durationType' => __( 'Duration Units', 'simply-schedule-appointments' ),
@@ -1562,6 +1635,8 @@
     'availabilityBlocks' => __( 'Available blocks', 'simply-schedule-appointments' ),
     'availabilityBlocksHelp' => __( 'Define blocks of availability and your customers can select any available time inside those blocks', 'simply-schedule-appointments' ),
     'availabilityToggle' => __( 'Toggle all', 'simply-schedule-appointments' ),
+    'availabilityAddTimeBefore' => __( 'Add an earlier time', 'simply-schedule-appointments' ),
+    'availabilityAddTimeAfter' => __( 'Add a later time', 'simply-schedule-appointments' ),
     'availabilityIncrement' => __( 'Show appointment start times every:', 'simply-schedule-appointments' ),
     'timezoneStyle' => __( 'Appointment timezone', 'simply-schedule-appointments' ),
     'timezoneStyleHelp' => __( 'Is this appointment type associated with a specific timezone?', 'simply-schedule-appointments' ),
@@ -1603,6 +1678,7 @@
     'required' => __( 'Require', 'simply-schedule-appointments' ),
     'confirmDelete' => __( 'Delete this appointment type?', 'simply-schedule-appointments' ),
     'confirmDeleteAppointments' => __( 'The following appointments of this type are booked:', 'simply-schedule-appointments' ),
+    'deleteTypeWithMembershipsWarn' => __( 'This appointment type is associated with active membership(s). Please note that users will still be able to access their existing appointments but cannot schedule new ones under the following memberships.', 'simply-schedule-appointments' ),
     'confirmDeleteOk' => __( 'Delete', 'simply-schedule-appointments' ),
     'confirmDeleteCancel' => __( 'Keep', 'simply-schedule-appointments' ),
     'appointmentSync' => __( 'Add new appointments to this calendar', 'simply-schedule-appointments' ),
@@ -1668,6 +1744,8 @@
       'errors' => 
       array (
         'label' => __( 'Label is already taken', 'simply-schedule-appointments' ),
+        'label_required' => __( 'Label is required', 'simply-schedule-appointments' ),
+        'values_required' => __( 'At least one value is required', 'simply-schedule-appointments' ),
       ),
     ),
     'mailchimp' => 
@@ -1722,6 +1800,10 @@
           array (
             'private' => __( 'Private Meeting: Host required to admit each meeting attendee', 'simply-schedule-appointments' ),
             'open' => __( 'Open Meeting: anyone with the link can immediately join', 'simply-schedule-appointments' ),
+          ),
+          'notice' => 
+          array (
+            'openMeeting' => __( 'Ensure "Authentication" is enabled in your Zoom settings and disable "Waiting Room" and "Passcode" for this option to work correctly.', 'simply-schedule-appointments' ),
           ),
         ),
         'custom' => 
@@ -1829,6 +1911,7 @@
     'book' => __( 'Mark as booked', 'simply-schedule-appointments' ),
     'past' => __( 'Past Appointments', 'simply-schedule-appointments' ),
     'rescheduled' => __( 'Rescheduled', 'simply-schedule-appointments' ),
+    'markAsNoShow' => __( 'Mark as no-show', 'simply-schedule-appointments' ),
     'upcoming' => __( 'Upcoming Appointments', 'simply-schedule-appointments' ),
     'dateRange' => __( 'Date Range', 'simply-schedule-appointments' ),
     'viewOriginal' => __( 'Original date/time', 'simply-schedule-appointments' ),
@@ -1843,6 +1926,7 @@
     'pastEmpty' => __( 'No appointments have passed yet.', 'simply-schedule-appointments' ),
     'keepStatus' => __( 'Keep status', 'simply-schedule-appointments' ),
     'close' => __( 'Close', 'simply-schedule-appointments' ),
+    'appointmentOptions' => __( 'Appointment options', 'simply-schedule-appointments' ),
     'confirmStatusChange' => __( 'Confirm change', 'simply-schedule-appointments' ),
     'cancelConfirm' => __( 'Cancel this appointment?', 'simply-schedule-appointments' ),
     'cancelConfirmOk' => __( 'Cancel appointment', 'simply-schedule-appointments' ),
@@ -1850,6 +1934,7 @@
     'cancelationNote' => __( 'Cancelation note', 'simply-schedule-appointments' ),
     'changeStatusTitle' => __( 'Change the status for this appointment.', 'simply-schedule-appointments' ),
     'changeToBooked' => __( 'Marking this appointment booked will reserve the time slot and send any notifications you have set up.', 'simply-schedule-appointments' ),
+    'changeToNoShow' => __( 'Marking this appointment as a no-show cannot be undone.', 'simply-schedule-appointments' ),
     'changeToCanceled' => __( 'Marking this appointment canceled will release the time slot and send any notifications you have set up.', 'simply-schedule-appointments' ),
     'changeToAbandoned' => __( 'Marking this appointment abandoned will release this slot from being reserved and make it available for others to book again.', 'simply-schedule-appointments' ),
     'loadingSettings' => __( 'Loading settings', 'simply-schedule-appointments' ),
@@ -1870,6 +1955,10 @@
     'deleteConfirmExplanationCancelable' => __( 'Your customer will not receive any notification that the appointment was deleted. If you would like your customer to receive a notification of a canceled appointment, please cancel the appointment before deleting it.', 'simply-schedule-appointments' ),
     'deletedType' => __( 'Deleted appointment type', 'simply-schedule-appointments' ),
     'deletingSingle' => __( 'Deleting appointment', 'simply-schedule-appointments' ),
+    'removeNoShowStatusConfirm' => __( 'Remove no-show status?', 'simply-schedule-appointments' ),
+    'removeNoShowStatusConfirmExplanation' => __( 'This will remove the no-show status from this appointment and make it available for booking again.', 'simply-schedule-appointments' ),
+    'cancelRemoveNoShowStatusCancel' => __( 'Keep status', 'simply-schedule-appointments' ),
+    'cancelRemoveNoShowStatusOk' => __( 'Remove status', 'simply-schedule-appointments' ),
     'loadingSingle' => __( 'Getting your appointment details', 'simply-schedule-appointments' ),
     'viewDetails' => __( 'View appointment details', 'simply-schedule-appointments' ),
     'appointmentDetails' => __( 'Appointment Details', 'simply-schedule-appointments' ),
@@ -1925,6 +2014,13 @@
       'pending_payment' => __( 'Pending Payment', 'simply-schedule-appointments' ),
       'canceled' => __( 'Canceled', 'simply-schedule-appointments' ),
       'abandoned' => __( 'Abandoned', 'simply-schedule-appointments' ),
+      'no_show' => __( 'No Show', 'simply-schedule-appointments' ),
+      'updating' => __( 'Updating', 'simply-schedule-appointments' ),
+    ),
+    'statusesMeta' => 
+    array (
+      'no_show' => __( 'No Show', 'simply-schedule-appointments' ),
+      'no_show_reverted' => __( 'No Show Reverted', 'simply-schedule-appointments' ),
     ),
     'actions' => 
     array (
@@ -1941,6 +2037,8 @@
       'assigned' => __( 'Assigned', 'simply-schedule-appointments' ),
       'notification_scheduled' => __( 'Notification Scheduled', 'simply-schedule-appointments' ),
       'notification_sent' => __( 'Notification Sent', 'simply-schedule-appointments' ),
+      'reminder' => __( 'Reminder', 'simply-schedule-appointments' ),
+      'notification_canceled' => __( 'Notification Canceled', 'simply-schedule-appointments' ),
       'notification_not_sent' => __( 'Notification Not Sent', 'simply-schedule-appointments' ),
       'publish' => __( 'Created', 'simply-schedule-appointments' ),
       'delete' => __( 'Deleted', 'simply-schedule-appointments' ),
@@ -1953,12 +2051,14 @@
     'filter' => 
     array (
       'search' => __( 'Search', 'simply-schedule-appointments' ),
+      'searchClose' => __( 'Close search', 'simply-schedule-appointments' ),
+      'searchClear' => __( 'Clear search text', 'simply-schedule-appointments' ),
       'filter' => __( 'Filter', 'simply-schedule-appointments' ),
       'filterClose' => __( 'Close filters', 'simply-schedule-appointments' ),
       'export' => __( 'Export', 'simply-schedule-appointments' ),
       'exportTip' => __( 'Export visible appointments', 'simply-schedule-appointments' ),
       'subscribe' => __( 'Subscribe to calendar', 'simply-schedule-appointments' ),
-      'timeLabel' => __( 'Display upcoming or past appointments', 'simply-schedule-appointments' ),
+      'timeLabel' => __( 'Appointment Range', 'simply-schedule-appointments' ),
       'typesAndLabels' => __( 'Appointment Types & Labels', 'simply-schedule-appointments' ),
       'selectAllTypes' => __( 'Select all appointment types with label', 'simply-schedule-appointments' ),
       'parentsLabel' => __( 'All types', 'simply-schedule-appointments' ),
@@ -1974,6 +2074,7 @@
         'title' => __( 'Your Calendar Subscription URL', 'simply-schedule-appointments' ),
         'instructions' => __( 'Paste this link in any iCalendar compatible application to sync your appointments.', 'simply-schedule-appointments' ),
         'urlCopied' => __( 'ICS link copied to clipboard', 'simply-schedule-appointments' ),
+        'urlCopy' => __( 'Copy ICS link', 'simply-schedule-appointments' ),
       ),
     ),
     'group' => 
@@ -2031,6 +2132,111 @@
   ),
   'support' => 
   array (
+    'statusGood' => __( 'Good', 'simply-schedule-appointments' ),
+    'statusWarning' => __( 'Warning', 'simply-schedule-appointments' ),
+    'statusError' => __( 'Error', 'simply-schedule-appointments' ),
+    'externalEvents' => 
+    array (
+      'openButton' => __( 'External Calendar Events (Debug)', 'simply-schedule-appointments' ),
+      'openButtonHint' => __( 'Select an appointment type first', 'simply-schedule-appointments' ),
+      'title' => __( 'External Calendar Events', 'simply-schedule-appointments' ),
+      'close' => __( 'Close', 'simply-schedule-appointments' ),
+      'prevMonth' => __( 'Previous month', 'simply-schedule-appointments' ),
+      'nextMonth' => __( 'Next month', 'simply-schedule-appointments' ),
+      'today' => __( 'Today', 'simply-schedule-appointments' ),
+      'legendBusy' => __( 'Busy (blocks availability)', 'simply-schedule-appointments' ),
+      'legendFree' => __( 'Free (does not block)', 'simply-schedule-appointments' ),
+      'loading' => __( 'Loading events...', 'simply-schedule-appointments' ),
+      'truncated' => __( 'Too many events to load at once: showing the first {shown} of {total}. Days marked ? were not loaded, so they may hide events.', 'simply-schedule-appointments' ),
+      'detailNone' => __( 'No events on this day.', 'simply-schedule-appointments' ),
+      'detailPrompt' => __( 'Select a day to see its events.', 'simply-schedule-appointments' ),
+      'detailPartial' => __( 'This day was not fully loaded, so events may be missing. Hide some calendars, or check a narrower date range.', 'simply-schedule-appointments' ),
+      'partialHint' => __( 'Not loaded — events may be missing', 'simply-schedule-appointments' ),
+      'detailTitle' => __( 'Select a day', 'simply-schedule-appointments' ),
+      'dayEvents' => __( '{count} events', 'simply-schedule-appointments' ),
+      'dayEventsOne' => __( '{count} event', 'simply-schedule-appointments' ),
+      'dayNoEvents' => __( 'No events', 'simply-schedule-appointments' ),
+      'more' => __( '+{count} more', 'simply-schedule-appointments' ),
+      'tzNote' => __( 'Times shown in {tz}. Stored in UTC.', 'simply-schedule-appointments' ),
+      'allDay' => __( 'All day', 'simply-schedule-appointments' ),
+      'busy' => __( 'Busy', 'simply-schedule-appointments' ),
+      'free' => __( 'Free', 'simply-schedule-appointments' ),
+      'scopeLabel' => __( 'Appointment type:', 'simply-schedule-appointments' ),
+      'showAll' => __( 'Show all', 'simply-schedule-appointments' ),
+      'hideAll' => __( 'Hide all', 'simply-schedule-appointments' ),
+      'siteLabel' => __( 'Site', 'simply-schedule-appointments' ),
+      'staffLabel' => __( 'Staff', 'simply-schedule-appointments' ),
+      'staffPrefix' => __( 'Staff:', 'simply-schedule-appointments' ),
+      'cachedCalendars' => __( 'Cached calendars', 'simply-schedule-appointments' ),
+      'colOwner' => __( 'Owner', 'simply-schedule-appointments' ),
+      'colCalendar' => __( 'Calendar', 'simply-schedule-appointments' ),
+      'colEvents' => __( 'Events', 'simply-schedule-appointments' ),
+      'colChanged' => __( 'Last changed', 'simply-schedule-appointments' ),
+      'colChangedHint' => __( 'When SSA last saw this calendar\'s events change. A sync that finds no change leaves the cache untouched, so this is not the last time the calendar was checked.', 'simply-schedule-appointments' ),
+      'notAvailable' => __( 'N/A', 'simply-schedule-appointments' ),
+      'fieldLocal' => __( 'Local:', 'simply-schedule-appointments' ),
+      'fieldUtc' => __( 'UTC:', 'simply-schedule-appointments' ),
+      'fieldStatus' => __( 'Status:', 'simply-schedule-appointments' ),
+      'fieldTransparency' => __( 'Transparency:', 'simply-schedule-appointments' ),
+      'fieldEventId' => __( 'Event ID:', 'simply-schedule-appointments' ),
+      'fieldCached' => __( 'Cached:', 'simply-schedule-appointments' ),
+      'loadError' => __( 'Could not load external events.', 'simply-schedule-appointments' ),
+      'probeButton' => __( 'Check this event on Google now', 'simply-schedule-appointments' ),
+      'probeLoading' => __( 'Checking...', 'simply-schedule-appointments' ),
+      'probeError' => __( 'Could not reach Google.', 'simply-schedule-appointments' ),
+      'probeHttp' => __( 'Response code:', 'simply-schedule-appointments' ),
+      'probeAccess' => __( 'Calendar access:', 'simply-schedule-appointments' ),
+      'probeMarker' => __( 'Marker on the event:', 'simply-schedule-appointments' ),
+      'probeMarkerNone' => __( 'Not present', 'simply-schedule-appointments' ),
+      'probeExpected' => __( 'Marker this site expects:', 'simply-schedule-appointments' ),
+      'probeHomeUrl' => __( 'Site address:', 'simply-schedule-appointments' ),
+      'probeRaw' => __( 'Show the full response from Google', 'simply-schedule-appointments' ),
+      'probeVerdicts' => 
+      array (
+        'would_skip' => __( 'The marker matches, so SSA would skip this event. If it is in the table anyway, the row predates the current marker or the sync has not run since.', 'simply-schedule-appointments' ),
+        'marker_mismatch' => __( 'The marker does not match this site, so SSA no longer recognizes its own event. The site address or the security salt changed after this event was booked.', 'simply-schedule-appointments' ),
+        'marker_absent' => __( 'This event carries no marker, so SSA cannot tell that it created it.', 'simply-schedule-appointments' ),
+        'access_hides_marker' => __( 'This calendar is shared as free and busy only. Google hides the marker and SSA skips the check, so every event here is treated as external.', 'simply-schedule-appointments' ),
+        'event_missing' => __( 'Google no longer has this event. The cached row is stale and should have been cleared by a sync.', 'simply-schedule-appointments' ),
+        'request_failed' => __( 'The request to Google did not succeed.', 'simply-schedule-appointments' ),
+      ),
+      'reclaimButton' => __( 'Mark this event as created by this site', 'simply-schedule-appointments' ),
+      'reclaimWarning' => __( 'This writes to the live Google event and cannot be undone here. Only continue if this event was booked through this site. If it belongs to another site or another person, this site will stop treating it as busy time and may double book it.', 'simply-schedule-appointments' ),
+      'reclaimConfirmPrompt' => __( 'Type the word reclaim to confirm.', 'simply-schedule-appointments' ),
+      'reclaimConfirmWord' => __( 'reclaim', 'simply-schedule-appointments' ),
+      'reclaimConfirmButton' => __( 'Confirm and update Google', 'simply-schedule-appointments' ),
+      'reclaimCancel' => __( 'Cancel', 'simply-schedule-appointments' ),
+      'reclaimWorking' => __( 'Updating Google...', 'simply-schedule-appointments' ),
+      'reclaimDone' => __( 'Done. Google now recognizes this event as belonging to this site, and the cached row was removed.', 'simply-schedule-appointments' ),
+      'reclaimCacheWarning' => __( 'The availability cache could not be cleared. It will refresh on its own shortly.', 'simply-schedule-appointments' ),
+      'reclaimRowWarning' => __( 'The cached row had already changed, so it was left alone. The next sync will clear it.', 'simply-schedule-appointments' ),
+      'driftTitle' => __( 'Events created by this site are being counted as busy', 'simply-schedule-appointments' ),
+      'driftIntro' => __( 'These appointments were booked through this site but Google no longer recognizes them as ours, so they are blocking their own time slots. Fixing them marks each event in Google again and clears it from the busy list. This does not email anyone.', 'simply-schedule-appointments' ),
+      'driftButton' => __( 'Fix these events', 'simply-schedule-appointments' ),
+      'driftFixing' => __( 'Fixing...', 'simply-schedule-appointments' ),
+      'driftUntitled' => __( 'Untitled event', 'simply-schedule-appointments' ),
+      'driftSomeFailed' => __( 'Some events could not be fixed. Try again or check them individually.', 'simply-schedule-appointments' ),
+      'driftAllFixed' => __( 'Done. These events are no longer blocking their own slots.', 'simply-schedule-appointments' ),
+      'driftBatchFixed' => __( 'This batch was fixed. There may be more, so open this again to check.', 'simply-schedule-appointments' ),
+      'driftTruncated' => __( 'Only the first events are shown. Fix these, then open this again to check for more.', 'simply-schedule-appointments' ),
+      'driftUnverified' => __( 'Some events could not be checked against Google, so this list may be incomplete. Check the Google Calendar connection and try again.', 'simply-schedule-appointments' ),
+      'driftError' => __( 'Could not check for drifted events.', 'simply-schedule-appointments' ),
+      'reclaimBlockedLabel' => __( 'Cannot be claimed:', 'simply-schedule-appointments' ),
+      'reclaimReasons' => 
+      array (
+        'no_local_appointment' => __( 'No appointment on this site is linked to this event, so this site cannot claim it. It was most likely created by a different site sharing this calendar.', 'simply-schedule-appointments' ),
+        'ambiguous_local_appointment' => __( 'More than one appointment on this site points at this event, so SSA will not guess which one is right.', 'simply-schedule-appointments' ),
+        'appointment_id_mismatch' => __( 'The event points at a different appointment than the one linked to it here.', 'simply-schedule-appointments' ),
+        'times_do_not_match' => __( 'The times on the Google event do not match the appointment linked to it here.', 'simply-schedule-appointments' ),
+        'appointment_canceled' => __( 'The linked appointment is canceled, so there is nothing to free up.', 'simply-schedule-appointments' ),
+        'appointment_in_the_past' => __( 'The linked appointment has already passed, so claiming it would not free up any time.', 'simply-schedule-appointments' ),
+        'event_not_marked_by_ssa' => __( 'This event carries none of the details SSA writes when it creates an event.', 'simply-schedule-appointments' ),
+        'calendar_out_of_scope' => __( 'This calendar is not checked by the selected appointment type.', 'simply-schedule-appointments' ),
+        'access_hides_marker' => __( 'This calendar is shared as free and busy only, so Google will not store the marker.', 'simply-schedule-appointments' ),
+        'event_unreadable' => __( 'Google did not return this event.', 'simply-schedule-appointments' ),
+        'missing_identifiers' => __( 'This event is missing the details needed to identify it.', 'simply-schedule-appointments' ),
+      ),
+    ),
     'availabilityDetective' => 
     array (
       'intro' => __( 'Not sure why your availability for different appointment types isn\'t what you expected? We\'ll help you figure out what\'s going on.', 'simply-schedule-appointments' ),
@@ -2143,7 +2349,7 @@
     'disclosure' => __( 'Messages sent to the support team through this form will include the debugging information visible on this page.', 'simply-schedule-appointments' ),
     'disclosureTime' => __( 'Messages sent to the support team through this form will include debugging information about this appointment type and general settings', 'simply-schedule-appointments' ),
     'includeSettings' => __( 'Include information about settings and appointment types', 'simply-schedule-appointments' ),
-    'includeDescription' => __( 'Checking this box sends us extra helpful information about your settings and appointment types. It *does not* include any private information or any information about your customers or your appointments.', 'simply-schedule-appointments' ),
+    'includeDescription' => __( 'Checking this box sends us your settings and appointment types, plus up to 500 of your appointments. It also sends the extra details saved with every appointment, such as cancellation and reschedule notes. Customer names, emails, phone numbers and other form answers are scrambled before they are sent. The extra details, web meeting links and meeting passwords are sent as written.', 'simply-schedule-appointments' ),
     'includePlugins' => __( 'Include list of active plugins', 'simply-schedule-appointments' ),
     'sendingMessage' => __( 'Sending your message', 'simply-schedule-appointments' ),
     'successTitle' => __( 'Success!', 'simply-schedule-appointments' ),
@@ -2184,6 +2390,8 @@
   ),
   'tokenText' => 
   array (
+    'preview' => __( 'Preview', 'simply-schedule-appointments' ),
+    'insertToken' => __( 'Insert a token', 'simply-schedule-appointments' ),
     'errors' => 
     array (
       'required' => __( 'This field is required', 'simply-schedule-appointments' ),
@@ -2207,6 +2415,8 @@
       'assigned' => __( 'Assigned', 'simply-schedule-appointments' ),
       'notification_scheduled' => __( 'Notification Scheduled', 'simply-schedule-appointments' ),
       'notification_sent' => __( 'Notification Sent', 'simply-schedule-appointments' ),
+      'reminder' => __( 'Reminder', 'simply-schedule-appointments' ),
+      'notification_canceled' => __( 'Notification Canceled', 'simply-schedule-appointments' ),
       'notification_not_sent' => __( 'Notification Not Sent', 'simply-schedule-appointments' ),
       'publish' => __( 'Created', 'simply-schedule-appointments' ),
       'delete' => __( 'Deleted', 'simply-schedule-appointments' ),
@@ -2234,7 +2444,13 @@
       'staff_capacity_changed' => __( 'Staff Capacity Changed', 'simply-schedule-appointments' ),
       'has_max_capacity_changed' => __( 'Maximum Capacity Changed', 'simply-schedule-appointments' ),
       'reminder_sent' => __( 'Notification Sent', 'simply-schedule-appointments' ),
+      'booking_end_date_changed' => __( 'Booking End Date', 'simply-schedule-appointments' ),
+      'booking_start_date_changed' => __( 'Booking start Date', 'simply-schedule-appointments' ),
+      'mailchimp_changed' => __( 'Mailchimp', 'simply-schedule-appointments' ),
       'reminder_not_sent' => __( 'Notification Not Sent', 'simply-schedule-appointments' ),
+      'no_show' => __( 'No Show', 'simply-schedule-appointments' ),
+      'no_show_reverted' => __( 'No Show Reverted', 'simply-schedule-appointments' ),
+      'opt_out_notification' => __( 'Opt Out Notification', 'simply-schedule-appointments' ),
     ),
   ),
 );

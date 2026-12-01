@@ -1,8 +1,12 @@
 <?php
-// $atts are defined in class-shortcodes.php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit; // Exit if accessed directly.
+}
+
+// $atts, and $untrusted_email when the account's email is not yet trusted, are defined in class-shortcodes.php
 // don't try to load this file directly, instead call ssa()->shortcodes->ssa_upcoming_appointments()
 
-$upcoming_appointments = ssa()->appointment_model->query( $atts );
+$upcoming_appointments = ssa()->trusted_email->query_own_bookings( $atts );
 
 $settings    = ssa()->settings->get();
 $date_format = SSA_Utils::localize_default_date_strings($settings['global']['date_format']);
@@ -10,12 +14,47 @@ $time_format = SSA_Utils::localize_default_date_strings($settings['global']['tim
 ?>
 <div class="ssa-upcoming-appointments-container" role="region" aria-labelledby="appointments-heading">
 	<div class="ssa-upcoming-appointments">
+		<?php if ( ! empty( $untrusted_email ) ) : ?>
+			<?php $verification_sent = ssa()->trusted_email->verification_sent; ?>
+			<div class="ssa-unconfirmed-email-notice">
+				<?php if ( true === $verification_sent ) : ?>
+					<p role="status">
+						<?php
+						/* translators: %s: the account's email address */
+						echo esc_html( sprintf( __( 'We sent a link to %s. Open it to verify your email address.', 'simply-schedule-appointments' ), $untrusted_email ) );
+						?>
+					</p>
+				<?php else : ?>
+					<p>
+						<?php
+						/* translators: %s: the account's email address */
+						echo esc_html( sprintf( __( 'Appointments booked with %s appear here once you verify this email address.', 'simply-schedule-appointments' ), $untrusted_email ) );
+						?>
+					</p>
+					<?php if ( false === $verification_sent ) : ?>
+						<p role="alert"><?php esc_html_e( 'We could not send a new link. Check your inbox for one sent earlier, or try again in 5 minutes.', 'simply-schedule-appointments' ); ?></p>
+					<?php endif; ?>
+					<form method="post">
+						<?php wp_nonce_field( SSA_Trusted_Email::SEND_ACTION, '_wpnonce', false ); ?>
+						<input type="hidden" name="ssa_return_url" value="<?php echo esc_url( get_permalink() ? get_permalink() : home_url( '/' ) ); ?>">
+						<button type="submit" name="<?php echo esc_attr( SSA_Trusted_Email::SEND_ACTION ); ?>" value="1"><?php esc_html_e( 'Verify my email', 'simply-schedule-appointments' ); ?></button>
+					</form>
+				<?php endif; ?>
+			</div>
+		<?php endif; ?>
 		<?php if ( ! is_user_logged_in() ) : ?>
-			<?php echo $atts['logged_out_message']; ?>
+			<?php $link_user = ssa()->trusted_email->get_link_user(); ?>
+			<?php if ( $link_user ) : ?>
+				<?php // A verification link opened logged out counts once its own account logs in; the form returns here. ?>
+				<p><?php esc_html_e( 'Log in to finish verifying your email address.', 'simply-schedule-appointments' ); ?></p>
+				<?php wp_login_form( array( 'value_username' => $link_user->user_email ) ); ?>
+			<?php else : ?>
+				<?php echo wp_kses_post( $atts['logged_out_message'] ); ?>
+			<?php endif; ?>
 		<?php elseif ( empty( $upcoming_appointments ) && !empty( $atts['block_settings']['no_results_message'] ) ) : ?>
-			<?php echo $atts['block_settings']['no_results_message']; ?>
+			<?php echo wp_kses_post( $atts['block_settings']['no_results_message'] ); ?>
 		<?php elseif ( empty( $upcoming_appointments ) ) : ?>
-			<?php echo $atts['no_results_message']; ?>
+			<?php echo wp_kses_post( $atts['no_results_message'] ); ?>
 		<?php else : ?>
 			<?php foreach ( $upcoming_appointments as $upcoming_appointment ) : ?>
 				<?php $staff_details = ssa()->staff_appointment_model->get_staff_details_for_appointment_id( $upcoming_appointment['id'] );
@@ -84,7 +123,7 @@ $time_format = SSA_Utils::localize_default_date_strings($settings['global']['tim
 					}
 				}
 				?>
-						<div class="appointment-card" role="article" aria-labelledby="appointment-<?php echo $upcoming_appointment['id']; ?>">
+						<div class="appointment-card" role="article" aria-labelledby="appointment-<?php echo esc_attr( $upcoming_appointment['id'] ); ?>">
 							<div class="appointment-card-header">
 									<?php
 										if ($staff_details && is_array($staff_details) && count($staff_details) > 1) {
@@ -119,32 +158,32 @@ $time_format = SSA_Utils::localize_default_date_strings($settings['global']['tim
 											} else {
 												$customer_timezone_string = 'UTC';
 											}
-											$customer_timezone = new DateTimezone( $customer_timezone_string );
+											$customer_timezone = SSA_Utils::safe_timezone( $customer_timezone_string );
 											$localized_date = $upcoming_appointment_datetime->setTimezone($customer_timezone)->format($date_format);
 											$localized_time = $upcoming_appointment_datetime->setTimezone($customer_timezone)->format($time_format. ' (T)');
 
 											$localized_date = SSA_Utils::translate_formatted_date($localized_date);
 
-											echo '<p><span class="appointment-date">' . esc_html__($localized_date, 'simply-schedule-appointments') . 
-											'</span> <span class="appointment-time">' . esc_html__('at', 'simply-schedule-appointments') . ' ' . esc_html__($localized_time, 'simply-schedule-appointments') . '</span></p>';
+											echo '<p><span class="appointment-date">' . esc_html($localized_date) .
+											'</span> <span class="appointment-time">' . esc_html__('at', 'simply-schedule-appointments') . ' ' . esc_html($localized_time) . '</span></p>';
 
 											$upcoming_appointment_type = new SSA_Appointment_Type_Object( $upcoming_appointment['appointment_type_id'] );
 											$upcoming_appointment_title = $upcoming_appointment_type->get_title();
 
 											if ($staff_details && $show_appointment_type && !$hide_team_member && $show_staff_name) {
-												echo '<p>' . esc_html__($upcoming_appointment_title, 'simply-schedule-appointments') . ' ' . esc_html__('with', 'simply-schedule-appointments') . ' ';
+												echo '<p>' . esc_html($upcoming_appointment_title) . ' ' . esc_html__('with', 'simply-schedule-appointments') . ' ';
 												$staff_names = array_map('esc_html', array_column($staff_details, 'name'));
-												echo '<span class="appointment-staff">' . implode(', ', $staff_names) . '</span>';
+												echo '<span class="appointment-staff">' . implode(', ', $staff_names) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $staff_names elements already escaped via array_map('esc_html', ...) above; ', ' separator is a safe literal
 												echo '</p>';
 											} elseif ($staff_details && !$hide_team_member && $show_staff_name) {
 												echo '<p>' . esc_html__('With', 'simply-schedule-appointments') . ' ';
 												$staff_names = array_map('esc_html', array_column($staff_details, 'name'));
-												echo '<span class="appointment-staff">' . implode(', ', $staff_names) . '</span>';
+												echo '<span class="appointment-staff">' . implode(', ', $staff_names) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $staff_names elements already escaped via array_map('esc_html', ...) above; ', ' separator is a safe literal
 												echo '</p>';
 											} elseif ($show_appointment_type) {
-												echo '<p>' . esc_html__($upcoming_appointment_title, 'simply-schedule-appointments') . '</p>';
+												echo '<p>' . esc_html($upcoming_appointment_title) . '</p>';
 											} elseif ( filter_var( $atts['appointment_type_displayed'], FILTER_VALIDATE_BOOLEAN ) ) {
-												echo '<p>' . esc_html__($upcoming_appointment_title, 'simply-schedule-appointments') . '</p>';
+												echo '<p>' . esc_html($upcoming_appointment_title) . '</p>';
 											}
 											
 										?>
@@ -161,13 +200,13 @@ $time_format = SSA_Utils::localize_default_date_strings($settings['global']['tim
 																	is_array($appointmentResources) &&
 																	in_array($resource['resource_group_id'], $appointmentResources)
 																) {
-																	echo '<li>' . esc_html__($resource['group_title'] . ': ' . $resource['resource_title'], 'simply-schedule-appointments') . '</li>';
+																	echo '<li>' . esc_html($resource['group_title'] . ': ' . $resource['resource_title']) . '</li>';
 																}
 															}
 														}
 													} else {
 														foreach ($resources as $resource) {
-															echo '<li>' . esc_html__($resource['group_title'] . ': ' . $resource['resource_title'], 'simply-schedule-appointments') . '</li>';
+															echo '<li>' . esc_html($resource['group_title'] . ': ' . $resource['resource_title']) . '</li>';
 														}
 													}
 												}
@@ -185,7 +224,7 @@ $time_format = SSA_Utils::localize_default_date_strings($settings['global']['tim
 							<div class="action-bar">
 								<?php
 								if ( ! empty( $atts['details_link_displayed'] ) ) {
-									echo '<button id="details_button" onclick="window.open(\'' . ssa()->appointment_model->get_public_edit_url($upcoming_appointment['id']) . '\', \'_blank\')">' . $atts['details_link_label'] . '</button>';
+									echo '<button id="details_button" onclick="window.open(\'' . esc_url( ssa()->appointment_model->get_public_edit_url($upcoming_appointment['id']) ) . '\', \'_blank\')">' . wp_kses_post( $atts['details_link_label'] ) . '</button>';
 								}
 								?>
 							</div>

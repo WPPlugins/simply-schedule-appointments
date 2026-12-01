@@ -1,5 +1,761 @@
 # Changelog
 
+## SSA-VERSION-PREFIX.6.13.11 - 2026-11-24
+
+### Fixes
+
+- Admin app: stop screen readers reading icon names aloud
+- Stop crafted appointment links from acting on your site when an admin opens them
+
+## SSA-VERSION-PREFIX.6.13.9 - 2026-11-18
+
+### Fixes
+
+- Keep paid bookings as their hold expires, and record why a booking email goes unsent
+- Stop users from reaching other customers' appointments or team member records by changing their account email
+
+## SSA-VERSION-PREFIX.6.13.4 - 2026-11-09
+
+### Fixes
+
+- Stop the booking app's checkbox and radio from crashing, and give them a focus ring
+- Admin and booking form text boxes keep the id they are given, so Chrome stops flagging them
+- Require a meeting link when an appointment type uses a custom web meeting
+- Move keyboard focus into the booking refusal screen
+- Booking app: keep the picked team member when a booking is refused
+- Scope the Gravity Forms / Formidable appointment fields to an in-progress booking
+
+## SSA-VERSION-PREFIX.6.13.3 - 2026-11-06
+
+### Fixes
+
+- Keep the owner's calendar and meeting details off the public booking page
+- Contact Support no longer sends staff Google Calendar tokens or webhook signing tokens with the settings export
+- Raise the admin app's error text and section subtitles to AA contrast
+- Never book a team member who is already busy from a booking page
+- Stop admin-page requests that load every revision or appointment on busy sites
+- Tell site owners what the Contact Support checkbox sends, and read checkbox notes to screen readers
+- Make the factory reset and uninstall take effect on sites with a persistent object cache
+- Security: a public booking can no longer plant markup or a mismatched start date
+
+## SSA-VERSION-PREFIX.6.13.2 - 2026-11-03
+
+### Fixes
+
+- Booking app: post tracking messages with '*' so cross-origin embeds receive them
+- License screen stuck on "Validating..." after 400 rest_missing_callback_param (license key not sent)
+
+## SSA-VERSION-PREFIX.6.13.0 - 2026-10-29
+
+### Fixes
+
+- Booking pages show available times instantly again, and visitors can't book a team member who's already booked
+
+## SSA-VERSION-PREFIX.6.12.37 - 2026-10-13
+
+### Fixes
+
+- Use add_block() when building the Google Calendar blocked schedule
+- Stop scripts planted in the debug log from running when the log is viewed
+- Return a zero rectangle from the checkbox and radio ripple adapters
+- Prevent saving customer information fields with an empty label or no values
+- Stop the booking shortcode minting an appointment edit token for anyone who can preview a draft
+- Check availability when a resource or team member is swapped without changing the time
+- Tighten who can read and change booking data over the REST API, and fix PayPal and Zoom errors, WooCommerce double bookings, the admin not loading, and field settings lost on downgrade
+- Sort Google Calendar blocks by start time before building the schedule
+- Stop the Contact Support form failing on PHP 7.4 and 8.0, and send the chosen time slot with Availability Detective tickets
+
+## SSA-VERSION-PREFIX.6.12.35 - 2026-09-29
+
+### Fixes
+
+- Fix google calendar events with same start time
+
+## SSA-VERSION-PREFIX.6.12.33 - 2026-09-22
+
+### Fixes
+
+- Update moment-timezone dependency to version 0.6.3 across all relevant packages
+- Team Booking: re-check the newly selected team member's availability when rescheduling as a client
+- Keep Google Calendar blocks in place while SSA refreshes its copy of the calendar
+- Add a REST read boundary for appointment rows
+
+## SSA-VERSION-PREFIX.6.12.29 - 2026-09-08
+
+### Fixes
+
+- Security audit: lock down staff REST reads, rate-limit license key checks, sanitize GCal OAuth error param
+
+### Features and Improvements
+
+- Support URL: detach orphaned payments and recalculate appointment totals (#255434)
+
+## SSA-VERSION-PREFIX.6.12.26 - 2026-09-01
+
+### Fixes
+
+- Stop charging Stripe customers for appointments SSA then refuses to record (#250928)
+
+## SSA-VERSION-PREFIX.6.12.24 - 2026-08-25
+
+### Fixes
+
+- Check the appointment's own resource when it is rescheduled
+- Harden Patchstack CSRF residuals: purge CSV [3], template token leak [5], unrevocable read token [6]
+
+## SSA-VERSION-PREFIX.6.12.23 - 2026-08-18
+
+### Fixes
+
+- Fix CSRF: re-validate wp_rest nonce before whitelisting /ssa/ REST routes
+
+## SSA-VERSION-PREFIX.6.12.19 - 2026-08-11
+
+### Fixes
+
+- Google Calendar: skip the redundant token-validation call on every availability check
+
+## SSA-VERSION-PREFIX.6.12.17 - 2026-08-04
+
+### Fixes
+
+- Add rate limiting to protect the booking form from spam and bot bookings
+- Fix giant emoji in appointment type titles in the admin app
+- Vulnerability: Team Member role can disclose all users' emails (up to 1.6.12.16)
+
+## SSA-VERSION-PREFIX.6.12.15 - 2026-07-28
+
+### Fixes
+
+- Detect and fix SSA events wrongly counted as busy (Google Calendar drift)
+- Fix appointment buffer times ignored on PHP 8.2+ (allowing back-to-back bookings) and customer data lost in backups; add PHP 8.4 support
+- Harden the Divi render-shortcode route with a capability-scoped shortcode allowlist
+- Fix stalled orphaned revision_meta cleanup (+ remove DUPLICATE BLOCK log noise)
+
+## SSA-VERSION-PREFIX.6.12.13 - 2026-07-21
+
+### Fixes
+
+- Handle Google Calendar invalid_grant: stop dead-token retries and flag staff needing reconnect
+
+## SSA-VERSION-PREFIX.6.12.11 - 2026-07-14
+
+### Fixes
+
+- Fix stored XSS via appointment meta javascript: URI
+- Fix Basic-edition upgrade-link CSS leaking into plugin-update AJAX responses
+- Harden booking endpoint against spam bookings.
+- Harden appointment meta links to allow only absolute http(s) URLs
+- Fix memory errors when loading large appointment date ranges, and reduce unnecessary Google Calendar cache rebuilds
+- Security: unauth SQLi route-casing bypass + Contributor IDOR on appointment shortcodes
+- Fix PayPal IPN listener: reject non-POST requests
+
+## SSA-VERSION-PREFIX.6.12.8 - 2026-06-30
+
+### Fixes
+
+- Fix purge appointments 500 on Basic/Plus/Pro editions (missing dependency models)
+- Require a non-zero "First Available within" duration (default 1 hour)
+
+## SSA-VERSION-PREFIX.6.12.6 - 2026-06-23
+
+### Fixes
+
+- PatchStack [Security][Broken Access Control] Simply Schedule Appointments plugin <= 1.6.12.0 is vulnerable to Broken Access Control
+
+## SSA-VERSION-PREFIX.6.12.4 - 2026-06-16
+
+### Fixes
+
+- Restore webhook price fields in SSA appointment payloads
+- Security: stored XSS via nested customer_information array (Patchstack)
+- Defend Google Calendar token expiry against host clock drift
+- Fix Zoom OAuth open redirect: use wp_safe_redirect
+
+## SSA-VERSION-PREFIX.6.12.2 - 2026-06-09
+
+### Fixes
+
+- Fix IDOR in MemberPress user appointment REST endpoints
+- fix: neutralize CSV formula injection in appointment backup exporter
+- Fix SSA module missing from Divi 5 picker with a child theme active
+
+## SSA-VERSION-PREFIX.6.12.0 - 2026-06-04
+
+### Fixes
+
+- Remove public-nonce fallback and tighten notices/templates REST auth
+
+## SSA-VERSION-PREFIX.6.11.13 - 2026-06-02
+
+### Fixes
+
+- test(security): drain async queue to close a Time-Of-Check to Time-Of-Use race against notification cron
+- fix(notifications): stop drift resync from wiping still-applicable reminders
+- Throttle deprecated id-token verifies; use hash_equals on token compares
+- Fix token-comparison auth bypass in get_items_permissions_check
+
+## SSA-VERSION-PREFIX.6.11.11 - 2026-05-26
+
+### Fixes
+
+- fix: dedicated reorder endpoint for appointment types to avoid oversized save requests
+
+## SSA-VERSION-PREFIX.6.11.9 - 2026-05-19
+
+### Fixes
+
+- 💰Bug/Ticket: Database size issues and fatal error in async
+- Prevent token-authenticated modification of admin-controlled appointment fields (CVE-2026-6723)
+- fix(security): strip append_where_sql from REST requests
+- WordFence Vulnerability Appointment Booking Calendar <= 1.6.11.0 - Missing Authorization to Unauthenticated Arbitrary Modification via Bulk Appointments REST API Endpoint
+
+## SSA-VERSION-PREFIX.6.11.7 - 2026-05-12
+
+### Fixes
+
+- Cover both signed in and signed out usage in Cypress tests
+- Cap async endpoint delay to prevent DoS (CVE-2026-7493)
+
+## SSA-VERSION-PREFIX.6.11.5 - 2026-05-05
+
+### Fixes
+
+- Detect and resync out-of-sync appointment reminders
+
+### Features and Improvements
+
+- Add "Defer loading" toggle to booking integrations
+
+## SSA-VERSION-PREFIX.6.11.3 - 2026-04-28
+
+### Features and Improvements
+
+- Add hide_header toggle to embed snippet
+
+## SSA-VERSION-PREFIX.6.11.2 - 2026-04-24
+
+### Fixes
+
+- Security improvements to block mass assignment
+
+## SSA-VERSION-PREFIX.6.11.0 - 2026-04-21
+
+### Fixes
+
+- ‼️Wordfence Vulnerability - Appointment Booking Calendar <= 1.6.10.2 - Unauthenticated Arbitrary Appointment Deletion via Public Nonce
+- Fix availability cache collision across resources within a group
+- Reset skippedTime when selecting a new date in Express view
+- Defer iframe booking init until visible in parent viewport
+- Remove unauthenticated debug REST API endpoints
+- Security: patch three Patchstack-reported vulnerabilities (stored XSS in web_meeting_url, unauthenticated settings exposure, unauthenticated appointment deletion) + add regression tests
+
+### Features and Improvements
+
+- Allow appointment type and styling params in external embed
+
+## SSA-VERSION-PREFIX.6.10.6 - 2026-04-14
+
+### Fixes
+
+- Fix incorrect shortcode name in ssa_past_appointments shortcode_atts call
+
+## SSA-VERSION-PREFIX.6.10.4 - 2026-04-02
+
+### Fixes
+
+- Ticket: The Exported CSV file is not displaying payments correctly
+- Ticket: Unique Resource Group Selections and Display Issue
+- Fix/deprecated timezone iana compat
+
+## SSA-VERSION-PREFIX.6.10.2 - 2026-03-11
+
+### Fixes
+
+- Improve lifetime license status message in admin support
+- PHP 8.3 Compatibility Fixes
+- Switch fetch wp users to be a post request
+- Ics subscribe to calendar request improvements
+
+## SSA-VERSION-PREFIX.6.10.0 - 2026-03-05
+
+### Fixes
+
+- Vulnerability - Insecure Direct Object Reference to Authenticated (Staff+) Sensitive Information Exposure
+- Add Authorization to Settings REST API Endpoint
+- Unauthenticated SQL Injection in Simply Schedule Appointments Plugin
+
+## SSA-VERSION-PREFIX.6.9.29 - 2026-02-24
+
+### Fixes
+
+- Fixed admin app displaying incomplete number of grouped appointments
+- Vulnerability - Unauthenticated SQL Injection via 'append_where_sql' Parameter
+
+## SSA-VERSION-PREFIX.6.9.27 - 2026-02-10
+
+### Fixes
+
+- Implement permission checks for Memberpress API endpoints
+
+## SSA-VERSION-PREFIX.6.9.25 - 2026-02-03
+
+### Fixes
+
+- Ticket: Issue with inserting links over text in the calendar events template
+
+## SSA-VERSION-PREFIX.6.9.21 - 2026-01-06
+
+### Features and Improvements
+
+- Divi five integration
+
+## SSA-VERSION-PREFIX.6.9.19 - 2025-12-23
+
+### Fixes
+
+- Ticket: SA number series (75) not getting accepted within the Phone field
+
+### Features and Improvements
+
+- Feature request: Add 'today' class on the current day for easier custom styling
+
+## SSA-VERSION-PREFIX.6.9.17 - 2025-12-09
+
+### Fixes
+
+- Fix RTL support for tel phone field
+- Fix auto-scroll to phone field on form validation
+- Block logged out users from loading admin app single-page-app
+
+## SSA-VERSION-PREFIX.6.9.15 - 2025-12-02
+
+### Fixes
+
+- Track SSA versions and update time stamp
+
+## SSA-VERSION-PREFIX.6.9.13 - 2025-11-26
+
+### Fixes
+
+- Fix SSA Admin Shortcode Not Rendering Due to Missing Iframe Tag
+
+## SSA-VERSION-PREFIX.6.9.11 - 2025-11-25
+
+### Fixes
+
+- Fix name and email fields don't get automatically autofilled
+
+## SSA-VERSION-PREFIX.6.9.9 - 2025-11-18
+
+### Fixes
+
+- Fix extra white space around the booking app iframe element
+
+## SSA-VERSION-PREFIX.6.9.8 - 2025-11-11
+
+### Fixes
+
+- SSA MemberPress integration cover multiple active transactions for one membership
+- Ticket: Appointment type settings not saving
+
+## SSA-VERSION-PREFIX.6.9.6 - 2025-11-04
+
+### Fixes
+
+- Clear request boundary dates on reschedule action
+- Improvement: switch all hash calls to site_unique_hash - also cleanup deprecated code
+
+## SSA-VERSION-PREFIX.6.9.4 - 2025-10-21
+
+### Fixes
+
+- Enhance opt-in notification handling by populating default values
+
+### Features and Improvements
+
+- Enhance customer information handling in notifications templates
+- Feature Improvement: Ability to disable "Pay Via Card" option for Stripe Payments
+
+## SSA-VERSION-PREFIX.6.9.2 - 2025-10-14
+
+### Features and Improvements
+
+- Feature Improvement: Upsize emojis in notification message field
+
+## SSA-VERSION-PREFIX.6.8.65 - 2025-10-07
+
+### Fixes
+
+- Update button styles for selectable days in monthly view
+
+## SSA-VERSION-PREFIX.6.8.63 - 2025-09-30
+
+### Fixes
+
+- Fix day selector in dark mode for samsung internet
+
+## SSA-VERSION-PREFIX.6.8.61 - 2025-09-24
+
+### Fixes
+
+- Bug - Europe/Kiev booking throws an error on outdated servers
+- Ticket: Canceled appointments not updating on Google Calendar on the client site
+
+## SSA-VERSION-PREFIX.6.8.59 - 2025-09-16
+
+### Fixes
+
+- Clear staff error notice after successfully accessing list of Google calendars
+- 🐞 Ticket: Formatting issue with line breaks in the CSV export
+
+### Features and Improvements
+
+- Add Option to Override the Reply-To Value for Email Notifications
+
+## SSA-VERSION-PREFIX.6.8.57 - 2025-09-09
+
+### Fixes
+
+- Fix reactivity issue in the capacity accordion
+- Fix loading spinner issue when changing selected time with available …
+
+## SSA-VERSION-PREFIX.6.8.54 - 2025-09-02
+
+### Fixes
+
+- Google Calendar disconnected + Unable to reconnect
+
+## SSA-VERSION-PREFIX.6.8.51 - 2025-08-26
+
+### Fixes
+
+- Specify a non default timeout to account for cold starts in Gcloud functions
+- ❗Ticket: Only available view is not working with Advance settings
+
+## SSA-VERSION-PREFIX.6.8.49 - 2025-08-19
+
+### Fixes
+
+- Ticket: Contact Support backend button not working on the client site
+
+## SSA-VERSION-PREFIX.6.8.47 - 2025-08-05
+
+### Fixes
+
+- Prevent the iframe from being cut off - force min height
+
+## SSA-VERSION-PREFIX.6.8.45 - 2025-07-29
+
+### Fixes
+
+- Add missing z-index variable for dialog in foxy-material styles
+- Add isOkToReturn method to validate availability for returning slots
+- Error loading block: Invalid block
+- Bug: Phone field
+
+### Features and Improvements
+
+- Improve Vue Telephone Field Component
+
+## SSA-VERSION-PREFIX.6.8.43 - 2025-07-15
+
+### Fixes
+
+- Fix mobile screens support express booking layout
+
+## SSA-VERSION-PREFIX.6.8.40 - 2025-07-01
+
+### Fixes
+
+- Gracefully handle when user did not give SSA enough permissions
+
+## SSA-VERSION-PREFIX.6.8.38 - 2025-06-24
+
+### Fixes
+
+- Admin App SMS Twilio – Allow Alphanumeric Characters
+- Enhance appointment slot availability for teams
+
+### Features and Improvements
+
+- Append transaction id to appointments CSV export
+
+## SSA-VERSION-PREFIX.6.8.34 - 2025-06-03
+
+### Fixes
+
+- Fix issue with vo and monthly dates
+- Group appointments with identical resources should have common group parent
+- Rescheduling X group appointments fixes
+
+## SSA-VERSION-PREFIX.6.8.32 - 2025-05-27
+
+### Fixes
+
+- Automatically remove error notice if staff is inactive or deleted or if they had disconnected
+
+## SSA-VERSION-PREFIX.6.8.30 - 2025-05-20
+
+### Fixes
+
+- Fix availability logic error
+
+## SSA-VERSION-PREFIX.6.8.28 - 2025-05-13
+
+### Fixes
+
+- Prevent fatal error on Gravity Forms when user inputs wrong credit card details
+- Fix sync resources module to appointment types updates
+
+## SSA-VERSION-PREFIX.6.8.24 - 2025-04-29
+
+### Fixes
+
+- Improve twilio error handling
+
+## SSA-VERSION-PREFIX.6.8.22 - 2025-04-22
+
+### Fixes
+
+- Refactor revision handling: improve action validation and prevent PHP warning
+- Refactor bulk_delete call and remove unnecessary action_title check i…
+- always validate GCAL access token against API to avoid any time misconfiguration
+
+## SSA-VERSION-PREFIX.6.8.21 - 2025-04-15
+
+### Fixes
+
+- Fix ssa fails to handle stripe declined cards
+
+## SSA-VERSION-PREFIX.6.8.19 - 2025-04-09
+
+### Fixes
+
+- Stripe logo/icon missing in Stripe + SSA integration
+- Translations in the notifications are not working
+
+## SSA-VERSION-PREFIX.6.8.15 - 2025-03-26
+
+### Fixes
+
+- Fix foxy select component to pick up the pre-selected value on mount
+- Appointment Page option missing from General Settings on some hosting solutions
+- Improve error handling in the booking app
+- Improve gravity forms redirect handling
+
+### Features and Improvements
+
+- Introduce appointment no show status
+
+## SSA-VERSION-PREFIX.6.8.11 - 2025-03-11
+
+### Fixes
+
+- Fix the custom CSS input alignment with the formatted colored code preview
+- Responsive Refund Policy Field in Booking Form
+- Add display condition logic for error notices based on user roles
+
+## SSA-VERSION-PREFIX.6.8.9 - 2025-03-04
+
+### Fixes
+
+- Avoid fatal error when access token is missing but error notice was set
+
+### Features and Improvements
+
+- Introduce Opt-in to receiving notifications option on booking
+
+## SSA-VERSION-PREFIX.6.8.7 - 2025-02-25
+
+### Fixes
+
+- Fix error while booking identical resources with individual and group capacity
+- Enhance accessibility by adding aria-hidden span for day date in Day.vue
+- Add snackbar notification for dev settings save confirmation
+- UI bug with Booking Flow dropdown - overlap issues
+- Refactor receipt email handling in Stripe payment arguments
+- Translate default customer information keys
+- Ticket: 1.6.8.3 - Unauthenticated Arbitrary Shortcode Execution
+- Ticket: Duplicate Queries getting created by the SSA Plugin
+- Missing slots when going backwards after switching selected team member
+- Follow every CSS comment with new lines to keep CSS valid
+
+### Features and Improvements
+
+- Add huf currency
+- Quick connect UX/UI
+
+## SSA-VERSION-PREFIX.6.8.5 - 2025-02-04
+
+### Fixes
+
+- Add more input sanitization around iframe URL params
+- Fix Skipping Feb in Monthly View
+
+## SSA-VERSION-PREFIX.6.8.3 - 2025-01-28
+
+### Fixes
+
+- Refactor CSS for toggle input containers and checkboxes for improved …
+- Remove exception throwing in get calendar list
+
+## SSA-VERSION-PREFIX.6.8.1 - 2025-01-15
+
+### Fixes
+
+- Blackout dates update date selection behavior for staff
+- Support zoomed in booking view on mobile
+- Fix gravity form redirect issue with ssa
+- Fully drop the old booking app
+
+## SSA-VERSION-PREFIX.6.7.78 - 2024-12-24
+
+### Fixes
+
+- PHP notices around loading text domain with WordPress 6.7
+
+## SSA-VERSION-PREFIX.6.7.74 - 2024-12-10
+
+### Fixes
+
+- Fix refund policy input validation
+- Take REQUEST_SCHEME into consideration to detect SSL
+- Resource booking not working as expected
+
+## SSA-VERSION-PREFIX.6.7.72 - 2024-12-03
+
+### Fixes
+
+- Make SSA aware of what payment methods are enabled in Stripe
+- Deleted appointment types not being fetched
+
+## SSA-VERSION-PREFIX.6.7.70 - 2024-11-26
+
+### Fixes
+
+- Bug fix: prevent BreakDance plugin from loading home page on the edit URL
+
+## SSA-VERSION-PREFIX.6.7.68 - 2024-11-19
+
+### Features and Improvements
+
+- Prepare for deprecating the old booking app
+
+## SSA-VERSION-PREFIX.6.7.67 - 2024-11-12
+
+### Fixes
+
+- "Manage License" Button goes missing after we remove the license
+- Europe/Kyiv causes a fatal error on specific PHP versions with outdated timezonedb
+
+## SSA-VERSION-PREFIX.6.7.65 - 2024-11-05
+
+### Fixes
+
+- Ticket: Timeslots allowing for multiple bookings (without Capacity/Resources or other settings enabled)
+- Ticket: Resources double booked
+
+### Features and Improvements
+
+- Support booking with Gravity Wiz - GS Product Config
+
+## SSA-VERSION-PREFIX.6.7.61 - 2024-10-23
+
+### Fixes
+
+- Avoid error when inserting the Google Calendar event in a revision
+- Fix select component disabled state reactivity
+- Fix team member capability affecting blackout dates
+- Fix deleting webhooks results in switching to edit mode.
+
+## SSA-VERSION-PREFIX.6.7.57 - 2024-10-03
+
+### Fixes
+
+- Add Euro Support for Alipay
+- Cascade delete queued notifications following an appointment getting deleted.
+
+## SSA-VERSION-PREFIX.6.7.55 - 2024-09-24
+
+### Fixes
+
+- WPscan follow-up security fix
+- Fix Basic Edition new customer Information fields being undefined
+- Fix appointment schedule for blocked business hours
+
+## SSA-VERSION-PREFIX.6.7.53 - 2024-09-17
+
+### Fixes
+
+- Space before and after the Subscribe to Calendar link when added to a Doc/Notepad
+- Changing team member settings in Appointment type, bumps the Capacity to 100,000 🐞
+
+## SSA-VERSION-PREFIX.6.7.50 - 2024-09-10
+
+### Fixes
+
+- Fixes around cancellation and rescheduling notes
+- Prevent assigning Team Member outside of availability
+
+## SSA-VERSION-PREFIX.6.7.45 - 2024-08-27
+
+### Fixes
+
+- SMS reminder revisions marking successful SMS delivery as a failure
+- Prevent JavaScript in the Twig templates
+
+## SSA-VERSION-PREFIX.6.7.43 - 2024-08-13
+
+### Fixes
+
+- Issues with gcal_cleanup action on the client site
+- Missing Booking Flows Views
+- Fix reported vulnerability - twig executing commands
+- Some time-slots incorrectly marked as un-available
+
+### Features and Improvements
+
+- Improve handling for team member's excluded calendars
+- Add Alipay as an enabled Stripe payment method
+- Add support for Bancontact - Stripe payment method
+- Pass customer email to Stripe payment intents API
+
+## SSA-VERSION-PREFIX.6.7.42 - 2024-08-06
+
+### Fixes
+
+- Allow SSA admin to disable Stripe iDeal payments
+
+## SSA-VERSION-PREFIX.6.7.40 - 2024-07-30
+
+### Fixes
+
+- Appt Type settings are wonky when first adding the appt field to Formidable
+- Fix textarea caret not visible on Safari
+
+## SSA-VERSION-PREFIX.6.7.38 - 2024-07-23
+
+### Fixes
+
+- Admin App - Fix Edit As Customer Link
+
+## SSA-VERSION-PREFIX.6.7.36 - 2024-07-16
+
+### Fixes
+
+- Holidays not being checked for conflicts in Google Calendar
+
+## SSA-VERSION-PREFIX.6.7.34 - 2024-07-09
+
+### Fixes
+
+- Prevent Stripe race condition inserting duplicate payment records
+- Fix Customer Information Summary Twig Not Displaying Correctly
+- Formidable Forms fields and form not editable
+- Update twig - remove deprecated function twig_date_converter
+- Setup Wizard Gets 'Stuck' If Abandoned Before Appt Type is Saved
+
 ## SSA-VERSION-PREFIX.6.7.30 - 2024-06-25
 
 ### Fixes
@@ -57,7 +813,7 @@
 - Support translating dates with Twig `date` filter
 - Stripe modal placement fix
 - Fixed deprecated twig date format function.
-- Holiday calendars not being checked for conflicts in Google Calendar
+- Non english holiday calendars not being checked for conflicts in Google Calendar
 
 ### Features and Improvements
 

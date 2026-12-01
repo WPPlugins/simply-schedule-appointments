@@ -23,6 +23,23 @@ class SSA_Templates {
 	protected $plugin = null;
 
 	/**
+	 * Whether batch-mode vars caching is active.
+	 * Off by default — must be explicitly enabled by callers (e.g. ICS exporter).
+	 * Zero effect on any code path that never calls enable_batch_mode().
+	 *
+	 * @var bool
+	 */
+	protected $batch_mode_enabled = false;
+
+	/**
+	 * Vars cache used only while batch_mode_enabled is true.
+	 * Keyed by appointment ID; cleared when batch mode is disabled.
+	 *
+	 * @var array
+	 */
+	protected $batch_vars_cache = array();
+
+	/**
 	 * Constructor.
 	 *
 	 * @since  2.0.3
@@ -52,9 +69,44 @@ class SSA_Templates {
 	}
 
 	public function get_template_vars( $template, $vars = array() ) {
+		// Batch-mode caching is opt-in and disabled by default.
+		// Only active when a caller (e.g. ICS exporter) explicitly calls enable_batch_mode().
+		// All regular code paths are completely unaffected.
+		if ( $this->batch_mode_enabled && isset( $vars['appointment_id'] ) ) {
+			$cache_key = (int) $vars['appointment_id'];
+			if ( isset( $this->batch_vars_cache[ $cache_key ] ) ) {
+				return $this->batch_vars_cache[ $cache_key ];
+			}
+		}
+
 		$vars = apply_filters( 'ssa/templates/get_template_vars', $vars, $template );
 
+		if ( $this->batch_mode_enabled && isset( $cache_key ) ) {
+			$this->batch_vars_cache[ $cache_key ] = $vars;
+		}
+
 		return $vars;
+	}
+
+	/**
+	 * Enable per-appointment vars caching for batch rendering.
+	 *
+	 * Call before processing a collection of appointments (e.g. ICS feed generation)
+	 * to prevent the template-var filter chain from re-running for each Twig property
+	 * (title, description, location) on the same appointment.
+	 * Always pair with a disable_batch_mode() call afterwards.
+	 */
+	public function enable_batch_mode() {
+		$this->batch_mode_enabled = true;
+		$this->batch_vars_cache   = array();
+	}
+
+	/**
+	 * Disable batch-mode caching and clear the vars cache.
+	 */
+	public function disable_batch_mode() {
+		$this->batch_mode_enabled = false;
+		$this->batch_vars_cache   = array();
 	}
 
 	public function add_global_template_vars( $vars, $template ) {
@@ -63,6 +115,11 @@ class SSA_Templates {
 		}
 
 		$global_settings = $this->plugin->settings->get()['global'];
+
+		// The render can run in an admin's own request and be mailed to a customer,
+		// so the site-wide read token must never reach the Global scope.
+		$global_settings = $this->strip_protected_global_vars( $global_settings );
+
 		$vars['Global'] = array_merge( $vars['Global'], array(
 			'site_url' => site_url(),
 			'home_url' => home_url(),
@@ -70,6 +127,33 @@ class SSA_Templates {
 		), $global_settings );
 
 		return $vars;
+	}
+
+	/**
+	 * Remove secrets from the Global template scope: the public read-access token
+	 * and any global field flagged writeonly_secret/encrypt. Everything else
+	 * (admin_email, admin_phone, company_name, ...) stays, as it always has.
+	 *
+	 * @param array $global_settings The global settings array.
+	 * @return array
+	 */
+	protected function strip_protected_global_vars( $global_settings ) {
+		if ( ! is_array( $global_settings ) ) {
+			return array();
+		}
+
+		unset( $global_settings['public_read_access_token'] );
+
+		$schema = $this->plugin->settings_global->get_schema();
+		if ( ! empty( $schema['fields'] ) ) {
+			foreach ( $schema['fields'] as $field_slug => $field ) {
+				if ( ! empty( $field['writeonly_secret'] ) || ! empty( $field['encrypt'] ) ) {
+					unset( $global_settings[ $field_slug ] );
+				}
+			}
+		}
+
+		return $global_settings;
 	}
 
 	/**
@@ -195,12 +279,14 @@ class SSA_Templates {
 		$vars['Appointment']['customer_information_strings'] = array();
 		foreach ( $vars['Appointment']['customer_information'] as $key => $value ) {
 			if (is_array($value)) {
-				$value = implode(', ', $value);
+				$string_value = implode(', ', $value);
+				$vars['Appointment']['customer_information_strings'][$key] = htmlspecialchars($string_value);
+				$vars['Appointment']['customer_information'][$key] = array_map('htmlspecialchars', $value);
+			} else {
+				$value = htmlspecialchars($value);
+				$vars['Appointment']['customer_information'][$key] = $value;
+				$vars['Appointment']['customer_information_strings'][$key] = $value;
 			}
-
-			$value = htmlspecialchars($value);
-			$vars['Appointment']['customer_information'][$key] = $value;
-			$vars['Appointment']['customer_information_strings'][$key] = $value;
 		}
 
 		if ( isset( $vars['Appointment']['AppointmentType']['availability'] ) ) {
@@ -248,7 +334,12 @@ class SSA_Templates {
 			$customer_timezone = $appointment_obj->get_date_timezone();
 			$vars['Appointment']['customer_timezone'] = $customer_timezone->getName();
 		} else {
-			$customer_timezone = new DateTimeZone( $vars['Appointment']['customer_timezone'] );
+			// Use safe timezone helper to handle PHP 8.3+ deprecated timezone names
+			$customer_timezone = SSA_Utils::safe_timezone( 
+				$vars['Appointment']['customer_timezone'],
+				$appointment_obj->get_date_timezone() // Fallback to appointment's default timezone
+			);
+			$vars['Appointment']['customer_timezone'] = $customer_timezone->getName();
 		}
 
 		$vars['Appointment']['customer_start_date'] = ssa_datetime( $vars['Appointment']['start_date'] )->setTimezone( $customer_timezone )->format( $format );
@@ -309,7 +400,10 @@ class SSA_Templates {
 		if ( is_object( $vars['Appointment']['date_timezone'] ) ) {
 			$vars['Appointment']['date_timezone'] = $vars['Appointment']['date_timezone']->getName();
 		}
-		
+
+		// Include booking page variables
+		$meta = $this->plugin->appointment_model->get_metas( (int)$vars['appointment_id'], array( 'booking_url', 'booking_post_id', 'booking_title', 'cancelation_note', 'canceled_by_user_id', 'rescheduling_note', 'rescheduled_by_user_id', 'mepr_membership_id' ) );
+
 		$vars['booking_url'] = isset( $meta['booking_url'] ) ? $meta['booking_url'] : null;
 		$vars['booking_post_id'] = isset( $meta['booking_post_id'] ) ? $meta['booking_post_id'] : null;
 		$vars['booking_title'] = isset( $meta['booking_title'] ) ? $meta['booking_title'] : null;
@@ -318,6 +412,7 @@ class SSA_Templates {
 		$vars['rescheduling_note'] = isset( $meta['rescheduling_note'] ) ? $meta['rescheduling_note'] : null;
 		$vars['rescheduled_by_name'] = isset( $meta['rescheduled_by_user_id'] ) ? $this->get_user_name_from_user_id( $meta['rescheduled_by_user_id'] ) :  null;
 		$vars['location'] = isset($vars['Appointment']['web_meeting_url'] ) ? $vars['Appointment']['web_meeting_url'] : '';
+		$vars['mepr_membership_title'] = isset( $meta['mepr_membership_id'] ) ? $this->get_mepr_membership_title( $meta['mepr_membership_id'] ) :  null;
 
 		// List of attendees
 		$vars['attendees_list'] = '';
@@ -337,7 +432,7 @@ class SSA_Templates {
 		if ( empty( $vars['instructions'] ) ) {
 			$vars['instructions'] = '';
 		}
-		$vars['instructions'] .= $vars['Appointment']['AppointmentType']['instructions'];
+		$vars['instructions'] .= $vars['Appointment']['AppointmentType']['instructions'] ?? '';
 
 		// Refund policy
 		$vars['refund_policy'] = isset($vars['Appointment']['AppointmentType']['payments']) && isset($vars['Appointment']['AppointmentType']['payments']['refund_policy']) ? $vars['Appointment']['AppointmentType']['payments']['refund_policy'] : '';
@@ -350,27 +445,76 @@ class SSA_Templates {
 
 		return $vars;
 	}
-
+	
+	
 	public function render_template_string( $template_string, $vars ) {
-		$context = array();
-
+		
 		$loader = new Twig\Loader\ArrayLoader(
 			array(
-				'template'   => $template_string,
-				'autoescape' => false,
+				'template' => $template_string,
 			)
 		);
 
-		$twig = new Twig\Environment( $loader );
+		// Autoescape must stay 'html' (Twig's default, set explicitly here).
+		// customer_information values reach Twig already htmlspecialchars()-ed, and
+		// the html_entity_decode() below removes one level of entities, so autoescape
+		// is what keeps customer-typed markup and entity-encoded text inert. With it
+		// off, that text decodes into live HTML before wp_kses_post() sees it.
+		$twig = new Twig\Environment( $loader, array( 'autoescape' => 'html' ) );
+		
+		// enable sandbox mode
+		$twig->addExtension( $this->getCustomTwigSandboxExtension() );
+		
 		$twig->addExtension( new SSA_Twig_Extension() );
 		$twig->getExtension( \Twig\Extension\CoreExtension::class )->setTimezone( 'UTC' );
 		try {
 			$rendered_template = $twig->render( 'template', $vars );
 		} catch ( Exception $e ) {
-			return $e;
+			return $this->generate_twig_error_summary($e, $template_string);
 		}
+		
+		// need to unescape the html so PHP can process it in wp_kses_post
+		// was escaped in the frontend
+		$rendered_template = html_entity_decode($rendered_template);
+		
+		return wp_kses_post($rendered_template);
+	}
 
-		return $rendered_template;
+	protected function get_template_line_at_error( $line = null, $template_string = null ) {
+		if( empty( $line ) || empty( $template_string ) ) {
+			return;
+		}
+		$line = (int) $line - 1; // Convert to 0-indexed
+		$lines = explode("\n", $template_string);
+		return isset($lines[ $line ]) ? $lines[ $line ] : null;
+	}
+
+	protected function generate_twig_error_summary(Exception $e, $template_string) {
+		$msg = '<p>Error on Line: ' . $e->getTemplateLine() . "</p>";
+		$msg .= "<p>" . $e->getRawMessage() . "</p>";
+		$affected_line = $this->get_template_line_at_error( $e->getTemplateLine(), $template_string );
+		if( $affected_line ) {
+			$msg .= "<p>Check this part of your template: <p><pre>" . $affected_line . "</pre>";
+		}
+		return $msg;
+	}
+	
+	
+	/**
+	 * Initialize sandbox extension with custom policy to prevent template-injections
+	 *
+	 * @return \Twig\Extension\SandboxExtension
+	 */
+	public function getCustomTwigSandboxExtension()
+	{
+		$tags = array('if', 'else', 'elseif', 'endif', 'include', 'import', 'block', 'set', 'for');
+		$filters = array( 'internationalize', 'trim', 'join', 'number_format', 'date', 'escape', 'trans', 'split', 'length', 'slice', 'lower', 'raw', 'filter', 'date', 'upper', 'link', 'nl2br', 'replace');
+		$methods = array();
+		$properties = array();
+		$functions = array('include', 'path', 'absolute_url', 'asset', 'is_granted', 'attribute');
+
+		$policy = new \Twig\Sandbox\SecurityPolicy($tags, $filters, $methods, $properties, $functions);
+		return new \Twig\Extension\SandboxExtension( $policy, true );
 	}
 
 
@@ -415,7 +559,7 @@ class SSA_Templates {
 
 		$output = ob_get_clean();
 		if ( !empty( $echo ) ) {
-			echo $output;
+			echo $output; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $output is buffered HTML rendered by the included template file; escaping here would corrupt the template markup.
 		}
 
 		return $output;
@@ -457,7 +601,7 @@ class SSA_Templates {
 
 		$output = ob_get_clean();
 		if ( !empty( $echo ) ) {
-			echo $output;
+			echo $output; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $output is buffered HTML rendered by the included template file; escaping here would corrupt the template markup.
 		}
 
 		return $output;
@@ -593,13 +737,13 @@ class SSA_Templates {
 	public function strip_mustache_content($text) {
 		$mustachePattern = '/{{\s*([^}]+)\s*}}/';
 				$mustacheCallback = function ($matches) {
-				return '{{' . strip_tags($matches[1]) . '}}';
+				return '{{' . wp_strip_all_tags(trim($matches[1])) . '}}';
 		};
 		$text = preg_replace_callback($mustachePattern, $mustacheCallback, $text);
 		
 		$templatePattern = '/{%\s*([^}]+)\s*%}/';
 		$templateCallback = function ($matches) {
-				return '{%' . strip_tags($matches[1]) . '%}';
+				return '{%' . wp_strip_all_tags(trim($matches[1])) . '%}';
 		};
 		$text = preg_replace_callback($templatePattern, $templateCallback, $text);
 		
@@ -641,6 +785,23 @@ class SSA_Templates {
 
 		return __( 'A logged out user', 'simply-schedule-appointments' ); // Just in case but we shouldn't really reach this far
 		
+	}
+
+	/**
+	 * Memberpress Integration
+	 *
+	 * @param int $id
+	 * @return string|null
+	 */
+	public function get_mepr_membership_title( $id ) {
+		if ( empty( $id ) || ! class_exists( 'SSA_Mepr_Membership' ) || ! class_exists( 'MeprProduct' ) ) {
+			return;
+		}
+		$membership = new SSA_Mepr_Membership( $id );
+		if ( empty( $membership->exists() ) ) {
+			return;
+		}
+		return $membership->get_title();
 	}
 
 

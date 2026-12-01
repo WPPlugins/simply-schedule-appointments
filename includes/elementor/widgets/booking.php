@@ -226,37 +226,34 @@ class SSA_Elementor_Booking_Widget extends \Elementor\Widget_Base {
 		$this->end_controls_section();
 
 		/* Appointment type view */
-		if ( ssa_is_new_booking_app()){
-			$this->start_controls_section(
-				'section_ssa_booking_type_view',
-				[
-					'label' => __( 'Appointment Types View', 'simply-schedule-appointments' ),
-				]
-			);
+		$this->start_controls_section(
+			'section_ssa_booking_type_view',
+			[
+				'label' => __( 'Appointment Types View', 'simply-schedule-appointments' ),
+			]
+		);
 
-			$filter_types_options = [
-				'cardList' => __('List', 'simply-schedule-appointments'),
-				'cardGrid' => __('Grid', 'simply-schedule-appointments'),
-				'cardColumns' => __('Two Columns', 'simply-schedule-appointments'),
-			];
-	
-			$default_filter_type = key($filter_types_options);
+		$filter_types_options = [
+			'cardList' => __('List', 'simply-schedule-appointments'),
+			'cardGrid' => __('Grid', 'simply-schedule-appointments'),
+			'cardColumns' => __('Two Columns', 'simply-schedule-appointments'),
+		];
 
-			$this->add_control(
-				'appointment_types_view',
-				[
-					'label' => __( 'Appointments types view', 'simply-schedule-appointments' ),
-					'type' => \Elementor\Controls_Manager::SELECT,
-					'default' => $default_filter_type,
-					'options' => $filter_types_options,
-					'label_block' => true,
-					'classes' => 'ssa-booking-block',
-				]
-			);
-			
-			$this->end_controls_section();
+		$default_filter_type = key($filter_types_options);
 
-		}
+		$this->add_control(
+			'appointment_types_view',
+			[
+				'label' => __( 'Appointments types view', 'simply-schedule-appointments' ),
+				'type' => \Elementor\Controls_Manager::SELECT,
+				'default' => $default_filter_type,
+				'options' => $filter_types_options,
+				'label_block' => true,
+				'classes' => 'ssa-booking-block',
+			]
+		);
+		
+		$this->end_controls_section();
 
 		/* Booking Flow UI*/	
 		if ( ssa_should_render_booking_flow()) {
@@ -477,9 +474,31 @@ class SSA_Elementor_Booking_Widget extends \Elementor\Widget_Base {
 		}
 
 		$this->start_controls_section(
+			'section_performance',
+			[
+				'label' => __( 'Performance', 'simply-schedule-appointments' ),
+			]
+		);
+
+		$this->add_control(
+			'defer',
+			[
+				'label' => __( 'Defer loading', 'simply-schedule-appointments' ),
+				'description' => __( 'Improves page load performance by deferring initialization until visible.', 'simply-schedule-appointments' ),
+				'type' => \Elementor\Controls_Manager::SWITCHER,
+				'label_on' => __( 'Yes', 'simply-schedule-appointments' ),
+				'label_off' => __( 'No', 'simply-schedule-appointments' ),
+				'return_value' => 'yes',
+				'default' => '',
+			]
+		);
+
+		$this->end_controls_section();
+
+		$this->start_controls_section(
 			'section_style',
 			[
-				'label' => __( 'Styles', 'elementor' ),
+				'label' => __( 'Styles', 'simply-schedule-appointments' ),
 				'tab' => \Elementor\Controls_Manager::TAB_STYLE,
 			]
 		);
@@ -630,12 +649,9 @@ class SSA_Elementor_Booking_Widget extends \Elementor\Widget_Base {
 			$attrs['label'] = $settings['label'];
 		}
 
-		if ( ssa_is_new_booking_app() ) {
+		if ( $settings['appointment_types_view'] && $settings['appointment_types_view'] !== '' ) {
 
-			if ( $settings['appointment_types_view'] && $settings['appointment_types_view'] !== '' ) {
-
-				$attrs['appointment_types_view'] = $settings['appointment_types_view'];
-			}
+			$attrs['appointment_types_view'] = $settings['appointment_types_view'];
 		}
 
 		if ( ssa_should_render_booking_flow() ) {
@@ -692,11 +708,15 @@ class SSA_Elementor_Booking_Widget extends \Elementor\Widget_Base {
 		if( $settings['padding'] && $settings['padding'] !== '' ) {
 			$attrs['padding'] = $settings['padding']['size'] . $settings['padding']['unit'];
 		}
+
+		if ( ! empty( $settings['defer'] ) && $settings['defer'] === 'yes' ) {
+			$attrs['defer'] = 1;
+		}
 		?>
 		<div class="elementor-ssa-booking-wrapper">
-			<div <?php echo $this->get_render_attribute_string( 'booking' ); ?>>
+			<div <?php echo $this->get_render_attribute_string( 'booking' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Elementor's get_render_attribute_string() returns attribute values escaped via esc_attr(). ?>>
 				<div class="ssa-booking">
-					<?php echo ssa()->shortcodes->ssa_booking( $attrs ); ?>
+					<?php echo ssa()->shortcodes->ssa_booking( $attrs ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- ssa_booking() returns plugin-generated HTML markup (iframe/noscript); escaping would corrupt it and its dynamic values are escaped inside the shortcode. ?>
 				</div>
 			</div>
 		</div>

@@ -67,7 +67,14 @@ class SSA_Availability_Query {
 		'blackout_dates' => true,
 		'google_calendar' => true,
 		'staff' => true,
+
+		// MemberPress integration
+		'mepr_membership_id' => 0,
+		'user_id' => 0,
+
 		'resources' => true,
+
+		'excluded_appointment_ids' => array(),
 	);
 
 
@@ -116,7 +123,9 @@ class SSA_Availability_Query {
 	}
 
 	public function get_query_hash() {
-		$args = $this->args;
+		// Only known query args, so the key matches the booking app's (crc32 of get_default_args() in Date.vue). Any other arg
+		// that changes the result would be cached under a key that ignores it, so callers must not pass one.
+		$args = array_intersect_key( $this->args, self::args );
 		unset( $args['cache_level_write'] );
 		unset( $args['cache_level_read'] );
 
@@ -200,7 +209,15 @@ class SSA_Availability_Query {
 				}
 			}
 		}
+    
+		if ( ! empty( $args['mepr_membership_id'] ) && class_exists( 'SSA_Memberpress' ) ) {
+			$membership_schedule = ssa()->memberpress->get_schedule( $this->appointment_type, $this->period, $args );
 
+			if ( null !== $membership_schedule ) {
+				$this->schedule = $this->schedule->merge_min( $membership_schedule );
+      }
+    }
+    
 		if ( ! empty( $args['resources'] ) ) {
 			if ( ssa()->settings_installed->is_activated( 'resources' ) ) {
 				$resource_schedule = ssa()->resources->get_schedule( $this->appointment_type, $this->period, $args );
@@ -211,10 +228,69 @@ class SSA_Availability_Query {
 			}
 		}
 
+		if ( ! empty( $args['excluded_appointment_ids'] ) ) {
+			$excluded_appointments_schedule = $this->get_excluded_appointments_schedule( $this->appointment_type, $this->period, $args );
+
+			if ( null !== $excluded_appointments_schedule ) {
+				$this->schedule = $this->schedule->merge_max( $excluded_appointments_schedule );
+			}
+		}
+		
+
 		$this->schedule = $this->schedule->subrange( $query_period ); // cut off the edges
 		$this->period = $query_period;
 
 		return $this->schedule;
+	}
+
+
+	public function get_excluded_appointments_schedule(SSA_Appointment_Type_Object $appointment_type, Period $query_period, $args) {
+		if ( empty( $args['excluded_appointment_ids'] ) ) {
+			return;
+		}
+
+		$query_period = SSA_Utils::get_query_period( $query_period );
+    $schedule = new SSA_Availability_Schedule();
+
+		$staff_ids_required = array();
+		if ( ! empty( $args['staff_ids_all_required'] ) && class_exists( 'SSA_Staff_Object' ) ) {
+			$staff_ids_required = (array) $args['staff_ids_all_required'];
+		}
+
+		foreach ( $args['excluded_appointment_ids'] as $appointment_id ) {
+			$appointment = new SSA_Appointment_Object( $appointment_id );
+			$period      = $appointment->get_appointment_period();
+
+			if (!$query_period->overlaps($period)) {
+					continue;
+			}
+
+			// This block is re-added so a customer can keep their own time while
+			// rescheduling. It must not survive a switch to a team member who does
+			// not work then: the staff merge_min above already zeroed that block and
+			// the merge_max below would hand it straight back.
+			$staff_works_then = true;
+			foreach ( $staff_ids_required as $staff_id ) {
+				$staff_working_hours = ( new SSA_Staff_Object( $staff_id ) )->get_working_hours_schedule( $appointment_type, $query_period, $args );
+				if ( empty( $staff_working_hours ) || $staff_working_hours->is_empty() ) {
+					continue; // No custom working hours set, so this member adds no constraint.
+				}
+				if ( ! $staff_working_hours->is_appointment_period_available( $appointment, $appointment_type ) ) {
+					$staff_works_then = false;
+					break;
+				}
+			}
+			if ( ! $staff_works_then ) {
+				continue;
+			}
+
+			$schedule = $schedule->pushmerge( SSA_Availability_Block_Factory::available_for_period( $period, array(
+				'capacity_available' => 1,
+				'buffer_available' => SSA_Constants::CAPACITY_MAX
+			) ) );
+    }
+
+    return $schedule;
 	}
 
 	public function why_not_bookable() {
@@ -454,6 +530,8 @@ class SSA_Availability_Query {
 	}
 
 	public function is_prospective_appointment_bookable( SSA_Appointment_Object $appointment ) {
+		global $ssa_staff_unavailable_start_dates;
+
 		$schedule = $this->get_schedule( array(
 			'skip_appointment_id' => $appointment->id,
 		) );
@@ -466,6 +544,10 @@ class SSA_Availability_Query {
 			$appointment_type = $this->appointment_type;
 		} else {
 			$appointment_type = $appointment->get_appointment_type();
+		}
+
+		if ( ! empty( $ssa_staff_unavailable_start_dates[$appointment->start_date] ) ) {
+			return false; // staff member is unavailable at this time
 		}
 
 		if ( ! $schedule->is_appointment_period_available( $appointment, $appointment_type ) ) {

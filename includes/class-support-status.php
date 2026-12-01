@@ -63,9 +63,11 @@ class SSA_Support_Status {
 		}
 
 		if (!file_exists($path . '/index.html')) {
+			// phpcs:disable WordPress.WP.AlternativeFunctions.file_system_operations_fopen, WordPress.WP.AlternativeFunctions.file_system_operations_fwrite, WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Writes an empty index.html directory-listing guard into the plugin's own logs directory under wp-uploads; direct file handling is intentional here.
 			$handle = @fopen($path . '/index.html', 'w');
 			@fwrite($handle, '');
 			@fclose($handle);
+			// phpcs:enable WordPress.WP.AlternativeFunctions.file_system_operations_fopen, WordPress.WP.AlternativeFunctions.file_system_operations_fwrite, WordPress.WP.AlternativeFunctions.file_system_operations_fclose
 		}
 		
 		if ( defined('AUTH_KEY') ) {
@@ -105,12 +107,9 @@ class SSA_Support_Status {
 		// if google calendar is installed and enabled
 		if ( $this->plugin->settings_installed->is_enabled( 'google_calendar' ) ) {
 			
-			// temporary - beta - remove as gcal ssa-quick-connect feature goes out of beta testing
-			$developer_settings = $this->plugin->developer_settings->get();
-			
 			$google_calendar_settings = ssa()->google_calendar_settings->get();
 			// if google calendar has ssa_quick_connect_gcal_mode set to true
-			if( true === $google_calendar_settings[ "quick_connect_gcal_mode" ] || true === $developer_settings['quick_connect_gcal_mode'] ){
+			if( true === $google_calendar_settings[ "quick_connect_gcal_mode" ] ){
 				$status = array_merge( $status, array( 'ssa_quick_connect_status'=> $site_status->test_ssa_quick_connect_status() ) );
 			}
 		}
@@ -150,6 +149,12 @@ class SSA_Support_Status {
 			// disable settings before import.
 			$update = $this->plugin->settings->update( $old_settings );
 
+			// Quick Connect credentials are bound to the source site's URL via the remote token service.
+			// Skip clearing only when importing back to the same site (URLs match).
+			$source_url               = isset( $decoded['settings']['google_calendar']['quick_connect_home_url'] ) ? $decoded['settings']['google_calendar']['quick_connect_home_url'] : '';
+			$should_clear_quick_connect = ! empty( $decoded['settings']['google_calendar']['quick_connect_gcal_mode'] )
+				&& get_home_url() !== $source_url;
+
 			// staff.
 			$delete = $this->plugin->staff_model->truncate();
 			$this->plugin->staff_model->create_table();
@@ -157,6 +162,10 @@ class SSA_Support_Status {
 				foreach ( $decoded['staff'] as $staff ) {
 					// Remove user IDs from export code since it sometimes assign staff members to the wrong WP users.
 					$staff['user_id'] = 0;
+					if ( $should_clear_quick_connect ) {
+						$staff['google_access_token'] = '';
+						$staff['google']              = '';
+					}
 					$include = $this->plugin->staff_model->raw_insert( $staff );
 					// if any error happens while trying to staff data, return.
 					if ( is_wp_error( $include ) ) {
@@ -330,6 +339,12 @@ class SSA_Support_Status {
 
 		// If settings data is available, update.
 		if ( isset( $decoded['settings'] ) ) {
+			if ( $should_clear_quick_connect ) {
+				$decoded['settings']['google_calendar']['access_token']                = '';
+				$decoded['settings']['google_calendar']['quick_connect_backoff']       = 0;
+				$decoded['settings']['google_calendar']['quick_connect_backoff_timestamp'] = 0;
+				$decoded['settings']['google_calendar']['quick_connect_home_url']      = get_home_url();
+			}
 			$update = $this->plugin->settings->update( $decoded['settings'] );
 		}
 
@@ -341,6 +356,12 @@ class SSA_Support_Status {
 
 		$this->plugin->upgrade->migrate_free_to_paid_customer_info();
 		$this->plugin->upgrade->migrate_paid_to_free_customer_info();
+
+		if ( ! empty( $should_clear_quick_connect ) ) {
+			$this->plugin->error_notices->add_error_notice( 'quick_connect_site_mismatch' );
+			return 'cleared_quick_connect';
+		}
+
 		// Everything was successfully imported.
 		return true;
 	}
@@ -356,7 +377,7 @@ class SSA_Support_Status {
 			return false;
 		}
 
-		$date = date('Y-m-d H:i:s');
+		$date = date('Y-m-d H:i:s'); // phpcs:ignore WordPress.DateTime.RestrictedFunctions.date_date -- intentional site-local time for a human-readable backup label shown to the admin; the value is never parsed or compared, so gmdate() would only show admins the wrong wall-clock time.
 		$encoded = json_encode($code);
 
 		$backups = get_option( 'ssa_export_backups' );
@@ -448,12 +469,12 @@ class SSA_Support_Status {
 		}
 		
 		$import = $this->import_data( $backup );
-		
+
 		if( is_wp_error( $import ) ) {
 			return $import;
 		}
 
-		return true;
+		return $import;
 	}
 
 	/**
@@ -494,6 +515,7 @@ class SSA_Support_Status {
 				// translators: %s is the URL to the login page.
 				'notices' => array(
 					sprintf(
+						/* translators: 1: license expiration date, 2: license renewal URL */
 						__( 'Your license expired on %1$s. <a href="%2$s" target="_blank">Renew your license</a> to enable automatic updates, bug fixes and support.', 'simply-schedule-appointments' ),
 						$expiration_date,
 						$license['license_renewal_link']
@@ -505,13 +527,17 @@ class SSA_Support_Status {
 		}
 
 		if ( 'active' === $license['license_status'] || 'valid' === $license['license_status'] ) {
-			return array(
-				'notices' => array(
-					sprintf(
+			if ( 'lifetime' === $license['license_expiration_date'] ) {
+				$notice = __( 'Your license is active. You have lifetime access.', 'simply-schedule-appointments' );
+			} else {
+				$notice = sprintf(
+					/* translators: %s: license renewal date */
 						__( 'Your license is up-to-date. Next renewal is due on %s.', 'simply-schedule-appointments' ),
-						$expiration_date
-					)
-				),
+					$expiration_date
+				);
+			}
+			return array(
+				'notices' => array( $notice ),
 				'status'  => 'good',
 				'value'   => true,
 			);
@@ -534,9 +560,9 @@ class SSA_Support_Status {
 
 		$license = $this->plugin->license->check();
 
-		if ( ! empty( $license['license_expiration_date'] ) ) {
+		if ( ! empty( $license['license_expiration_date'] ) && 'lifetime' !== $license['license_expiration_date'] ) {
 
-			$formatted_date =	date_i18n( get_option( 'date_format' ), strtotime( $license['license_expiration_date'] ) );
+			$formatted_date = date_i18n( get_option( 'date_format' ), strtotime( $license['license_expiration_date'] ) );
 
 			return $formatted_date;
 		}
@@ -573,7 +599,7 @@ class SSA_Support_Status {
 		echo '<tr class="plugin-update-tr active">';
 		echo '<td colspan="4" class="plugin-update colspanchange">';
 		echo '<div class="update-message notice inline notice-error notice-alt">';
-		echo '<p>' .  __( '<strong>Error: Invalid directory name</strong>. Please rename this plugin\'s directory to simply-schedule-appointments to avoid errors when updating.', 'simply-schedule-appointments' ) . '</p>';
+		echo '<p>' .  wp_kses_post( __( '<strong>Error: Invalid directory name</strong>. Please rename this plugin\'s directory to simply-schedule-appointments to avoid errors when updating.', 'simply-schedule-appointments' ) ) . '</p>';
 		echo '</div>';
 		echo '</td>';
 		echo '</tr>';

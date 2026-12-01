@@ -3,7 +3,7 @@
  * Plugin Name: Simply Schedule Appointments
  * Plugin URI:  https://simplyscheduleappointments.com
  * Description: Easy appointment scheduling
- * Version:     1.6.7.30
+ * Version:     1.6.13.11
  * Requires PHP: 7.4
  * Author:      NSquared
  * Author URI:  https://nsquared.io/
@@ -15,10 +15,14 @@
  * @link    https://simplyscheduleappointments.com
  *
  * @package Simply_Schedule_Appointments
- * @version 1.6.7.30
+ * @version 1.6.13.11
  *
  * Built using generator-plugin-wp (https://github.com/WebDevStudios/generator-plugin-wp)
  */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit; // Exit if accessed directly.
+}
 
  
 /**
@@ -118,6 +122,7 @@ final class Simply_Schedule_Appointments {
 	public $gcal_exporter;
 	public $google_calendar_admin;
 	public $google_calendar_api;
+	public $embed_booking_app_api;
 	public $google_calendar_client;
 	public $google_calendar_settings;
 	public $google_calendar;
@@ -152,6 +157,7 @@ final class Simply_Schedule_Appointments {
 	public $resource_model;
 	public $resources_settings;
 	public $resources;
+	public $rest_middleware;
 	public $revision_meta_model;
 	public $revision_model;
 	public $scheduling_max_per_day;
@@ -182,6 +188,7 @@ final class Simply_Schedule_Appointments {
 	public $tracking;
 	public $translation_settings;
 	public $translation;
+	public $trusted_email;
 	public $upgrade;
 	public $users;
 	public $utils;
@@ -196,6 +203,8 @@ final class Simply_Schedule_Appointments {
 	public $wp_admin;
 	public $zoom_settings;
 	public $zoom;
+	public $memberpress;
+	public $memberpress_api;
 	
 	/**
 	 * Current version.
@@ -203,7 +212,7 @@ final class Simply_Schedule_Appointments {
 	 * @var    string
 	 * @since  0.0.0
 	 */
-	const VERSION = '1.6.7.30';
+	const VERSION = '1.6.13.11';
 
 	/**
 	 * URL of plugin directory.
@@ -295,6 +304,7 @@ final class Simply_Schedule_Appointments {
 		$classes = array(
 			'settings'                               => 'SSA_Settings',
 			'bootstrap'                              => 'SSA_Bootstrap',
+			'rest_middleware'                        => 'SSA_REST_Middleware',
 			'missing'                                => 'SSA_Missing',
 			'upgrade'                                => 'SSA_Upgrade',
 			'utils'                                  => 'SSA_Utils',
@@ -330,6 +340,7 @@ final class Simply_Schedule_Appointments {
 
 			'customers'                              => 'SSA_Customers',
 			'customer_information'                   => 'SSA_Customer_Information',
+			'trusted_email'                          => 'SSA_Trusted_Email',
 
 			'scheduling_max_per_day'                 => 'SSA_Scheduling_Max_Per_Day',
 
@@ -433,6 +444,8 @@ final class Simply_Schedule_Appointments {
 			'zoom_settings'                          => 'SSA_Zoom_Settings',
 			'zoom'                                   => 'SSA_Zoom',
 
+			'memberpress'														 => 'SSA_Memberpress',
+
 			'shortcodes'                             => 'SSA_Shortcodes',
 			'block_booking'                          => 'SSA_Block_Booking',
 			'block_upcoming_appointments'            => 'SSA_Block_Upcoming_Appointments',
@@ -472,6 +485,8 @@ final class Simply_Schedule_Appointments {
 			'mailchimp_api'       => 'SSA_Mailchimp_Api',
 			'sms_api'             => 'SSA_Sms_Api',
 			'support_status_api'  => 'SSA_Support_Status_Api',
+			'memberpress_api'  		=> 'SSA_Memberpress_Api',
+			'embed_booking_app_api'=> 'SSA_Embed_Booking_App_Api',
 		);
 
 		foreach ( $classes as $variable_name => $class_name ) {
@@ -544,14 +559,20 @@ final class Simply_Schedule_Appointments {
 	public static function _uninstall(){
 		global $wpdb;
 		$table_prefix = $wpdb->prefix;
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Uninstall cleanup runs once on plugin removal: direct DELETE/DROP TABLE on the plugin's own custom tables (no WP API for DROP TABLE) plus a one-shot options read; every interpolated value is an internal identifier ($wpdb->prefix / $wpdb->options / hardcoded ssa_* table suffixes), never user input, and table/identifier names cannot be bound via prepare(); nothing worth caching during a destructive uninstall.
 		// Get Developer Settings
 		$wpdb->query("SELECT option_value FROM $wpdb->options WHERE option_name = 'ssa_settings_json'");
 		$settings = json_decode($wpdb->last_result[0]->option_value);
 	
 		if ( ! empty( $settings->developer->remove_data_on_uninstall) ) {
 			// Finds and delete all rows from the wp_options table that contains "ssa_" in the option_name column.
-			$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE 'ssa\_%' OR option_name LIKE 'wp_ssa\_%' OR option_name LIKE '{$table_prefix}ssa\_%'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-		
+			// delete_option() also drops each one from the object cache, which a raw DELETE skips: with Redis or Memcached
+			// a reinstall still read the tables' old version options and never recreated the tables dropped below.
+			$option_names = $wpdb->get_col( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE 'ssa\_%' OR option_name LIKE 'wp_ssa\_%' OR option_name LIKE '{$table_prefix}ssa\_%'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			foreach ( $option_names as $option_name ) {
+				delete_option( $option_name );
+			}
+
 			// Truncate all ssa database tables.
 			$wpdb->query("DROP TABLE {$table_prefix}ssa_appointments");
 			$wpdb->query("DROP TABLE {$table_prefix}ssa_appointment_meta");
@@ -567,6 +588,7 @@ final class Simply_Schedule_Appointments {
 			$wpdb->query("DROP TABLE {$table_prefix}ssa_revisions");
 			$wpdb->query("DROP TABLE {$table_prefix}ssa_revision_meta");
 		}
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 	}
 
 	public function plugins_loaded() {
@@ -580,9 +602,6 @@ final class Simply_Schedule_Appointments {
 		// Initialize plugin classes.
 		$this->plugin_classes();
 
-		// Load translated strings for plugin.
-		load_plugin_textdomain( 'simply-schedule-appointments', false, dirname( $this->basename ) . '/languages/' );
-
 		do_action( 'ssa_loaded' );
 	}
 
@@ -592,7 +611,8 @@ final class Simply_Schedule_Appointments {
 	 * @since  0.0.0
 	 */
 	public function init() {
-
+		// Load translated strings for plugin.
+		load_plugin_textdomain( 'simply-schedule-appointments', false, dirname( $this->basename ) . '/languages/' ); // phpcs:ignore PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound -- required for the paid editions (Plus/Pro/Business) distributed outside WordPress.org, where WP does not auto-load translations; only the free edition is wp.org-hosted.
 	}
 
 	/**
@@ -676,7 +696,7 @@ final class Simply_Schedule_Appointments {
 	public function requirements_not_met_notice() {
 
 		// Compile default message.
-		$default_message = sprintf( __( 'Simply Schedule Appointments detected that your system does not meet the minimum requirements. We\'ve <a href="%s">deactivated</a> Simply Schedule Appointments to make sure nothing breaks.', 'simply-schedule-appointments' ), admin_url( 'plugins.php' ) );
+		$default_message = sprintf( /* translators: %s: plugins page URL */ __( 'Simply Schedule Appointments detected that your system does not meet the minimum requirements. We\'ve <a href="%s">deactivated</a> Simply Schedule Appointments to make sure nothing breaks.', 'simply-schedule-appointments' ), admin_url( 'plugins.php' ) );
 
 		// Default details to null.
 		$details = null;
@@ -709,6 +729,65 @@ final class Simply_Schedule_Appointments {
 			case 'version':
 				return self::VERSION;
 			case 'basename':
+			case 'url':
+			case 'path':
+			case 'mailchimp':
+			case 'mailchimp_settings':
+			case 'memberpress':
+			case 'memberpress_api':			
+			case 'mailchimp_api':
+			case 'appointments':
+			case 'appointments_api':
+			case 'appointments_db':
+			case 'db':
+			case 'appointment_types_db':
+			case 'settings':
+			case 'settings_api':
+			case 'settings_global':
+			case 'settings_installed':
+			case 'validation':
+			case 'bootstrap':
+			case 'capabilities':
+			case 'utils':
+			case 'db_model':
+			case 'revision_model':
+			case 'revision_meta_model':
+			case 'appointment_model':
+			case 'appointment_meta_model':
+			case 'appointment_type_model':
+            case 'appointment_type_label_model':
+			case 'wp_admin':
+			case 'availability_model':
+			case 'availability_external_model':
+			case 'availability_functions':
+			case 'availability_default':
+			case 'availability_cache':
+			case 'scheduling_max_per_day':
+			case 'ics_exporter':
+			case 'csv_exporter':
+			case 'block_booking':
+			case 'shortcodes':
+			case 'appointment_object':
+			case 'filesystem':
+			case 'upgrade':
+			case 'gcal_exporter':
+			case 'block_upcoming_appointments':
+			case 'dashboard_upcoming_appointments_widget':
+			case 'notifications':
+			case 'notifications_api':
+			case 'notifications_settings':
+			case 'license':
+			case 'license_api':
+			case 'async_action_model':
+			case 'advanced_scheduling_settings':
+			case 'advanced_scheduling_availability':
+			case 'blackout_dates':
+			case 'blackout_dates_settings':
+			case 'capacity_settings':
+			case 'capacity':
+			case 'cache':
+			case 'customer_information':
+			case 'customers':
 			case 'debug':
 			case 'missing':
 				if ( property_exists( $this, $field ) && ! is_null( $this->$field ) ) {

@@ -7,6 +7,10 @@
  */
 use League\Period\Period;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit; // Exit if accessed directly.
+}
+
 /**
  * Simply Schedule Appointments Utils.
  *
@@ -42,7 +46,34 @@ class SSA_Utils {
 	 * @since  0.0.3
 	 */
 	public function hooks() {
+		add_action( 'requests-requests.before_request', array( $this, 'send_sni_to_ssa_servers' ), 10, 5 );
+	}
 
+	/**
+	 * SSA calls its own servers with sslverify off. WordPress then also passes
+	 * verifyname => false, and its socket transport (used when cURL is missing)
+	 * turns SNI off for that flag. Both SSA servers refuse TLS without SNI, so
+	 * every license check and support ticket failed on those hosts. Dropping the
+	 * flag sends SNI the way cURL already does. With verify => false the chain is
+	 * never checked; the certificate's name is checked only before WordPress 5.8
+	 * on the socket transport, or where an https_ssl_verify filter turned
+	 * verification back on, and both servers' certificates match their names.
+	 * Turning verification on instead fails on WordPress versions whose CA
+	 * bundle lacks the servers' root.
+	 *
+	 * Convention exception — the domain is written out instead of read from
+	 * SSA_License::STORE_URL: that class is stripped from Basic, and the support
+	 * API host (api.) has no constant.
+	 */
+	public function send_sni_to_ssa_servers( &$url, &$headers, &$data, &$type, &$options ) {
+		if ( false !== ( $options['verifyname'] ?? null ) ) {
+			return;
+		}
+		$host = (string) wp_parse_url( $url, PHP_URL_HOST );
+		if ( ! preg_match( '/(^|\.)simplyscheduleappointments\.com$/', $host ) ) {
+			return;
+		}
+		unset( $options['verifyname'] );
 	}
 
 	public function defensive_timezone_fix() {
@@ -79,7 +110,7 @@ class SSA_Utils {
 		// We see this as the only way to co-exist with these problematic plugins and simplify
 		// life for the user. If there is a better approach, please get in touch.
 		// We'd love to remove this code :)
-		date_default_timezone_set( 'UTC' );
+		date_default_timezone_set( 'UTC' ); // phpcs:ignore WordPress.DateTime.RestrictedFunctions.timezone_change_date_default_timezone_set -- Deliberate defensive reset to UTC so SSA's UTC-based logic works even when another plugin changed the server default timezone; the original value is captured here and restored by defensive_timezone_reset().
 	}
 	public function defensive_timezone_reset() {
 		if ( empty( $this->server_default_timezone_before_ssa ) || 'UTC' === $this->server_default_timezone_before_ssa ) {
@@ -88,7 +119,7 @@ class SSA_Utils {
 
 		// We know that setting the default_timezone on a server is bad practice
 		// ^^^ See note above in defensive_timezone_fix() ^^^
-		date_default_timezone_set( $this->server_default_timezone_before_ssa );
+		date_default_timezone_set( $this->server_default_timezone_before_ssa ); // phpcs:ignore WordPress.DateTime.RestrictedFunctions.timezone_change_date_default_timezone_set -- Deliberate restore of the server's pre-SSA default timezone, paired with defensive_timezone_fix() above.
 	}
 
 	public static function site_unique_hash( $string ) {
@@ -103,23 +134,116 @@ class SSA_Utils {
 		return hash_hmac('md5', $string, $salt);
 	}
 
-	public static function hash( $string ) {
-		if ( defined( 'SSA_AUTH_SALT' ) ) {
-			$salt = SSA_AUTH_SALT;
-		} else {
-			$salt = '6U2aRk6oGvAZAEXstbFNMppRF=D|H.NX!-gU:-aXGVH<)8kcF~FPor5{Z<SFr~wKz';
+	/**
+	 * Effective public read-access token: the stored (rotatable) value once an
+	 * admin has regenerated it, else the legacy AUTH_SALT-derived hash — so every
+	 * existing install keeps its current token and ICS feed URLs on landing.
+	 *
+	 * @param string $input Legacy hash input (the field key).
+	 * @return string
+	 */
+	public static function get_public_read_access_token( $input = 'public_read_access_token' ) {
+		$stored = get_option( 'ssa_public_read_access_token', null );
+		if ( null === $stored ) {
+			// Seed an autoloaded empty value once so this per-request read never costs a query.
+			add_option( 'ssa_public_read_access_token', '', '', true );
+			$stored = '';
 		}
-		
-		return hash_hmac('md5', $string, $salt);
+		if ( is_string( $stored ) && '' !== $stored ) {
+			return $stored;
+		}
+
+		return self::site_unique_hash( $input );
 	}
 
 	public static function get_home_id() {
-		return self::hash( get_home_url() );
+		return self::site_unique_hash( get_home_url() );
+	}
+
+	/**
+	 * Mint a random single-use nonce bound to the current user and an OAuth flow.
+	 *
+	 * @param string $flow 'zoom' | 'webex' | 'google'.
+	 * @return string The nonce, or '' when there is no logged-in user to bind it to.
+	 */
+	public static function mint_oauth_nonce( $flow ) {
+		if ( 0 === get_current_user_id() ) {
+			return '';
+		}
+
+		$nonce = wp_generate_password( 32, false, false );
+		set_transient( 'ssa_oauth_nonce_' . md5( $nonce ), array(
+			'user_id' => get_current_user_id(),
+			'flow'    => $flow,
+		), HOUR_IN_SECONDS );
+
+		return $nonce;
+	}
+
+	/**
+	 * Restore the user who started an OAuth flow, when the callback request arrives logged out.
+	 *
+	 * WordPress sets the login cookie host-only on the site URL host, so a callback
+	 * that runs on a different home URL host arrives with no logged-in user. The nonce
+	 * proves this request is the continuation of a flow a real user started, and restores
+	 * that user so every existing capability check runs unchanged.
+	 *
+	 * @param string $nonce
+	 * @param string $flow 'zoom' | 'webex' | 'google'.
+	 * @return void
+	 */
+	public static function restore_oauth_user( $nonce, $flow ) {
+		if ( ! is_string( $nonce ) || '' === $nonce ) {
+			return;
+		}
+
+		$key    = 'ssa_oauth_nonce_' . md5( $nonce );
+		$record = get_transient( $key );
+		delete_transient( $key );
+
+		if ( 0 !== get_current_user_id() ) {
+			return;
+		}
+
+		if ( ! is_array( $record ) || empty( $record['user_id'] ) || ! isset( $record['flow'] ) || $flow !== $record['flow'] ) {
+			return;
+		}
+
+		wp_set_current_user( (int) $record['user_id'] );
 	}
 
 	public static function is_assoc_array( array $arr ) {
 		if ( array() === $arr ) return false;
 		return array_keys( $arr ) !== range( 0, count( $arr ) - 1 );
+	}
+
+	public static function arrays_assoc_are_equal( $a, $b ) {
+		if ( ! is_array( $a ) || ! is_array( $b ) ) {
+			return false;
+		}
+
+		if ( count( $a ) !== count( $b ) ) {
+			return false;
+		}
+
+		foreach ( $a as $key => $value ) {
+			if ( ! array_key_exists( $key, $b ) ) {
+					return false;
+			}
+			if ( is_array( $value ) ) {
+				if ( ! is_array( $b[ $key ] ) ) {
+					return false;
+				}
+				if ( ! self::arrays_assoc_are_equal( $value, $b[ $key ] ) ) {
+					return false;
+				}
+			} else {
+				if ( $value !== $b[ $key ] ) {
+					return false;
+				}
+			}
+		}
+		return true;
 	}
 
 	public static function array_key( $array, $key ) {
@@ -135,12 +259,14 @@ class SSA_Utils {
 			return $time;
 		}
 		
-		if ( 0 === strpos( $time, 'Invalid' ) ) {
+		// Empty is checked first so a null/'' $time never reaches strpos(), which
+		// deprecates a null haystack on PHP 8.1+ and is a TypeError on PHP 9.
+		if ( empty( $time ) ) {
+			$time = 'now';
+		} else if ( 0 === strpos( $time, 'Invalid' ) ) {
 			ssa_debug_log( 'SSA_Utils::datetime()  `Invalid Date` detected' );
 			// $time = 'now';
 			return null; // TODO: handle error state gracefully
-		} else if ( empty( $time ) ) {
-			$time = 'now';
 		}
 		
 		$timezone = new DateTimeZone( 'UTC' );
@@ -162,9 +288,97 @@ class SSA_Utils {
 		return $datetime->setTimestamp( $time );
 	}
 
+	/**
+	 * Get deprecated timezone aliases for handling tzdata version differences.
+	 *
+	 * @since 5.8.8
+	 * @return array Timezone alias mappings (old => new).
+	 */
+	public static function get_deprecated_timezone_map() {
+		return array(
+			// Tier 0 — already confirmed breakage in production.
+			'Europe/Kiev' => 'Europe/Kyiv',    // deprecated → canonical (tzdata ≥ 2022b / PHP ≥ 8.x)
+			'Europe/Kyiv' => 'Europe/Kiev',    // canonical → deprecated (tzdata < 2022b / PHP < 8.x)
+			'Asia/Calcutta' => 'Asia/Kolkata',
+			'Asia/Calcuta' => 'Asia/Kolkata',  // common typo variant
+
+			// Tier 1 — recent renames (tzdata 2021–2022), same version-skew risk as Kiev/Kyiv.
+			'America/Godthab'     => 'America/Nuuk',        // tzdata 2022a — Greenland capital
+			'America/Nuuk'        => 'America/Godthab',     // reverse for older tzdata
+			'Europe/Uzhgorod'     => 'Europe/Kyiv',         // tzdata 2022b — Ukraine consolidation
+			'Europe/Zaporozhye'   => 'Europe/Kyiv',         // tzdata 2022b — Ukraine consolidation
+			'Asia/Choibalsan'     => 'Asia/Ulaanbaatar',    // tzdata 2022a — Mongolia consolidation
+			'Pacific/Enderbury'   => 'Pacific/Kanton',      // tzdata 2021b
+			'Pacific/Kanton'      => 'Pacific/Enderbury',   // reverse for older tzdata
+
+			// Tier 2 — older renames, but large populations where legacy values persist in WP databases.
+			'Asia/Saigon'         => 'Asia/Ho_Chi_Minh',    // Vietnam ~100M
+			'Asia/Dacca'          => 'Asia/Dhaka',          // Bangladesh ~170M
+			'Asia/Katmandu'       => 'Asia/Kathmandu',      // Nepal ~30M
+			'Asia/Rangoon'        => 'Asia/Yangon',         // Myanmar ~54M
+			'Asia/Ujung_Pandang'  => 'Asia/Makassar',       // Indonesia ~275M
+			'Asia/Ulan_Bator'     => 'Asia/Ulaanbaatar',    // Mongolia
+			'Asia/Thimbu'         => 'Asia/Thimphu',        // Bhutan
+			'Atlantic/Faeroe'     => 'Atlantic/Faroe',      // Faroe Islands (typo-style rename)
+		);
+	}
+
+	/**
+	 * Get a safe timezone string, handling deprecated timezone names.
+	 *
+	 * Old tzdata (< 2022b / PHP < 8.x) only knows Europe/Kiev; newer tzdata uses Europe/Kyiv.
+	 * Both directions are mapped so either name works on any server.
+	 *
+	 * @since 5.8.8
+	 * @param string $timezone_string Timezone identifier.
+	 * @return string Valid timezone string or 'UTC' fallback.
+	 */
+	public static function get_safe_timezone_string( $timezone_string ) {
+		// Only remap if the timezone string would actually fail — don't rewrite valid
+		// strings like 'UTC' that have equivalents in the deprecated map.
+		try {
+			new DateTimeZone( $timezone_string );
+			return $timezone_string;
+		} catch ( Exception $e ) {
+			$map = self::get_deprecated_timezone_map();
+			if ( isset( $map[ $timezone_string ] ) ) {
+				try {
+					new DateTimeZone( $map[ $timezone_string ] );
+					return $map[ $timezone_string ];
+				} catch ( Exception $e2 ) {
+					// Fall through to UTC fallback.
+				}
+			}
+
+			if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+				error_log( 'SSA get_safe_timezone_string: unresolvable timezone "' . $timezone_string . '", falling back to UTC.' ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Diagnostic notice emitted only when WP_DEBUG is enabled.
+			}
+			return 'UTC';
+		}
+	}
+
+	/**
+	 * Create DateTimeZone safely, handling the Europe/Kyiv ↔ Europe/Kiev naming split.
+	 *
+	 * Old tzdata (< 2022b / PHP < 8.x) only knows Europe/Kiev; newer tzdata uses Europe/Kyiv.
+	 * Both directions are mapped so either name works on any server.
+	 *
+	 * @since 5.8.8
+	 * @param string|DateTimeZone $timezone_string Timezone identifier or existing DateTimeZone.
+	 * @return DateTimeZone
+	 */
+	public static function safe_timezone( $timezone_string ) {
+		if ( $timezone_string instanceof DateTimeZone ) {
+			return $timezone_string;
+		}
+
+		$safe_string = self::get_safe_timezone_string( $timezone_string );
+		return new DateTimeZone( $safe_string );
+	}
+
 	public static function get_datetime_in_utc( $datetime, $datetimezone='UTC' ) {
 		if ( ! ( $datetimezone instanceof DateTimeZone ) ) {
-			$datetimezone = new DateTimeZone( $datetimezone );
+			$datetimezone = self::safe_timezone( $datetimezone );
 		}
 
 		if ( ! ( $datetime instanceof DateTimeImmutable ) ) {
@@ -190,7 +404,7 @@ class SSA_Utils {
 		$local_timezone = $this->get_datetimezone( $appointment_type_id, $staff_id, $location_id );
 
 		if ( empty( $local_timezone ) || ! ( $local_timezone instanceof DateTimeZone ) ) {
-			throw new SSA_Exception( __( 'No $local_timezone defined' ), 500 );
+			throw new SSA_Exception( esc_html__( 'No $local_timezone defined', 'simply-schedule-appointments' ), 500 );
 		}
 
 		if ( $datetime instanceof DateTime ) {
@@ -209,9 +423,9 @@ class SSA_Utils {
 
 	public function get_datetimezone( $appointment_type_id = 0, $staff_id = 0, $location_id = 0 ) {
 		if ( !empty( $staff_id ) ) {
-			throw new SSA_Exception( __( 'Staff members are not supported yet' ), 500 );
+			throw new SSA_Exception( esc_html__( 'Staff members are not supported yet', 'simply-schedule-appointments' ), 500 );
 		} elseif ( !empty( $location_id ) ) {
-			throw new SSA_Exception( __( 'Locations are not supported yet' ), 500 );
+			throw new SSA_Exception( esc_html__( 'Locations are not supported yet', 'simply-schedule-appointments' ), 500 );
 		} else {
 			$local_timezone = $this->plugin->settings_global->get_datetimezone();
 		}
@@ -262,6 +476,7 @@ class SSA_Utils {
 	}
 
 	public static function localize_default_date_strings( $php_date_format ) {
+		// phpcs:disable WordPress.WP.I18n.TextDomainMismatch -- Intentionally uses WordPress core's 'default' text domain to reuse core translations of these standard PHP date-format strings.
 		if ( 'F j, Y' === $php_date_format ) {
 			$php_date_format = __( 'F j, Y', 'default' );	
 		} else if ( 'g:i a' === $php_date_format ) {
@@ -269,52 +484,84 @@ class SSA_Utils {
 		} else if ( 'F j, Y g:i a' === $php_date_format ) {
 			$php_date_format = __( 'F j, Y g:i a', 'default' );	
 		}
+		// phpcs:enable WordPress.WP.I18n.TextDomainMismatch
 
 		return $php_date_format;
 	}
 	
 	public static function translate_formatted_date( $formatted_date ) {
-		$should_reset = false;
-		unload_textdomain( 'simply-schedule-appointments', true );
+		$translations = array();
 		
 		if( !empty( ssa()->translation->programmatic_locale ) && is_string( ssa()->translation->programmatic_locale ) ){
 			$mo_file = WP_LANG_DIR . '/' . ssa()->translation->programmatic_locale . '.mo';
+			if( ! file_exists( $mo_file ) ){
+				// if the WP core language file doesn't exist, try the plugin language file
+				$mo_file = WP_LANG_DIR . '/plugins/simply-schedule-appointments-' . ssa()->translation->programmatic_locale . '.mo';
+			}
 			if ( file_exists( $mo_file ) ) {
-				$should_reset = true;
-				// use WP core translations for months, assumed always more complete than SSA translations
-				load_textdomain( 'simply-schedule-appointments', $mo_file );
+				// Make sure the MO class is available.
+				if ( ! class_exists( 'MO' ) ) {
+					require_once( ABSPATH . WPINC . '/l10n.php' );
+				}
 
+				// Instantiate a new MO object.
+				$mo = new MO();
+				// Load your specific .mo file.
+				// (Replace '/path/to/your/file.mo' with the correct path.)
+				if ( $mo->import_from_file( $mo_file ) ) {
+
+					// Now translate the strings using the loaded .mo file.
+					$translations = array(
+						'January'   => $mo->translate( 'January' ),
+						'February'  => $mo->translate( 'February' ),
+						'March'     => $mo->translate( 'March' ),
+						'April'     => $mo->translate( 'April' ),
+						'May'       => $mo->translate( 'May' ),
+						'June'      => $mo->translate( 'June' ),
+						'July'      => $mo->translate( 'July' ),
+						'August'    => $mo->translate( 'August' ),
+						'September' => $mo->translate( 'September' ),
+						'October'   => $mo->translate( 'October' ),
+						'November'  => $mo->translate( 'November' ),
+						'December'  => $mo->translate( 'December' ),
+
+						'Monday'    => $mo->translate( 'Monday' ),
+						'Tuesday'   => $mo->translate( 'Tuesday' ),
+						'Wednesday' => $mo->translate( 'Wednesday' ),
+						'Thursday'  => $mo->translate( 'Thursday' ),
+						'Friday'    => $mo->translate( 'Friday' ),
+						'Saturday'  => $mo->translate( 'Saturday' ),
+						'Sunday'    => $mo->translate( 'Sunday' ),
+					);
+				}
 			}
 		}
 		
-		$translations = array(
-			'January' => __( 'January', 'simply-schedule-appointments' ),
-			'February' => __( 'February', 'simply-schedule-appointments' ),
-			'March' => __( 'March', 'simply-schedule-appointments' ),
-			'April' => __( 'April', 'simply-schedule-appointments' ),
-			'May' => __( 'May', 'simply-schedule-appointments' ),
-			'June' => __( 'June', 'simply-schedule-appointments' ),
-			'July' => __( 'July', 'simply-schedule-appointments' ),
-			'August' => __( 'August', 'simply-schedule-appointments' ),
-			'September' => __( 'September', 'simply-schedule-appointments' ),
-			'October' => __( 'October', 'simply-schedule-appointments' ),
-			'November' => __( 'November', 'simply-schedule-appointments' ),
-			'December' => __( 'December', 'simply-schedule-appointments' ),
-
-			'Monday' => __( 'Monday', 'simply-schedule-appointments' ),
-			'Tuesday' => __( 'Tuesday', 'simply-schedule-appointments' ),
-			'Wednesday' => __( 'Wednesday', 'simply-schedule-appointments' ),
-			'Thursday' => __( 'Thursday', 'simply-schedule-appointments' ),
-			'Friday' => __( 'Friday', 'simply-schedule-appointments' ),
-			'Saturday' => __( 'Saturday', 'simply-schedule-appointments' ),
-			'Sunday' => __( 'Sunday', 'simply-schedule-appointments' ),
-		);
-		
-		
-		if( $should_reset ){
-			// this should unload the WP core .mo translation, and load the SSA .mo file instead
-			unload_textdomain( 'simply-schedule-appointments', true );
-			load_plugin_textdomain( 'simply-schedule-appointments', false, dirname( ssa()->basename ) . '/languages' );
+		if(empty($translations)){
+			// phpcs:disable WordPress.WP.I18n.MissingArgDomain -- Intentionally omits the text domain to reuse WordPress core's 'default'-domain translations of these standard month and weekday names.
+			$translations = array(
+				'January' => __( 'January' ),
+				'February' => __( 'February' ),
+				'March' => __( 'March' ),
+				'April' => __( 'April' ),
+				'May' => __( 'May' ),
+				'June' => __( 'June' ),
+				'July' => __( 'July' ),
+				'August' => __( 'August' ),
+				'September' => __( 'September' ),
+				'October' => __( 'October' ),
+				'November' => __( 'November' ),
+				'December' => __( 'December' ),
+	
+				'Monday' => __( 'Monday' ),
+				'Tuesday' => __( 'Tuesday' ),
+				'Wednesday' => __( 'Wednesday' ),
+				'Thursday' => __( 'Thursday' ),
+				'Friday' => __( 'Friday' ),
+				'Saturday' => __( 'Saturday' ),
+				'Sunday' => __( 'Sunday' ),
+			);
+			// phpcs:enable WordPress.WP.I18n.MissingArgDomain
 		}
 		
 		return str_replace( array_keys( $translations ), array_values( $translations ), $formatted_date );
@@ -374,9 +621,11 @@ class SSA_Utils {
 
 	    $moment_format = strtr($php_date_format, $replacements);
 		
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Read-only date-format helper; $_GET['ssa_locale'] only selects a display locale for the moment.js format string, no state change. It is sanitized by SSA_Translation::sanitize_locale(), which the sniff does not know.
 		if( isset( $_GET["ssa_locale"] )){
-			$moment_format = apply_filters( 'ssa/moment_format', $moment_format, $_GET["ssa_locale"] );
+			$moment_format = apply_filters( 'ssa/moment_format', $moment_format, SSA_Translation::sanitize_locale( wp_unslash( $_GET["ssa_locale"] ) ) );
 		}
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 
 	    return $moment_format;
 	}
@@ -417,6 +666,15 @@ class SSA_Utils {
 	    return $php_format;
 	}
 
+	public function get_formatted_date( $date, $appointment_type_id = 0 ){
+		$local_date = $this->get_datetime_as_local_datetime( $date, $appointment_type_id );
+		$format 		= self::get_localized_date_format_from_settings();
+		$format			= self::localize_default_date_strings( $format ) . ' (T)';
+		$value 			= $local_date->format( $format );
+		$value 			= self::translate_formatted_date( $value );
+		return $value;
+	}
+
 	/**
 	 * Define constant if not already set.
 	 *
@@ -440,7 +698,7 @@ class SSA_Utils {
 		return $appointment_type;
 	}
 
-	public static function get_query_period( Period $query_period = null ) {
+	public static function get_query_period( ?Period $query_period = null ) {
 		if ( null === $query_period ) {
 			$query_period = SSA_Constants::EPOCH_PERIOD();
 		}
@@ -475,6 +733,9 @@ function ssa_debug_log( $var, $debug_level = 1, $label = '', $file = 'debug' ) {
 		return;
 	}
 	
+	// Store backtrace early for PHP 7.0+ compatibility (before using parameters)
+	$backtrace = debug_backtrace(); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_debug_backtrace -- Deliberate file-based debug logger (ssa_debug_log); captures caller context, gated upstream by the SSA_DEBUG_LOG constant and the ssa_debug_level option.
+	
 	$ssa_debug_level = get_option( 'ssa_debug_level', 10 );
 	if ( $debug_level < $ssa_debug_level ) {
 		// We want to log really fatal errors (level 10) so the support team can see them when logging in after the fact
@@ -488,23 +749,37 @@ function ssa_debug_log( $var, $debug_level = 1, $label = '', $file = 'debug' ) {
 		return;
 	}
 	
+	// Validate indices before access (PHP 8.0+ compatibility)
 
-	error_log( PHP_EOL . 'The following is logged from ' . debug_backtrace()[1]['function'] . '()' . PHP_EOL, 3, $path );
-	error_log( 'in ' .debug_backtrace()[0]['file'] . ' line ' . debug_backtrace()[0]['line'] . ':' . PHP_EOL, 3, $path );
+	if ( isset( $backtrace[1]['function'] ) ) {
+		error_log( PHP_EOL . 'The following is logged from ' . $backtrace[1]['function'] . '()' . PHP_EOL, 3, $path ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Deliberate file-based debug logger (error_log type 3 to $path); gated upstream by the ssa_debug_level option.
+	}
+	if ( isset( $backtrace[0]['file'], $backtrace[0]['line'] ) ) {
+		error_log( 'in ' . $backtrace[0]['file'] . ' line ' . $backtrace[0]['line'] . ':' . PHP_EOL, 3, $path ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Deliberate file-based debug logger (error_log type 3 to $path); gated upstream by the ssa_debug_level option.
+	}
 
-	error_log( PHP_EOL . '... ' . debug_backtrace()[2]['function'] . '()' . PHP_EOL, 3, $path );
-	error_log( 'in ' .debug_backtrace()[1]['file'] . ' line ' . debug_backtrace()[1]['line'] . ':' . PHP_EOL, 3, $path );
+	if ( isset( $backtrace[2]['function'] ) ) {
+		error_log( PHP_EOL . '... ' . $backtrace[2]['function'] . '()' . PHP_EOL, 3, $path ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Deliberate file-based debug logger (error_log type 3 to $path); gated upstream by the ssa_debug_level option.
+	}
+	if ( isset( $backtrace[1]['file'], $backtrace[1]['line'] ) ) {
+		error_log( 'in ' . $backtrace[1]['file'] . ' line ' . $backtrace[1]['line'] . ':' . PHP_EOL, 3, $path ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Deliberate file-based debug logger (error_log type 3 to $path); gated upstream by the ssa_debug_level option.
+	}
 
-	error_log( PHP_EOL . '...... ' . debug_backtrace()[3]['function'] . '()' . PHP_EOL, 3, $path );
-	error_log( 'in ' .debug_backtrace()[2]['file'] . ' line ' . debug_backtrace()[2]['line'] . ':' . PHP_EOL, 3, $path );
+	if ( isset( $backtrace[3]['function'] ) ) {
+		error_log( PHP_EOL . '...... ' . $backtrace[3]['function'] . '()' . PHP_EOL, 3, $path ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Deliberate file-based debug logger (error_log type 3 to $path); gated upstream by the ssa_debug_level option.
+	}
+	if ( isset( $backtrace[2]['file'], $backtrace[2]['line'] ) ) {
+		error_log( 'in ' . $backtrace[2]['file'] . ' line ' . $backtrace[2]['line'] . ':' . PHP_EOL, 3, $path ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Deliberate file-based debug logger (error_log type 3 to $path); gated upstream by the ssa_debug_level option.
+	}
 
 	if ( ! empty( $label ) ) {
-		error_log( $log_prefix.$label.PHP_EOL, 3, $path );
+		error_log( $log_prefix.$label.PHP_EOL, 3, $path ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Deliberate file-based debug logger (error_log type 3 to $path); gated upstream by the ssa_debug_level option.
 	}
 	if ( is_string( $var ) ) {
-		error_log( $log_prefix.$var.PHP_EOL, 3, $path );
+		error_log( $log_prefix.$var.PHP_EOL, 3, $path ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Deliberate file-based debug logger (error_log type 3 to $path); gated upstream by the ssa_debug_level option.
 	} else {
-		// error_log( $log_prefix.print_r( $var, true ).PHP_EOL, 3, $path );
+		// Capped so one large object can't flood the log file on weak hosts
+		error_log( $log_prefix.substr( print_r( $var, true ), 0, 20000 ).PHP_EOL, 3, $path ); // phpcs:ignore -- Deliberate file-based debug logger (error_log type 3 to $path, print_r capped); gated upstream by the ssa_debug_level option.
 	}
 }
 
@@ -574,7 +849,7 @@ function ssa_function_exists( $function = '' ) {
  * @param string $hook  Required
  * @return bool|null
  */
-function ssa_has_scheduled_action( $hook = '' ) {
+function ssa_has_scheduled_action( $hook = '', $args = array() ) {
 
 	if ( empty( $hook ) ) {
 		return;
@@ -589,7 +864,7 @@ function ssa_has_scheduled_action( $hook = '' ) {
 	}
 
 	try {
-		return as_has_scheduled_action( $hook );
+		return as_has_scheduled_action( $hook, $args );
 
 	} catch( \Exception $e ) {
 		$var = $e->getMessage();
@@ -663,6 +938,40 @@ function ssa_unschedule_action( $hook='', $args = array(), $group = '' ) {
 
 	try {
 		return as_unschedule_action( $hook, $args, $group );
+
+	} catch( \Exception $e ) {
+		$var = $e->getMessage();
+		$debug_level = 10;
+		$label = 'Action Scheduler';
+		ssa_debug_log( $var, $debug_level, $label );
+	}
+}
+
+/**
+ * SSA custom as_unschedule_all_actions that does all the checking needed
+ * 
+ * @since   6.0.3
+ *
+ * @param string $hook      Required
+ * @param array $args       Optional
+ * @param string $group     Optional
+ */
+function ssa_unschedule_all_actions( $hook='', $args = array(), $group = '' ) {
+
+	if ( empty( $hook ) ) {
+		return;
+	}
+
+	if ( ! ssa_class_exists( 'ActionScheduler' ) ) {
+		return;
+	}
+
+	if ( ! ssa_function_exists( 'as_unschedule_all_actions' ) ) {
+		return;
+	}
+
+	try {
+		return as_unschedule_all_actions( $hook, $args, $group );
 
 	} catch( \Exception $e ) {
 		$var = $e->getMessage();
@@ -783,7 +1092,7 @@ function ssa_evaluate_merge_tag ( $appointment_id, $modifier ) {
 	$settings = ssa()->settings->get();
 
 	if ( 'business_start_date' === explode( ':', $modifier )[0] ) {
-		$date_timezone    = new DateTimeZone( $settings['global']['timezone_string'] );
+		$date_timezone    = SSA_Utils::safe_timezone( $settings['global']['timezone_string'] );
 		return ssa_evaluate_datetime_merge_tag( $start_date, $modifier, $date_timezone );
 	}
 	
@@ -927,19 +1236,14 @@ function ssa_evaluate_merge_tag ( $appointment_id, $modifier ) {
 
 function ssa_get_stack_trace() {
 	ob_start();
-	debug_print_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS);
+	debug_print_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_debug_print_backtrace -- Intentional diagnostic helper; captures the call stack into a string consumed by SSA's file-based logger ssa_debug_log().
 	$trace = ob_get_contents();
 	ob_end_clean();
 	return $trace;
 }
 
-function ssa_is_new_booking_app() {
-	$developer_settings = ssa()->developer_settings->get();
-	return ! empty( $developer_settings ) && empty( $developer_settings['old_booking_app'] );
-}
-
 function ssa_should_render_booking_flow() {
-	return ssa()->settings_installed->is_installed( 'booking_flows' ) && ssa_is_new_booking_app() ? 1 : 0;
+	return ssa()->settings_installed->is_installed( 'booking_flows' ) ? 1 : 0;
 }
 
 /**
@@ -954,4 +1258,70 @@ function ssa_get_recipient_type_for_recipients_array ( array $recipients ) {
 		return 'staff';
 	}
 	return  'customer';
+}
+
+/**
+ * Build current page URL without query parameters
+ *
+ * @return string
+ */
+function ssa_get_current_page_url() {
+	global $wp;
+	return home_url($wp->request);
+}
+
+/**
+ * Sanitizes the accent color input.
+ *
+ * @param string $color The input color string.
+ * @return string|null The sanitized color or null if the input is invalid.
+ */
+function ssa_sanitize_color_input($color) {
+    $hex_pattern = '/^[a-fA-F0-9]+$/';
+
+    $rgba_pattern = '/^rgba\(\d{1,3},\d{1,3},\d{1,3},(?:0|1|0?\.\d+)\)$/i';
+
+    if (preg_match($hex_pattern, $color) && in_array(strlen($color), [6, 3])) {
+        return strtolower($color);
+    }
+
+    if (preg_match($rgba_pattern, $color)) {
+        return $color;
+    }
+
+    return null;
+}
+
+// sometimes the request hits the php code even though it's a file request
+function ssa_is_json_request() {
+	// wp_is_json_request checks for the headers - not helpful here
+	// so we check if /wp-json/ is in the request URI
+	$request_uri = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
+	return strpos( $request_uri, '/wp-json/' ) !== false && strpos( $request_uri, '/block-renderer/ssa') === false;
+}
+
+function ssa_is_file_request() {
+    $request_uri = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
+    $file_extensions = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'ico', 'css', 'js', 'woff', 'woff2', 'ttf', 'eot', 'otf', 'svg', 'webp', 'map'];
+    $path_info = pathinfo($request_uri);
+
+    if ( isset( $path_info['extension'] ) && in_array( strtolower( $path_info['extension'] ), $file_extensions ) ) {
+        return true;
+    }
+    return false;
+}
+
+function ssa_should_skip_async_logic() {
+	$should_skip = true;
+		
+	if( ssa_doing_async() ) {
+		$should_skip = false;
+	}
+	
+	// wp cron
+	if ( wp_doing_cron() ) {
+		$should_skip = false;
+	}
+	
+	return $should_skip;
 }

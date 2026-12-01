@@ -25,18 +25,15 @@ class SSA_External_Google_Calendar_Api extends SSA_External_Calendar_Api {
 	}
 	
 	public function get_api() {
-		if ( null == $this->api ) {
-			$this->api = ssa()->google_calendar_client->client_init();
-		}
-		return $this->api;
+		// not used
+		// just here to satisfy the abstract class
 	}
 
 	public function get_api_service() {
 		if ( null !== $this->api_service ) {
 			return $this->api_service;
 		}
-
-		$this->api_service = $this->get_api()->service_init($this->staff_id);
+		$this->api_service = ssa()->google_calendar_client->service_init($this->staff_id);
 		return $this->api_service;
 	}
 	
@@ -54,32 +51,47 @@ class SSA_External_Google_Calendar_Api extends SSA_External_Calendar_Api {
 		$result = array();
 		try {
 			$calendarList = $this->get_api_service()->get_calendar_list();
-			foreach ( $calendarList as $calendarListEntry ) {
-				$result[ $calendarListEntry->id ] = array(
-					'primary' => isset( $calendarListEntry->primary ) ? $calendarListEntry->primary : false,
-					'summary' => isset($calendarListEntry->summary) ? $calendarListEntry->summary : '',
-					'description' => isset($calendarListEntry->description) ? $calendarListEntry->description : '',
-					'kind' => isset($calendarListEntry->kind) ? $calendarListEntry->kind : '',
-					'location' => isset($calendarListEntry->location) ? $calendarListEntry->location : '',
-					'role' => isset($calendarListEntry->accessRole) ? $calendarListEntry->accessRole : '',
-					'background_color' => isset($calendarListEntry->backgroundColor) ? $calendarListEntry->backgroundColor : '',
-					'foreground_color' => isset($calendarListEntry->foregroundColor) ? $calendarListEntry->foregroundColor : '',
-					'color_id' => isset($calendarListEntry->colorId) ? $calendarListEntry->colorId : '',
-					'default_reminders' => isset($calendarListEntry->defaultReminders) ? $calendarListEntry->defaultReminders : '',
-					'time_zone' => isset($calendarListEntry->timeZone) ? $calendarListEntry->timeZone : '',
-				);
+
+			if ( ! empty( $calendarList ) && is_array( $calendarList ) ) {
+
+				foreach ( $calendarList as $calendarListEntry ) {
+					$result[ $calendarListEntry->id ] = array(
+						'primary' => isset( $calendarListEntry->primary ) ? $calendarListEntry->primary : false,
+						'summary' => isset($calendarListEntry->summary) ? $calendarListEntry->summary : '',
+						'description' => isset($calendarListEntry->description) ? $calendarListEntry->description : '',
+						'kind' => isset($calendarListEntry->kind) ? $calendarListEntry->kind : '',
+						'location' => isset($calendarListEntry->location) ? $calendarListEntry->location : '',
+						'role' => isset($calendarListEntry->accessRole) ? $calendarListEntry->accessRole : '',
+						'background_color' => isset($calendarListEntry->backgroundColor) ? $calendarListEntry->backgroundColor : '',
+						'foreground_color' => isset($calendarListEntry->foregroundColor) ? $calendarListEntry->foregroundColor : '',
+						'color_id' => isset($calendarListEntry->colorId) ? $calendarListEntry->colorId : '',
+						'default_reminders' => isset($calendarListEntry->defaultReminders) ? $calendarListEntry->defaultReminders : '',
+						'time_zone' => isset($calendarListEntry->timeZone) ? $calendarListEntry->timeZone : '',
+					);
+				}
 			}
 		} catch ( \Exception $e ) {
-			if ( class_exists( 'Session' ) ) {
-				Session::set( 'staff_google_auth_error', json_encode( $e->getMessage() ) );
+			ssa_debug_log( 'Google Calendar API error: ' . $e->getMessage(), 10 );
+		}
+
+		if ( empty( $result ) ) {
+			if( empty( $this->staff_id ) ){
+				ssa()->error_notices->add_error_notice( 'google_calendar_get_events');
 			} else {
-				throw new Exception( 'staff_google_auth_error' . $e->getMessage(), '500' );
+				ssa()->error_notices->add_error_notice( 'google_calendar_get_events_for_staff', [
+					"staff_id" => $this->staff_id,
+				]);
 			}
 		}
+
 		return $result;
 	}
 
 
+	/**
+	 * @return array|null Rows in wp_ssa_availability_external shape, an empty array for a calendar
+	 *                    with no upcoming events, or null when the events could not be fetched.
+	 */
 	public function pull_availability_calendar( $calendar_id, $args=array() ) {
 		$args = shortcode_atts( array(
 			'start_date' => new DateTime(),
@@ -93,6 +105,10 @@ class SSA_External_Google_Calendar_Api extends SSA_External_Calendar_Api {
 			$calendar = $this->get_api_service()->get_calendar_from_calendar_list( $calendar_id );
 		} catch( Exception $e ) {
 			ssa_debug_log( $e->getMessage() );
+			return null;
+		}
+		if ( empty( $calendar ) ) {
+			return null;
 		}
 
 		// get all events from calendar, without timeMin filter (the end of the event can be later then the start of searched time period)
@@ -110,6 +126,10 @@ class SSA_External_Google_Calendar_Api extends SSA_External_Calendar_Api {
 				'timeMin'      => $timeMin,
 				'maxResults'   => $limit_events,
 			) );
+
+			if ( ! is_array( $events ) ) {
+				return null;
+			}
 
 			foreach ( $events as $event ) {
 				// Skip events created by SSA in non freeBusyReader calendar.
@@ -178,7 +198,7 @@ class SSA_External_Google_Calendar_Api extends SSA_External_Calendar_Api {
 			ssa_debug_log( $e->getMessage() );
 		}
 
-		return array();
+		return null;
 
 	}
 

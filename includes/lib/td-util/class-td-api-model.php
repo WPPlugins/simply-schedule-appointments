@@ -1,7 +1,7 @@
 <?php
 /* 
  * don't extend TD_API_Model
- * instead extend TD_CPT_Model or TD_DB_Model
+ * instead extend TD_DB_Model
  */
 abstract class TD_API_Model extends TD_Model {
 	protected $plugin;
@@ -143,7 +143,7 @@ abstract class TD_API_Model extends TD_Model {
 		$schema = $this->get_schema();
 
 		$data = $this->query( $params );
-		$data = $this->prepare_collection_for_api_response( $data );
+		$data = $this->prepare_collection_for_api_response( $data, 0, $request );
 
 		$response = array(
 			'response_code' => 200,
@@ -164,7 +164,11 @@ abstract class TD_API_Model extends TD_Model {
 		$params = $request->get_params();
 		$recursive = ( !empty( $params['recursive'] ) ) ? $params['recursive'] : 0;
 		$data = $this->get( $params['id'], $recursive );
-		$data = $this->prepare_item_for_api_response( $data );
+		$data = $this->prepare_item_for_api_response( $data, 0, $request );
+		if ( null === $data ) {
+			// A withheld row reads as a missing one; clients read `data.id` off this.
+			$data = array();
+		}
 
 		$response = array(
 			'response_code' => 200,
@@ -175,7 +179,53 @@ abstract class TD_API_Model extends TD_Model {
 		return new WP_REST_Response( $response, 200 );
 	}
 
-	public function prepare_item_for_api_response( $item, $recursive=0 ) {
+	/**
+	 * Last stop before a row leaves the REST API: redact capability-gated
+	 * fields, then hand rows hydrated under this one (the `recursive` query
+	 * arg) to their own model's boundary. A model returns null to withhold a
+	 * row — the permission callback decides who may call a route, this
+	 * decides which rows they may receive.
+	 *
+	 * @param array                $item
+	 * @param int                  $recursive
+	 * @param WP_REST_Request|null $request
+	 * @return array|null
+	 */
+	public function prepare_item_for_api_response( $item, $recursive=0, $request = null ) {
+		$item = $this->redact_capability_gated_fields( $item );
+
+		foreach ( $this->has_many() as $key => $relationship ) {
+			$model = self::boundary_model( $relationship );
+			if ( $model && ! empty( $item[ $key ] ) ) {
+				$item[ $key ] = $model->prepare_collection_for_api_response( $item[ $key ], 0, $request );
+			}
+		}
+
+		foreach ( $this->belongs_to() as $key => $relationship ) {
+			$model = self::boundary_model( $relationship );
+			if ( $model && ! empty( $item[ $key ] ) ) {
+				$related      = $model->prepare_item_for_api_response( $item[ $key ], 0, $request );
+				$item[ $key ] = ( null === $related ) ? array() : $related;
+			}
+		}
+
+		return $item;
+	}
+
+	/**
+	 * Drops every field whose schema `required_capability` the current user
+	 * lacks. A response built outside prepare_item_for_api_response() runs
+	 * this too, so the field gate has no bypass. Anything but an array (a
+	 * WP_Error) passes through.
+	 *
+	 * @param mixed $item
+	 * @return mixed
+	 */
+	protected function redact_capability_gated_fields( $item ) {
+		if ( ! is_array( $item ) ) {
+			return $item;
+		}
+
 		$keys_to_redact = array();
 		foreach ($item as $key => $value) {
 			if ( empty( $this->schema[$key]['required_capability'] ) ) {
@@ -189,14 +239,25 @@ abstract class TD_API_Model extends TD_Model {
 			$keys_to_redact[$key] = $key;
 		}
 
-		$item = array_diff_key( $item, $keys_to_redact );
-		return $item;
+		return array_diff_key( $item, $keys_to_redact );
 	}
 
-	public function prepare_collection_for_api_response( $items, $recursive=0 ) {
+	/**
+	 * The related model when it can run the boundary. A class-name string
+	 * (WP_User_Model) or an SSA_Missing stub on a lower edition cannot.
+	 */
+	private static function boundary_model( $relationship ) {
+		return ( isset( $relationship['model'] ) && $relationship['model'] instanceof TD_API_Model ) ? $relationship['model'] : null;
+	}
+
+	public function prepare_collection_for_api_response( $items, $recursive=0, $request = null ) {
 		$prepared_items = array();
-		foreach ($items as $key => $item) {
-			$prepared_items[$key] = $this->prepare_item_for_api_response( $item );
+		foreach ($items as $item) {
+			$prepared = $this->prepare_item_for_api_response( $item, 0, $request );
+			if ( null === $prepared ) {
+				continue;
+			}
+			$prepared_items[] = $prepared;
 		}
 
 		return $prepared_items;
@@ -218,22 +279,18 @@ abstract class TD_API_Model extends TD_Model {
 				'error' => 'Not created',
 				'data' => array(),
 			);
-			ssa_debug_log( "Insert Error: Empty insert ID!\n" . print_r( $params, true ) . "\n Insert ID: " . print_r( $insert_id, true ), 5 ); // phpcs:ignore
 		} elseif( is_wp_error( $insert_id ) ) {
 			$response = array(
 				'response_code' => '500',
 				'error' => true,
 				'data' => $insert_id,
 			);
-			ssa_debug_log( "Insert Error: Insert ID is WP_Error!\n" . print_r( $params, true ) . "\n Insert ID: " . print_r( $insert_id, true ), 5 ); // phpcs:ignore
-			ssa_debug_log( ssa_get_stack_trace(), 5 );
 		} elseif( is_array( $insert_id ) && ! empty( $insert_id['error']['code'] ) ) {
 			$response = array(
 				'response_code' => $insert_id['error']['code'],
 				'error' => $insert_id['error']['message'],
 				'data' => $insert_id['error']['data'],
 			);
-			ssa_debug_log( "Insert Error: something wrong happened!\n" . print_r( $params, true ) . "\n Insert ID: " . print_r( $insert_id, true ), 5 ); // phpcs:ignore
 		} else {
 			$response = array(
 				'response_code' => 200,
@@ -368,20 +425,45 @@ abstract class TD_API_Model extends TD_Model {
 		}
 
 		$nonce = $request->get_headers()['x_wp_nonce']['0'];
-		$is_valid = wp_verify_nonce( $nonce, 'wp_rest' );
 
-		if ( $is_valid ) {
-			return $is_valid;
+		return (bool) wp_verify_nonce( $nonce, 'wp_rest' );
+	}
+
+	/**
+	 * Permission gate for routes that are intentionally reachable by anonymous
+	 * booking-page visitors AND enforce their own per-request authorization
+	 * downstream (id_token / appointment_token ownership, mass-assignment
+	 * blocking, field-level redaction). Accepts a session-bound wp_rest nonce
+	 * OR the static public_nonce.
+	 *
+	 * The static public_nonce branch exists so full-page-cached booking pages
+	 * still complete a booking after the embedded X-WP-Nonce has aged past the
+	 * wp_nonce_tick window (the historical reason public_nonce was introduced).
+	 * It is safe ONLY here, because on these routes the static token is not the
+	 * security boundary — the downstream check is. Never wire this gate to an
+	 * admin or otherwise sensitive route; those use nonce_permissions_check.
+	 *
+	 * See project CLAUDE.md ("Permission gates default to strict").
+	 */
+	public static function public_booking_permissions_check( $request ) {
+		if ( class_exists( 'SSA_Rate_Limit' ) ) {
+			$rate_limit = SSA_Rate_Limit::check( $request );
+			if ( is_wp_error( $rate_limit ) ) {
+				return $rate_limit;
+			}
+		}
+
+		if ( self::nonce_permissions_check( $request ) ) {
+			return true;
 		}
 
 		if ( empty( $request->get_headers()['x_public_nonce']['0'] ) ) {
 			return false;
 		}
 
-		$nonce = $request->get_headers()['x_public_nonce']['0'];
-		$is_valid = self::verify_nonce( $nonce, 'wp_rest' );
+		$public_nonce = $request->get_headers()['x_public_nonce']['0'];
 
-		return $is_valid;
+		return (bool) self::verify_nonce( $public_nonce, 'wp_rest' );
 	}
 
 	/**
@@ -473,8 +555,21 @@ abstract class TD_API_Model extends TD_Model {
 		);
 	}
 
+	/**
+	 * Static, site-wide "you came from a booking page" token. This is NOT an
+	 * authentication primitive — every visitor receives the same value, so it
+	 * cannot differentiate authorized from unauthorized callers. The ONLY
+	 * legitimate consumer is public_booking_permissions_check, which is wired
+	 * exclusively to routes safe for any unauthenticated booking-page visitor
+	 * (and which enforce per-request authorization downstream). Never honor it
+	 * from nonce_permissions_check or any other gate. The historical bug
+	 * (#1910, #1925, #1926) was using it as a fallback inside the shared
+	 * nonce_permissions_check, which non-public routes also inherited.
+	 *
+	 * See project CLAUDE.md ("Permission gates default to strict").
+	 */
 	public static function create_nonce( $action = -1, $user_id = false ) {
-		if ( $user_id !== false ) {		
+		if ( $user_id !== false ) {
 			if ( empty( $user_id ) ) {
 				$user_id = get_current_user_id();
 			}
@@ -485,15 +580,12 @@ abstract class TD_API_Model extends TD_Model {
 
 	public static function verify_nonce( $nonce, $action = -1, $user_id = false ) {
 		$nonce = (string) $nonce;
-		
+
 		if ( empty( $nonce ) ) {
 			return false;
 		}
 
 		$expected = self::create_nonce( $action, $user_id );
-
-		$token = wp_get_session_token();
-		$i     = wp_nonce_tick();
 
 		if ( hash_equals( $expected, $nonce ) ) {
 			return 1;

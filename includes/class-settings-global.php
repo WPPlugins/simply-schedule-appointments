@@ -40,7 +40,24 @@ class SSA_Settings_Global extends SSA_Settings_Schema {
 	 * @since  0.0.3
 	 */
 	public function hooks() {
+		// Maybe mark wizard steps as completed
+		add_action( 'ssa/appointment_type/after_insert', array( $this, 'maybe_mark_wizard_step_as_completed' ), 1000, 3 );
 	}
+	
+	/**
+	 * Mark wizard steps as completed
+	 * 
+	 * @param integer $appointment_type_id
+	 */
+	public function maybe_mark_wizard_step_as_completed( $appointment_type_id, $data_after, $data_before = null ) {
+		$settings = $this->plugin->settings->get();
+		if( empty( $settings['global']['wizard_completed'] ) ){
+			$settings['global']['wizard_completed'] = ssa_datetime()->format( 'Y-m-d H:i:s' );
+			$this->update( $settings['global'] );
+		}
+	}
+	
+	
 
 	protected $slug = 'global';
 
@@ -67,6 +84,7 @@ class SSA_Settings_Global extends SSA_Settings_Schema {
 					'name' => 'timezone_string',
 					'default_value' => ( get_option( 'timezone_string', 'UTC' ) ) ? get_option( 'timezone_string', 'UTC' ) : 'UTC',
 					'validate_callback' => array( 'SSA_Validation', 'validate_string' ),
+					'before_save_function' => array( $this, 'maybe_map_timezone' ),
 				),
 
 				'country_code' => array(
@@ -177,11 +195,11 @@ class SSA_Settings_Global extends SSA_Settings_Schema {
 					// 'set_result_path' => 'time_format',
 				),
 				'public_read_access_token' => array(
-					'name' => 'public_read_access_token', 
-					'get_function' => array( 'SSA_Utils', 'site_unique_hash' ),	
+					'name' => 'public_read_access_token',
+					'get_function' => array( 'SSA_Utils', 'get_public_read_access_token' ),
 					'get_input' => 'public_read_access_token',
 					'required_capability' => 'ssa_manage_others_appointments',
-				), 
+				),
 				// 'booking_post_permalink' => array(
 				// 	'name' => 'booking_post_permalink',
 
@@ -210,7 +228,7 @@ class SSA_Settings_Global extends SSA_Settings_Schema {
 
 	public function get_datetimezone() {
 		$timezone_string = $this->get_timezone_string();
-		$datetimezone = new DateTimeZone( $timezone_string );
+		$datetimezone = SSA_Utils::safe_timezone( $timezone_string );
 		return $datetimezone;
 	}
 
@@ -229,5 +247,8 @@ class SSA_Settings_Global extends SSA_Settings_Schema {
 
 		SSA_Utils::moment_to_php_format( $args['time_format'] );
 	}
-
+	
+	public function maybe_map_timezone( $timezone_string ) {
+		return SSA_Utils::get_safe_timezone_string( $timezone_string );
+	}
 }

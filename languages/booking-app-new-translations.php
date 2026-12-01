@@ -1,10 +1,14 @@
-<?php $translations = array (
+<?php
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+// phpcs:disable WordPress.WP.I18n.MissingTranslatorsComment,WordPress.WP.I18n.NoEmptyStrings -- Machine-generated from the app strings.js source; per-string translator context and non-empty guarantees live in the JS source, not this build artifact.
+$translations = array (
   'actions' => 
   array (
     'back' => __( 'Go back', 'simply-schedule-appointments' ),
     'editTimezone' => __( 'Change the timezone.', 'simply-schedule-appointments' ),
     'forward' => __( 'Go forward', 'simply-schedule-appointments' ),
     'saveTimezone' => __( 'Save timezone', 'simply-schedule-appointments' ),
+    'searchCountry' => __( 'Search country...', 'simply-schedule-appointments' ),
   ),
   'general' => 
   array (
@@ -88,6 +92,7 @@
     'past' => __( 'This appointment is in the past. It cannot be edited.', 'simply-schedule-appointments' ),
     'canceled' => __( 'This appointment has been canceled', 'simply-schedule-appointments' ),
     'reschedule' => __( 'Reschedule', 'simply-schedule-appointments' ),
+    'viewAsAdmin' => __( 'View as admin', 'simply-schedule-appointments' ),
     'cancel' => __( 'Cancel Appointment', 'simply-schedule-appointments' ),
     'edit' => __( 'Edit Information', 'simply-schedule-appointments' ),
     'changeTime' => __( 'Change selected time', 'simply-schedule-appointments' ),
@@ -102,7 +107,8 @@
     'textfieldHelpText' => __( 'This note will be visible to your customer and will be sent with any notifications you have set up.', 'simply-schedule-appointments' ),
     'actions' => 
     array (
-      'cancel' => __( 'Cancel', 'simply-schedule-appointments' ),
+      'close' => __( 'Close', 'simply-schedule-appointments' ),
+      'clearAndClose' => __( 'Clear & Close', 'simply-schedule-appointments' ),
       'addNote' => __( 'Add Note', 'simply-schedule-appointments' ),
     ),
     'review' => 
@@ -136,6 +142,7 @@
     'retry' => __( 'Retry', 'simply-schedule-appointments' ),
     'bookingFailed' => __( 'Sorry, we couldn\'t save your appointment', 'simply-schedule-appointments' ),
     'connectionError' => __( 'Connection lost. We\'re having trouble communicating', 'simply-schedule-appointments' ),
+    'noResults' => __( 'No results found', 'simply-schedule-appointments' ),
     'noSlotsOnDate' => __( 'No available appointments for this date.', 'simply-schedule-appointments' ),
   ),
   'day' => 

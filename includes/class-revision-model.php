@@ -50,6 +50,10 @@ class SSA_Revision_Model extends SSA_Db_Model {
 		add_action( 'ssa/appointment/canceled', array( $this, 'insert_revision_canceled_appointment' ), 10, 3 );
 		add_action( 'ssa/appointment/pending', array( $this, 'insert_revision_pending_appointment' ), 10, 3 );
 
+		// Add revision on appointment no show/reverted
+		add_action( 'ssa/appointment/no_show', array( $this, 'insert_revision_no_show_appointment' ), 10, 3 );
+		add_action( 'ssa/appointment/no_show_reverted', array( $this, 'insert_revision_no_show_reverted_appointment' ), 10, 3 );
+
 		// Add revision first assigned to team member 
 		add_action( 'ssa/appointment/after_insert', array( $this, 'maybe_insert_revision_assigned_appointment' ), 1000, 2 );
 
@@ -62,8 +66,8 @@ class SSA_Revision_Model extends SSA_Db_Model {
 		add_action( 'ssa/revisions/cleanup', array( $this, 'cleanup_revisions' ), 10, 0 );
 
 		// Notifications
-		add_action( 'ssa/notification/scheduled', array( $this, 'insert_revision_on_notification_scheduled' ), 10, 9 );
-		add_action( 'ssa/notification/sent', array( $this, 'insert_revision_on_notification_sent' ), 10, 8 );
+		add_action( 'ssa/notification/scheduled', array( $this, 'insert_revision_on_notification_scheduled' ), 10, 10 );
+		add_action( 'ssa/notification/sent', array( $this, 'insert_revision_on_notification_sent' ), 10, 9 );
 
 		//Appointment Types revisions
 		add_action( 'ssa/appointment_type/after_insert', array( $this, 'insert_revision_created_appointment_type' ), 1000, 3 );
@@ -77,6 +81,10 @@ class SSA_Revision_Model extends SSA_Db_Model {
 	 * @return void
 	 */
 	public function schedule_async_actions() {
+		if( ssa_should_skip_async_logic() ) {
+			return;
+		}
+		
 		// below functions wrap the action scheduler methods, make all the needed checks and log any failures
 		if ( false === ssa_has_scheduled_action( 'ssa/revisions/cleanup' ) ) {
 			ssa_schedule_recurring_action( strtotime( 'now' ), DAY_IN_SECONDS, 'ssa/revisions/cleanup' );
@@ -91,7 +99,7 @@ class SSA_Revision_Model extends SSA_Db_Model {
 	public function cleanup_revisions() {
 		$revisions = $this->query(
 			array(
-				'date_created_max' => date( 'Y-m-d H:i:s', strtotime( '-3 months' ) ),
+				'date_created_max' => gmdate( 'Y-m-d H:i:s', strtotime( '-3 months' ) ),
 			)
 		);
 
@@ -105,8 +113,60 @@ class SSA_Revision_Model extends SSA_Db_Model {
 				)
 			);
 			// delete revisions rows
-			$this->bulk_delete( $revisions_ids );
+			$this->bulk_delete(
+				array(
+					'id' => $revisions_ids,
+				) );
 		}
+
+		$this->check_orphaned_revisions_meta();
+	}
+
+	/**
+	 * Check for orphaned revisions meta, that their revision_id doesn't exist and delete them
+	 * TODO: Consider removing this function in the future
+	 *
+	 * @return void
+	 */
+	public function check_orphaned_revisions_meta() {
+		global $wpdb;
+
+		$meta_model = $this->plugin->revision_meta_model;
+		if ( empty( $meta_model ) || $meta_model instanceof SSA_Missing ) {
+			return;
+		}
+		$revision_meta_table = $meta_model->get_table_name();
+		if ( ! is_string( $revision_meta_table ) || '' === $revision_meta_table ) {
+			return;
+		}
+		$revisions_table = $this->get_table_name();
+
+		// Deliberately bounded: a large share of SSA sites run on cheap/shared/low-RAM
+		// hosts, so this daily sweep deletes at most one small batch rather than
+		// draining fast. See CLAUDE.md.
+		$batch = 2000;
+
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table names come from get_table_name() (internal identifiers, truthy-guarded); orphan ids are int-cast and bound with a generated %d list and LIMIT uses %d, all via $wpdb->prepare(). Bounded orphan sweep on a custom table, not cacheable.
+		$orphan_ids = $wpdb->get_col( $wpdb->prepare(
+			"SELECT m.id FROM {$revision_meta_table} m
+			 LEFT JOIN {$revisions_table} r ON r.id = m.revision_id
+			 WHERE r.id IS NULL
+			 LIMIT %d",
+			$batch
+		) );
+
+		if ( empty( $orphan_ids ) ) {
+			return;
+		}
+
+		$orphan_ids   = array_map( 'intval', $orphan_ids );
+		$placeholders = implode( ',', array_fill( 0, count( $orphan_ids ), '%d' ) );
+
+		$wpdb->query( $wpdb->prepare(
+			"DELETE FROM {$revision_meta_table} WHERE id IN ({$placeholders})",
+			$orphan_ids
+		) );
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter
 	}
 
 	public function has_many() {
@@ -364,11 +424,73 @@ class SSA_Revision_Model extends SSA_Db_Model {
 		return false;
 	}
 
+	/**
+	 * The listing follows the appointments visibility rule: a revision carries its
+	 * appointment's stored values, so it belongs to whoever may reach that
+	 * appointment. Scoped here, not in filter_where_conditions(), because the
+	 * internal revision queries (cleanup cron, purge) must keep seeing every row.
+	 *
+	 * @param WP_REST_Request $request Full data about the request.
+	 * @return WP_Error|WP_REST_Response
+	 */
+	public function get_items( $request ) {
+		$scope_sql = $this->get_rest_listing_scope_sql();
+		if ( '' !== $scope_sql ) {
+			$request->set_param( 'append_where_sql', $scope_sql );
+		}
+
+		// Not scoped to one appointment or appointment type: a full listing can exhaust PHP memory on busy sites.
+		if ( empty( $request->get_param( 'appointment_id' ) ) && empty( $request->get_param( 'appointment_type_id' ) ) ) {
+			$number = (int) $request->get_param( 'number' );
+			if ( $number < 1 || $number > 1000 ) {
+				$request->set_param( 'number', 1000 );
+			}
+		}
+
+		return parent::get_items( $request );
+	}
+
+	/**
+	 * The WHERE fragment that narrows the REST listing to the revisions the
+	 * current caller may read. Empty when the caller may read every revision.
+	 *
+	 * @return string
+	 */
+	private function get_rest_listing_scope_sql() {
+		if ( current_user_can( 'ssa_manage_others_appointments' ) || current_user_can( 'ssa_manage_site_settings' ) ) {
+			return '';
+		}
+
+		$allowed = array();
+		if ( current_user_can( 'ssa_manage_appointments' ) ) {
+			// The same two steps the appointment model's own delete() runs to turn
+			// query args into its WHERE clause (customer_id lives in the filter).
+			$appointments = $this->plugin->appointment_model;
+			$visibility   = $appointments->get_current_user_visibility_query_args();
+			$where        = $appointments->filter_where_conditions( $appointments->db_where_conditions( $visibility ), $visibility );
+			$allowed[]    = '`appointment_id` IN (SELECT id FROM ' . $appointments->get_table_name() . ' WHERE 1=1' . $where . ')';
+		}
+		if ( current_user_can( 'ssa_manage_appointment_types' ) ) {
+			$allowed[] = '`appointment_id` = 0';
+		}
+
+		if ( empty( $allowed ) ) {
+			return ' AND 1=0 ';
+		}
+
+		return ' AND (' . implode( ' OR ', $allowed ) . ') ';
+	}
+
 	// TODO IMPORTANT: if each action only has one foreign id populated, 2 or more of the below where conditions will eliminate every result
 	public function filter_where_conditions( $where, $args ) {
 		global $wpdb;
 		if ( ! empty( $args['appointment_id'] ) ) {
-			$where .=  $wpdb->prepare( ' AND appointment_id=%d', sanitize_text_field( $args['appointment_id'] ) );
+			if( is_array( $args['appointment_id'] ) ) {
+				$appointment_ids = implode( ',', array_map('intval', $args['appointment_id'] ) );
+			} else {
+				$appointment_ids = intval( $args['appointment_id'] );
+			}
+			$where .= " AND `appointment_id` IN( $appointment_ids ) ";
 		}
 
 		if ( ! empty( $args['appointment_type_id'] ) ) {
@@ -402,9 +524,6 @@ class SSA_Revision_Model extends SSA_Db_Model {
 		if ( ! empty( $args['sub_context'] ) ) {
 			$where .=  $wpdb->prepare( ' AND sub_context=%s', sanitize_text_field( $args['sub_context'] ) );
 		}
-
-		// Only query where the action_title is set, this will help querying after the revisions table had been updated
-		$where .= " AND `action_title` IS NOT NULL AND `action_title` != ''";
 
 		return $where;
 
@@ -462,7 +581,7 @@ class SSA_Revision_Model extends SSA_Db_Model {
 			);
 
 		if ( ! empty( $event ) ) {
-			$revision_meta['event'] = $event;
+			$revision_meta['event'] = (array) $event;
 		}
 
 		// below: hints for WP.org to pick up phrases for translation
@@ -487,6 +606,18 @@ class SSA_Revision_Model extends SSA_Db_Model {
 			),
 			$revision_meta
 		);
+	}
+
+	// insert revisions opt out notification
+	public function insert_revision_opt_out_notification( $appointment_id, $data_after ) {
+		$params = array(
+			'result'				 => 'success',
+			'action'				 => 'opt_out_notification',
+			'appointment_id' => $appointment_id,
+			'data_after' 		 => $data_after,
+			'data_before'		 => array(),
+		);
+		$this->insert_revision_appointment( $params );
 	}
 
 	public function insert_revision_abandoned_appointment( $appointment_id, $data_after, $data_before = null ) {
@@ -571,7 +702,33 @@ class SSA_Revision_Model extends SSA_Db_Model {
 		$this->insert_revision_appointment( $params );
 	}
 
+	public function insert_revision_no_show_appointment( $appointment_id, $data_after, $meta_data ) {
+		$params = array(
+			'result'				 => 'success',
+			'action'				 => 'no_show',
+			'appointment_id' => $appointment_id,
+			'data_after' 		 => $data_after,
+			'data_before'		 => null
+		);
+		$this->insert_revision_appointment( $params );
+	}
+
+	public function insert_revision_no_show_reverted_appointment( $appointment_id, $data_after, $meta_data ) {
+		$params = array(
+			'result'				 => 'success',
+			'action'				 => 'no_show_reverted',
+			'appointment_id' => $appointment_id,
+			'data_after' 		 => $data_after,
+			'data_before'		 => null
+		);
+		$this->insert_revision_appointment( $params );
+	}
+
 	public function insert_revision_appointment( $params ) {
+
+		if ( empty( $params['action'] || empty( $this->get_action_title( $params['action'] ) ) ) ) {
+			return;
+		}
 
 		// below: hints for WP.org to pick up phrases for translation
 		// __( '{{ user }} changed the appointment status to {{ action }}', 'simply-schedule-appointments' );
@@ -595,6 +752,8 @@ class SSA_Revision_Model extends SSA_Db_Model {
 				'business_previous_start_time' => isset( $params['business_previous_start_time'] ) ? $params['business_previous_start_time'] : null,
 				'business_start_date' => isset( $params['business_start_date'] ) ? $params['business_start_date'] : null,
 				'business_start_time' => isset( $params['business_start_time'] ) ? $params['business_start_time'] : null,
+				'notification_cancelation_reason' => isset( $params['notification_cancelation_reason'] ) ? $params['notification_cancelation_reason'] : null,
+				'notification_title' => isset( $params['notification_title'] ) ? $params['notification_title'] : null,
 			),
 			'context'        => 'booking',
 		);
@@ -610,14 +769,14 @@ class SSA_Revision_Model extends SSA_Db_Model {
 			$params['data_after']['status'] = $params['data_before']['status'];
 		}
 
-		$revision_meta['status']['meta_value'] = $params['data_after']['status'];
-		
+		$revision_meta['status']['meta_value'] = $params['data_after']['status']; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- 'meta_value' is a column in SSA's custom revision_meta table, not a WP_Query meta arg; this builds insert data, no query runs.
+
 		if ( isset( $params['data_before']['status'] ) ) {
 			$revision_meta['status']['meta_value_before'] = $params['data_before']['status'];
 		}
 
 		// append appointment raw data changes
-		$revision_meta['raw_data']['meta_value'] = $params['data_after'];
+		$revision_meta['raw_data']['meta_value'] = $params['data_after']; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- 'meta_value' is a column in SSA's custom revision_meta table, not a WP_Query meta arg; this builds insert data, no query runs.
 		if ( isset( $params['data_before'] ) ) {
 			$revision_meta['raw_data']['meta_value_before'] = $params['data_before'];
 		}
@@ -694,7 +853,7 @@ class SSA_Revision_Model extends SSA_Db_Model {
 		$item = parent::prepare_item_for_response( $item, $recursive );
 
 		if ( $recursive >= 0 ) {
-			$item['action_title'] = __( $item['action_title'], 'simply-schedule-appointments' );
+			$item['action_title'] = __( $item['action_title'], 'simply-schedule-appointments' ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- action_title holds one of a fixed set of English action labels from get_action_title() that are registered for translation in languages/admin-app-translations.php; the wrapper is a real runtime lookup so localized admin revision history stays translated.
 			$item['action_summary_populated'] = $this->popuplate_action_summary_for_response( $item );
 		}
 
@@ -714,12 +873,15 @@ class SSA_Revision_Model extends SSA_Db_Model {
 			'abandoned' => 'Appointment Abandoned',
 			'pending_payment' => 'Appointment\'s Payment Pending',
 			'pending_form' => 'Appointment\'s Form Pending',
+			'no_show' => 'Marked as No Show',
+			'no_show_reverted' => 'No Show Reverted',
 			'assigned' => 'Appointment Assigned',
 			'reassigned' => 'Appointment Reassigned',
 			'notification_scheduled' => 'Notification Scheduled',
 			'notification_with_duration' => 'Notification Scheduled',
 			'reminder' => 'Notification Scheduled',
 			'notification_sent' => 'Notification Sent',
+			'notification_canceled' => 'Notification Canceled',
 			'notification_not_sent' => 'Notification Not Sent',
 			'publish' => 'Appointment Type Created',
 			'delete' => 'Appointment Type Deleted',
@@ -751,6 +913,7 @@ class SSA_Revision_Model extends SSA_Db_Model {
 			'reminder_not_sent'=>'Notification Not Sent',
 			'max_booking_notice_changed' => 'Max Booking Notice Changed',
 			'shared_calendar_event_changed' => 'Shared Calendar Event Changed',
+			'opt_out_notification' => 'Opt Out Notification',
 		);
 
 		// Update the array below whenever needed
@@ -763,8 +926,8 @@ class SSA_Revision_Model extends SSA_Db_Model {
 		}
 
 		// We shouldn't really end up here
-		ssa_debug_log( "Action `$action` does not exist in get_action_title\n", 10 );
-		return 'Unknown Action';
+		ssa_debug_log( "Action `$action` does not exist in get_action_title\n", 5 );
+		return;
 	}
 
 	public function create_item_permissions_check( $request ) {
@@ -824,7 +987,7 @@ class SSA_Revision_Model extends SSA_Db_Model {
 
 	public function popuplate_action_summary_for_response( $item ) {
 		/* translators: If found, between double curly braces {{ Should not be translated }}. Actions: booked, canceled, pending_payment.. */
-		$action_summary = esc_html__( $item['action_summary'], 'simply-schedule-appointments' );
+		$action_summary = esc_html__( $item['action_summary'], 'simply-schedule-appointments' ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- action_summary holds one of a fixed set of summary templates from get_action_summary(); the wrapper is a real runtime translation lookup (and escapes) so localized sites get translated revision summaries before placeholder substitution below.
 		$summary_vars = $item['summary_vars'];
 
 		// Regular expression to match placeholders wrapped inside double curly braces
@@ -839,7 +1002,7 @@ class SSA_Revision_Model extends SSA_Db_Model {
 						if ( isset( $summary_vars[ $placeholder ] ) ) {
 								if ( $placeholder === 'action' ) {
 									// Only allow translations for actions
-									return __( $summary_vars[ $placeholder ], 'simply-schedule-appointments' );
+									return __( $summary_vars[ $placeholder ], 'simply-schedule-appointments' ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- only reached for the 'action' placeholder, whose value is one of the fixed internal action words; the wrapper is a real runtime translation lookup, guarded above to actions only.
 								}
 								if ( $placeholder === 'staff' ) {
 									$staff_ids = $summary_vars[ $placeholder ];
@@ -856,8 +1019,11 @@ class SSA_Revision_Model extends SSA_Db_Model {
 								}
 								return $summary_vars[ $placeholder ];
 						} else {
-								// Placeholder does not correspond to a valid variable name
-								return $matches[0]; // return the original placeholder
+								// Placeholder isn't in summary_vars — true for old revisions written before a
+								// template was extended with a new var (e.g. notification_title on `reminder`).
+								// Returning the literal placeholder would surface "{{ notification_title }}" in
+								// the UI; empty string keeps the surrounding text readable.
+								return '';
 						}
 				}, $action_summary );
 		}
@@ -883,16 +1049,20 @@ class SSA_Revision_Model extends SSA_Db_Model {
 			case 'pending_payment':
 			case 'pending_form':
 				return '{{ user }} changed the appointment status to {{ action }}';
+			case 'no_show':
+				return 'Appointment marked as no show by {{ user }}';
+			case 'no_show_reverted':
+				return 'No show Status reverted by {{ user }}';
 			case 'notification_scheduled':
-				return 'The notification was scheduled to inform the {{ recipient_type }} that an {{ action_noun }} has been {{ action_verb }}.';
+				return 'The "{{ notification_title }}" notification was scheduled to inform the {{ recipient_type }} that an {{ action_noun }} has been {{ action_verb }}.';
 			case 'notification_with_duration':
-				return 'The notification was scheduled to be sent on {{ notification_date }} at {{ notification_time }} to inform the {{ recipient_type }} that an {{ action_noun }} has been {{ action_verb }}.';
+				return 'The "{{ notification_title }}" notification was scheduled to be sent on {{ notification_date }} at {{ notification_time }} to inform the {{ recipient_type }} that an {{ action_noun }} has been {{ action_verb }}.';
 			case 'reminder':
-				return 'The notification was scheduled to be sent on {{ notification_date }} at {{ notification_time }} to remind the {{ recipient_type }} about the appointment.';
+				return 'The "{{ notification_title }}" notification was scheduled to be sent on {{ notification_date }} at {{ notification_time }} to remind the {{ recipient_type }} about the appointment.';
 			case 'notification_sent':
-				return 'The notification was sent by {{ notification_type }} to inform the {{ recipient_type }} that an {{ action_noun }} has been {{ action_verb }}.';
+				return 'The "{{ notification_title }}" notification was sent by {{ notification_type }} to inform the {{ recipient_type }} that an {{ action_noun }} has been {{ action_verb }}.';
 			case 'notification_not_sent':
-				return "The notification by {{ notification_type }},  to inform the {{ recipient_type }} that an {{ action_noun }} has been {{ action_verb }}, could not be sent";
+				return 'The "{{ notification_title }}" notification by {{ notification_type }}, to inform the {{ recipient_type }} that an {{ action_noun }} has been {{ action_verb }}, could not be sent';
 			case 'publish':
 				return 'Appointment Type created by {{ user }}';
 			case 'delete':
@@ -950,9 +1120,13 @@ class SSA_Revision_Model extends SSA_Db_Model {
 			case 'has_max_capacity_changed':
 				return '{{ user }} switched the maximum capacity option ';
 			case 'reminder_sent':
-				return 'The notification was sent to remind the {{ recipient_type }} about the appointment';
+				return 'The "{{ notification_title }}" notification was sent by {{ notification_type }} to remind the {{ recipient_type }} about the appointment';
 			case 'reminder_not_sent':
-				return 'The notification by {{ notification_type }} to remind the {{ recipient_type }} about the appointment could not be sent';
+				return 'The "{{ notification_title }}" notification by {{ notification_type }} to remind the {{ recipient_type }} about the appointment could not be sent';
+			case 'opt_out_notification':
+				return 'The user has not opted to receive notifications';
+			case 'notification_canceled':
+				return 'The "{{ notification_title }}" ({{ notification_type }}) notification to the {{ recipient_type }} was canceled for the following reason: {{ notification_cancelation_reason }}';
 			default:
 				return '{{ user }} changed the appointment status to {{ action }}';
 		}
@@ -983,8 +1157,8 @@ class SSA_Revision_Model extends SSA_Db_Model {
 		return $output;
 	}
 
-	public function insert_revision_on_notification_sent( $appointment_id, $response, $action_noun, $action_verb, $recipient_type,$notification_type,$data_after, $data_before) {
-		if ($response === true){
+	public function insert_revision_on_notification_sent( $appointment_id, $response, $action_noun, $action_verb, $recipient_type, $notification_type, $data_after, $data_before, $notification_title = '' ) {
+		if ($response === true || (is_array($response) && !in_array(false, $response))){
 			$res = 'success';
 			if($action_noun == 'appointment_start'){
 				$action = 'reminder_sent';
@@ -1003,21 +1177,50 @@ class SSA_Revision_Model extends SSA_Db_Model {
 	}
 		// Insert revision for notification sent
 		$params = array(
-			'result'            => $res,
-			'action'            => $action,
-			'appointment_id'    => $appointment_id,
-			'data_after'        => $data_after,
-			'data_before'       => $data_before,
-			'action_noun'       => $action_noun,
-			'action_verb'       => $action_verb,
-			'recipient_type'    => $recipient_type,
-			'notification_type' => $notification_type
+			'result'             => $res,
+			'action'             => $action,
+			'appointment_id'     => $appointment_id,
+			'data_after'         => $data_after,
+			'data_before'        => $data_before,
+			'action_noun'        => $action_noun,
+			'action_verb'        => $action_verb,
+			'recipient_type'     => $recipient_type,
+			'notification_type'  => $notification_type,
+			'notification_title' => $notification_title,
 		);
 
 		$this->insert_revision_appointment( $params );
 		}
 
-	public function insert_revision_on_notification_scheduled( $appointment_id, $action_noun, $action_verb, $notification_date, $notification_time, $duration, $recipient_type, $data_after, $data_before) {
+	
+	public function insert_revision_on_notification_canceled( $appointment_id, $data) {
+		$defaults = [
+			'data_after'                      => [],
+			'data_before'                     => [],
+			'recipient_type'                  => '',
+			'notification_type'               => '',
+			'notification_title'              => '',
+			'notification_cancelation_reason' => '',
+		];
+	
+		$data = array_merge($defaults, $data);
+
+		$params = array(
+			'result'            => 'success',
+			'action'            => 'notification_canceled',
+			'appointment_id'    => $appointment_id,
+			'data_after'        => $data['data_after'],
+			'data_before'       => $data['data_before'],
+			'recipient_type'    => $data['recipient_type'],
+			'notification_type' => $data['notification_type'],
+			'notification_title'=> $data['notification_title'],
+			'notification_cancelation_reason'=> $data['notification_cancelation_reason'],
+		);
+
+		$this->insert_revision_appointment( $params );
+	}
+
+	public function insert_revision_on_notification_scheduled( $appointment_id, $action_noun, $action_verb, $notification_date, $notification_time, $duration, $recipient_type, $data_after, $data_before, $notification_title = '' ) {
 		if($duration > 0){
 			if($action_noun == 'appointment_start'){
 				$action = 'reminder';
@@ -1043,6 +1246,7 @@ class SSA_Revision_Model extends SSA_Db_Model {
 			'recipient_type'    => $recipient_type,
 			'notification_date'       => $notification_date,
 			'notification_time'       => $notification_time,
+			'notification_title'      => $notification_title,
 		);
 
 		$this->insert_revision_appointment( $params );
@@ -1050,7 +1254,12 @@ class SSA_Revision_Model extends SSA_Db_Model {
 		}
 
 		public function insert_revision_appointment_type( $params ) {
-						$revision = array(
+
+			if( empty( $params['action'] ) || empty( $this->get_action_title( $params['action'] ) ) ) {
+				return; // This is not a supported action
+			}
+
+			$revision = array(
 				'result'         => $params['result'],
 				'appointment_type_id' => $params['appointment_type_id'],
 				'action'         => $params['action'],
@@ -1075,14 +1284,14 @@ class SSA_Revision_Model extends SSA_Db_Model {
 				$params['data_after']['status'] = $params['data_before']['status'];
 			}
 	
-			$revision_meta['status']['meta_value'] = $params['data_after']['status'];
-			
+			$revision_meta['status']['meta_value'] = $params['data_after']['status']; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- 'meta_value' is a column in SSA's custom revision_meta table, not a WP_Query meta arg; this builds insert data, no query runs.
+
 			if ( isset( $params['data_before']['status'] ) ) {
 				$revision_meta['status']['meta_value_before'] = $params['data_before']['status'];
 			}
-	
+
 			// append appointment raw data changes
-			$revision_meta['raw_data']['meta_value'] = $params['data_after'];
+			$revision_meta['raw_data']['meta_value'] = $params['data_after']; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- 'meta_value' is a column in SSA's custom revision_meta table, not a WP_Query meta arg; this builds insert data, no query runs.
 			if ( isset( $params['data_before'] ) ) {
 				$revision_meta['raw_data']['meta_value_before'] = $params['data_before'];
 			}
@@ -1092,6 +1301,15 @@ class SSA_Revision_Model extends SSA_Db_Model {
 		}
 
 	public function insert_revision_created_appointment_type( $appointment_type_id, $data_after, $data_before = null) {
+
+		if( gettype($data_after) !== 'array' ){
+			$data_after = array();
+		}
+
+		if( gettype($data_before) !== 'array' ){
+			$data_before = array();
+		}
+
 		$data_after['status'] = 'publish';
 		$params = array(
 			'result'			  => 'success',
@@ -1106,6 +1324,15 @@ class SSA_Revision_Model extends SSA_Db_Model {
 	}
 	
 	public function insert_revision_deleted_appointment_type( $appointment_type_id, $data_after, $data_before) {
+
+		if( gettype($data_after) !== 'array' ){
+			$data_after = array();
+		}
+
+		if( gettype($data_before) !== 'array' ){
+			$data_before = array();
+		}
+
 		$data_after['status'] = 'delete';
 		$params = array(
 			'result'		      => 'success',
@@ -1126,6 +1353,11 @@ class SSA_Revision_Model extends SSA_Db_Model {
 		}
 		$changed_fields = $this->get_appt_type_changed_fields($data_after,$data_before);
 		foreach($changed_fields as $changed_field){
+
+			if ( empty( $data_after[ $changed_field ] ) || empty( $data_before[ $changed_field ] ) ) {
+				continue;
+			}
+
 			$old_field = $data_before[$changed_field];
 			$new_field = $data_after[$changed_field];
 			if($changed_field !== 'capacity' && $changed_field !== 'max_event_count'){
@@ -1138,13 +1370,13 @@ class SSA_Revision_Model extends SSA_Db_Model {
 			}
 			
 			$params = array(
-				'result'		      => 'success',
-				'action'			  => $changed_field.'_changed',
+				'result'          => 'success',
+				'action'          => $changed_field.'_changed',
 				'appointment_type_id' => $appointment_type_id,
-				'old_field' 		  => $old_field ,
-				'new_field'		 	  => $new_field,
-				'data_after'		  => $data_after,
-				'data_before'		  => $data_before
+				'old_field'       => $old_field ,
+				'new_field'       => $new_field,
+				'data_after'      => $data_after,
+				'data_before'     => $data_before
 			);
 			$this->insert_revision_appointment_type( $params );
 		}

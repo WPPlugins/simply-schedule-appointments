@@ -34,8 +34,15 @@ class SSA_Twig_Extension extends Twig\Extension\AbstractExtension {
 			// should it be handled here in the date filter? or in a different filter?
 			ssa()->translation->set_programmatic_locale( $locale );
 		}
-
-		$formatted_date = twig_date_converter( $env, $date, $timezone )->format($format);
+		
+		// attempt to keep the syntax compatible with older versions of twig - may be loaded by other plugins
+		if ( version_compare( \Twig\Environment::VERSION, '3.9', '<' ) ) {
+			$formatted_date = twig_date_converter( $env, $date, $timezone )->format($format);
+		} else {
+			$formatted_date = $env->getExtension( \Twig\Extension\CoreExtension::class )->convertDate($date, $timezone)->format($format);
+		}
+		
+		
 		$formatted_date = SSA_Utils::translate_formatted_date( $formatted_date );
 
 		if(! empty( $locale ) ) {
@@ -78,7 +85,7 @@ class SSA_Twig_Extension extends Twig\Extension\AbstractExtension {
 			ssa()->translation->set_programmatic_locale( $locale );
 		}
 		
-		$translated_string = __( $string, 'simply-schedule-appointments' );
+		$translated_string = __( $string, 'simply-schedule-appointments' ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- Twig |internationalize filter: intentionally performs a runtime gettext lookup of a caller-supplied string against the appointment's customer locale set above; the dynamic arg is the whole purpose of the filter, not a no-op.
 		
 		if(! empty( $locale ) ) {
 			ssa()->translation->set_programmatic_locale( null );

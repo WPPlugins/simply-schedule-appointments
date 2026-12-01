@@ -71,13 +71,6 @@ class SSA_Support {
 			'param_default_value' => '1'
 		),
 		array(
-			'callback' => 'reset_settings',
-			'title' => 'Reset SSA settings',
-			'details' => 'Pass 1 as a parameter to delete all SSA setings from the database.',
-			'param' => 'ssa-reset-settings',
-			'param_default_value' => '1'
-		),
-		array(
 			'callback' => 'ssa_factory_reset',
 			'title' => 'Factory reset SSA',
 			'details' => 'Pass 1 as a parameter to delete all SSA settings from the database and truncate all SSA database tables.',
@@ -161,6 +154,20 @@ class SSA_Support {
 			'param' => 'ssa-cleanup-excluded-calendars',
 			'param_default_value' => '1'
 		),
+		array(
+			'callback' => 'ssa_remove_all_appointments',
+			'title' => 'Removes all appointments and their associated data',
+			'details' => 'Will totally remove all appointments and their associated data from the database. This cannot be undone!',
+			'param' => 'ssa-remove-all-appointments',
+			'param_default_value' => '1'
+		),
+		array(
+			'callback' => 'ssa_detach_orphaned_payments',
+			'title' => 'Detach orphaned payments',
+			'details' => 'Pass 1 as a parameter to detach payment records pointing at appointments that no longer exist. Pass a date (YYYY-MM-DD) instead to also detach payment records created before that date whose appointment was created on or after it — use the date the site was reinstalled. Payment rows are never deleted, only unlinked, and totals for affected appointments are recalculated.',
+			'param' => 'ssa-detach-orphaned-payments',
+			'param_default_value' => '1'
+		),
 	);
 	/**
 	 * Constructor.
@@ -184,7 +191,7 @@ class SSA_Support {
 			if ( ! method_exists( $this, $secret_url['callback'] ) ) {
 				// if method does not exist on this class
 				// throw an exception here to catch the problems in the CI/CD pipeline
-				throw new Exception( 'Method does not exist on this class: ' . $secret_url['callback'] );
+				throw new Exception( 'Method does not exist on this class: ' . esc_html( $secret_url['callback'] ) );
 			}
 			add_action( 'admin_init', array( $this, $secret_url['callback'] ) );
 		}
@@ -198,7 +205,7 @@ class SSA_Support {
 	 */
 	public function render_secret_support_page() {
 		
-		if ( empty( $_GET['ssa-support-admin'] ) || $_GET['ssa-support-admin'] !== '1') {
+		if ( empty( $_GET['ssa-support-admin'] ) || $_GET['ssa-support-admin'] !== '1') { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only support-page render gated by current_user_can( 'ssa_manage_site_settings' ); no state change.
 			return;
 		}
 		
@@ -260,7 +267,7 @@ class SSA_Support {
 				}
 			</style>
 			<div>
-				<h1 class="danger"><?php echo home_url()?></h1>
+				<h1 class="danger"><?php echo esc_url( home_url() ); ?></h1>
 				<h2>You are on the SSA secret support page</h2>
 				<p>This is available to site administrators only, and should only be used for debugging and support purposes.</p>
 			</div>
@@ -271,7 +278,7 @@ class SSA_Support {
 					foreach( $this->secret_urls as $secret_url ) {
 						$nonce = wp_create_nonce( $secret_url['param'] );
 						$link = admin_url() . '?ssa_nonce=' . $nonce . '&' . $secret_url['param'] . '=' . $secret_url['param_default_value'];
-						echo $this->generateSupportUrl($secret_url, $link);
+						echo $this->generateSupportUrl($secret_url, $link); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML assembled from hardcoded $this->secret_urls entries and $link built from admin_url() + wp_create_nonce() + hardcoded params; no request/user input.
 					}
 				?>
 			</div>
@@ -296,7 +303,187 @@ class SSA_Support {
 	}
 	
 	/**
+	 * Remove all appointments and their associated data. Keeping SSA settings and appointment types intact.
 	 * 
+	 * @return void
+	 */
+	public function ssa_remove_all_appointments () {
+		if ( empty( $_GET['ssa-remove-all-appointments'] ) ) {
+			return;
+		}
+		
+		if (!current_user_can('ssa_manage_site_settings')) {
+			return;
+		}
+		
+		if ( ! isset( $_GET['ssa_nonce'] ) || wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['ssa_nonce'] ) ), 'ssa-remove-all-appointments' ) === false ) {
+			return;
+		}
+		
+		$appointments_to_delete = $this->plugin->appointment_model->query( array(
+			'number' => -1,
+		) );
+		
+		$appointments_to_delete_ids = wp_list_pluck( $appointments_to_delete, 'id' );
+		
+		$revisions_to_delete = $this->plugin->revision_model->query( array(
+			'number' => -1,
+			'appointment_id' => $appointments_to_delete_ids,
+		) );
+		
+		$revisions_to_delete_ids = wp_list_pluck( $revisions_to_delete, 'id' );
+		
+		$revision_meta_to_delete = $this->plugin->revision_meta_model->query( array(
+			'number' => -1,
+			'revision_id' => $revisions_to_delete_ids,
+		) );
+		
+		// remove all appointment async actions
+		$this->plugin->async_action_model->bulk_delete( array(
+			'number' => -1,
+			'object_type' => 'appointment',
+		) );
+		
+		$this->plugin->revision_meta_model->bulk_delete( wp_list_pluck( $revision_meta_to_delete, 'id' ) );
+		$this->plugin->revision_model->bulk_delete( wp_list_pluck( $revisions_to_delete, 'id' ) );
+		$this->plugin->resource_appointment_model->truncate();
+		$this->plugin->payment_model->truncate();
+		$this->plugin->appointment_meta_model->truncate();
+		$this->plugin->appointment_model->truncate();
+	}
+
+	/**
+	 * Detach payment records from appointments they cannot belong to. Payment rows
+	 * are never deleted, only unlinked (appointment_id set to 0), and the stored
+	 * payment_received total of every still-existing affected appointment is
+	 * recalculated.
+	 *
+	 * Pass 1 to detach payments whose appointment no longer exists. Pass a
+	 * YYYY-MM-DD date instead to also detach payments created before that date
+	 * whose appointment was created on or after it — the signature of a reused
+	 * appointment id after a reinstall, where an old payment row inflates a new
+	 * appointment's payment_received. Legitimate pre-cutoff appointment/payment
+	 * pairs are left alone.
+	 *
+	 * @return void
+	 */
+	public function ssa_detach_orphaned_payments() {
+		if ( empty( $_GET['ssa-detach-orphaned-payments'] ) ) {
+			return;
+		}
+
+		if ( ! current_user_can( 'ssa_manage_site_settings' ) ) {
+			return;
+		}
+
+		if ( ! isset( $_GET['ssa_nonce'] ) || wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['ssa_nonce'] ) ), 'ssa-detach-orphaned-payments' ) === false ) {
+			return;
+		}
+
+		// Payment files are stripped from the Basic and Plus builds; the container
+		// hands back a truthy SSA_Missing stub there, so empty() alone can't detect it.
+		if ( empty( $this->plugin->payment_model ) || $this->plugin->payment_model instanceof SSA_Missing
+			|| empty( $this->plugin->payments ) || $this->plugin->payments instanceof SSA_Missing ) {
+			wp_die( 'Payments are not available on this edition.', 'SSA Support', array( 'response' => 200 ) );
+		}
+
+		$param  = sanitize_text_field( wp_unslash( $_GET['ssa-detach-orphaned-payments'] ) );
+		$cutoff = null;
+		if ( '1' !== $param ) {
+			$date = DateTime::createFromFormat( 'Y-m-d', $param );
+			if ( false === $date || $date->format( 'Y-m-d' ) !== $param ) {
+				wp_die( 'Invalid parameter: pass 1, or a cutoff date in YYYY-MM-DD format.', 'SSA Support', array( 'response' => 200 ) );
+			}
+			$cutoff = $param . ' 00:00:00';
+		}
+
+		global $wpdb;
+		$payments_table     = $this->plugin->payment_model->get_table_name();
+		$appointments_table = $this->plugin->appointment_model->get_table_name();
+
+		$where         = 'p.appointment_id > 0 AND a.id IS NULL';
+		$prepare_args  = array();
+		if ( null !== $cutoff ) {
+			$where        = 'p.appointment_id > 0 AND ( a.id IS NULL OR ( p.date_created < %s AND a.date_created >= %s ) )';
+			$prepare_args = array( $cutoff, $cutoff );
+		}
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, PluginCheck.Security.DirectDB.UnescapedDBParameter -- One-shot support tool gated by capability + nonce. Table names come from get_table_name() (internal identifiers), $where is assembled from hardcoded fragments, and every value ($cutoff dates, int-cast ids in generated %d lists) is bound via $wpdb->prepare(). NotPrepared is included because the count and select statements are assembled into a variable and only routed through $wpdb->prepare() when the cutoff form supplies bound values; the sniff cannot follow the string across that assignment, so it flags both the prepare() call and the get_var()/get_results() call. Cross-table read + batched update on custom plugin tables; nothing cacheable.
+		$count_sql = "SELECT COUNT(*) FROM {$payments_table} p LEFT JOIN {$appointments_table} a ON a.id = p.appointment_id WHERE {$where}";
+		if ( $prepare_args ) {
+			$count_sql = $wpdb->prepare( $count_sql, $prepare_args );
+		}
+		$total_matching = (int) $wpdb->get_var( $count_sql );
+
+		if ( 0 === $total_matching ) {
+			wp_die( 'No detachable payment records found — nothing to do.', 'SSA Support', array( 'response' => 200 ) );
+		}
+
+		// Bounded batch per click so weak/shared hosts never load a huge result
+		// set or hold long locks; the summary says when another pass is needed.
+		$batch_limit = 2000;
+		$select_sql  = "SELECT p.id, p.appointment_id, a.id AS existing_appointment_id FROM {$payments_table} p LEFT JOIN {$appointments_table} a ON a.id = p.appointment_id WHERE {$where} ORDER BY p.id ASC LIMIT {$batch_limit}";
+		if ( $prepare_args ) {
+			$select_sql = $wpdb->prepare( $select_sql, $prepare_args );
+		}
+		$rows = $wpdb->get_results( $select_sql, ARRAY_A );
+
+		$payment_ids            = array();
+		$detached_map           = array();
+		$recalc_appointment_ids = array();
+		foreach ( $rows as $row ) {
+			$payment_ids[]                         = (int) $row['id'];
+			$detached_map[ (int) $row['id'] ]      = (int) $row['appointment_id'];
+			if ( ! empty( $row['existing_appointment_id'] ) ) {
+				$recalc_appointment_ids[ (int) $row['existing_appointment_id'] ] = true;
+			}
+		}
+		$recalc_appointment_ids = array_keys( $recalc_appointment_ids );
+
+		$now = gmdate( 'Y-m-d H:i:s' );
+		foreach ( array_chunk( $payment_ids, 500 ) as $chunk ) {
+			$placeholders = implode( ',', array_fill( 0, count( $chunk ), '%d' ) );
+			$updated      = $wpdb->query( $wpdb->prepare(
+				"UPDATE {$payments_table} SET appointment_id = 0, date_modified = %s WHERE id IN ({$placeholders})",
+				array_merge( array( $now ), $chunk )
+			) );
+			if ( false === $updated ) {
+				wp_die( 'Something went wrong while detaching payments. Please try again.', 'SSA Support', array( 'response' => 200 ) );
+			}
+		}
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, PluginCheck.Security.DirectDB.UnescapedDBParameter
+
+		// One compact audit line so the old links are recoverable from the debug log.
+		ssa_debug_log( 'Detached payments (payment_id => old appointment_id): ' . wp_json_encode( $detached_map ), 10 );
+
+		// Same write path the normal payment flow uses, so revisions and hooks
+		// behave exactly as they do when a payment updates an appointment.
+		foreach ( $recalc_appointment_ids as $appointment_id ) {
+			$payment_received = $this->plugin->payments->calculate_payments_received_for_appointment( $appointment_id );
+			$this->plugin->appointment_model->update( $appointment_id, array( 'payment_received' => $payment_received ) );
+		}
+
+		$summary = 'Detached ' . count( $payment_ids ) . ' payment record(s) out of ' . $total_matching . ' matching. Recalculated payment totals for ' . count( $recalc_appointment_ids ) . ' appointment(s). No payment rows were deleted.';
+		if ( $total_matching > count( $payment_ids ) ) {
+			$summary .= ' More records remain — run this link again to continue.';
+		}
+		$details_lines = array();
+		foreach ( array_slice( $detached_map, 0, 100, true ) as $payment_id => $old_appointment_id ) {
+			$details_lines[] = 'payment #' . $payment_id . ' (was appointment #' . $old_appointment_id . ')';
+		}
+		if ( count( $detached_map ) > 100 ) {
+			$details_lines[] = '… and ' . ( count( $detached_map ) - 100 ) . ' more (full list in the debug log)';
+		}
+
+		wp_die(
+			esc_html( $summary ) . '<br><br>' . esc_html( implode( ', ', $details_lines ) ),
+			'SSA Support',
+			array( 'response' => 200 )
+		);
+	}
+	
+	/**
+	 * Removes GCAL excluded calendars that the user removed their subscription to. Both from the main calendar and staff profiles.
 	 * 
 	 */
 	public function ssa_cleanup_excluded_calendars () {
@@ -308,7 +495,7 @@ class SSA_Support {
 			return;
 		}
 		
-		if ( wp_verify_nonce( $_GET['ssa_nonce'], 'ssa-cleanup-excluded-calendars' ) === false ) {
+		if ( ! isset( $_GET['ssa_nonce'] ) || wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['ssa_nonce'] ) ), 'ssa-cleanup-excluded-calendars' ) === false ) {
 			return;
 		}
 		
@@ -318,7 +505,7 @@ class SSA_Support {
 		$this->plugin->staff_model->cleanup_staff_excluded_calendars();
 
 		
-		wp_redirect( remove_query_arg( 'ssa-cleanup-excluded-calendars' ) );
+		wp_safe_redirect( remove_query_arg( 'ssa-cleanup-excluded-calendars' ) );
 		exit;
 	}
 	 
@@ -336,15 +523,15 @@ class SSA_Support {
 			return;
 		}
 		
-		if ( wp_verify_nonce( $_GET['ssa_nonce'], 'ssa-set-debug-level' ) === false ) {
+		if ( ! isset( $_GET['ssa_nonce'] ) || wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['ssa_nonce'] ) ), 'ssa-set-debug-level' ) === false ) {
 			return;
 		}
 		
-		$debug_level = (int) sanitize_text_field( $_GET['ssa-set-debug-level'] );
+		$debug_level = (int) sanitize_text_field( wp_unslash( $_GET['ssa-set-debug-level'] ) );
 		
 		update_option( 'ssa_debug_level', $debug_level );
 		
-		wp_redirect( remove_query_arg( 'ssa-set-debug-level' ) );
+		wp_safe_redirect( remove_query_arg( 'ssa-set-debug-level' ) );
 		exit;
 	}
 	
@@ -357,14 +544,14 @@ class SSA_Support {
 			return;
 		}
 		
-		if ( wp_verify_nonce( $_GET['ssa_nonce'], 'ssa-set-license' ) === false ) {
+		if ( ! isset( $_GET['ssa_nonce'] ) || wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['ssa_nonce'] ) ), 'ssa-set-license' ) === false ) {
 			return;
 		}
 
-		$license_key = sanitize_text_field( $_GET['ssa-set-license'] );
+		$license_key = sanitize_text_field( wp_unslash( $_GET['ssa-set-license'] ) );
 		$this->plugin->license->activate( $license_key );
 
-		wp_redirect( remove_query_arg( 'ssa-set-license' ) );
+		wp_safe_redirect( remove_query_arg( 'ssa-set-license' ) );
 		exit;
 	}
 
@@ -377,13 +564,13 @@ class SSA_Support {
 			return;
 		}
 		
-		if ( wp_verify_nonce( $_GET['ssa_nonce'], 'ssa-populate-cache' ) === false ) {
+		if ( ! isset( $_GET['ssa_nonce'] ) || wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['ssa_nonce'] ) ), 'ssa-populate-cache' ) === false ) {
 			return;
 		}
 
 		$this->plugin->availability_cache->populate_cache();
 
-		wp_redirect( remove_query_arg( 'ssa-populate-cache' ) );
+		wp_safe_redirect( remove_query_arg( 'ssa-populate-cache' ) );
 		exit;
 	}
 
@@ -396,7 +583,7 @@ class SSA_Support {
 			return;
 		}
 		
-		if ( wp_verify_nonce( $_GET['ssa_nonce'], 'ssa-clear-google-cache' ) === false ) {
+		if ( ! isset( $_GET['ssa_nonce'] ) || wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['ssa_nonce'] ) ), 'ssa-clear-google-cache' ) === false ) {
 			return;
 		}
 
@@ -405,7 +592,7 @@ class SSA_Support {
 		) );
 		$this->plugin->google_calendar->increment_google_cache_version();
 
-		wp_redirect( remove_query_arg( 'ssa-clear-google-cache' ) );
+		wp_safe_redirect( remove_query_arg( 'ssa-clear-google-cache' ) );
 		exit;
 	}
 
@@ -418,11 +605,11 @@ class SSA_Support {
 			return;
 		}
 		
-		if ( wp_verify_nonce( $_GET['ssa_nonce'], 'ssa-set-google-query-limit' ) === false ) {
+		if ( ! isset( $_GET['ssa_nonce'] ) || wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['ssa_nonce'] ) ), 'ssa-set-google-query-limit' ) === false ) {
 			return;
 		}
 
-		$set_google_query_limit = (int)esc_attr( $_GET['ssa-set-google-query-limit'] );
+		$set_google_query_limit = (int) sanitize_text_field( wp_unslash( $_GET['ssa-set-google-query-limit'] ) );
 		if ( empty( $set_google_query_limit ) ) {
 			return;
 		}
@@ -433,7 +620,7 @@ class SSA_Support {
 
 		$this->plugin->google_calendar->increment_google_cache_version();
 
-		wp_redirect( remove_query_arg( 'ssa-set-google-query-limit' ) );
+		wp_safe_redirect( remove_query_arg( 'ssa-set-google-query-limit' ) );
 		exit;
 	}
 
@@ -446,7 +633,7 @@ class SSA_Support {
 			return;
 		}
 
-		if ( wp_verify_nonce( $_GET['ssa_nonce'], 'ssa-set-display-capacity-available' ) === false ) {
+		if ( ! isset( $_GET['ssa_nonce'] ) || wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['ssa_nonce'] ) ), 'ssa-set-display-capacity-available' ) === false ) {
 			return;
 		}
 		// if ( ! is_user_logged_in() ) {
@@ -458,7 +645,7 @@ class SSA_Support {
 		$this->plugin->developer_settings->update( $developer_settings );
 		$this->plugin->availability_cache_invalidation->increment_cache_version();
 
-		wp_redirect( remove_query_arg( 'ssa-set-display-capacity-available' ) );
+		wp_safe_redirect( remove_query_arg( 'ssa-set-display-capacity-available' ) );
 		exit;
 	}
 
@@ -471,7 +658,7 @@ class SSA_Support {
 			return;
 		}
 		
-		if ( wp_verify_nonce( $_GET['ssa_nonce'], 'ssa-clear-all-cache' ) === false ) {
+		if ( ! isset( $_GET['ssa_nonce'] ) || wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['ssa_nonce'] ) ), 'ssa-clear-all-cache' ) === false ) {
 			return;
 		}
 
@@ -481,7 +668,7 @@ class SSA_Support {
 		$this->plugin->google_calendar->increment_google_cache_version();
 		$this->plugin->availability_cache_invalidation->increment_cache_version();
 
-		wp_redirect( remove_query_arg( 'ssa-clear-all-cache' ) );
+		wp_safe_redirect( remove_query_arg( 'ssa-clear-all-cache' ) );
 		exit;
 	}
 
@@ -494,7 +681,7 @@ class SSA_Support {
 			return;
 		}
 		
-		if ( wp_verify_nonce( $_GET['ssa_nonce'], 'ssa-fix-appointment-durations' ) === false ) {
+		if ( ! isset( $_GET['ssa_nonce'] ) || wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['ssa_nonce'] ) ), 'ssa-fix-appointment-durations' ) === false ) {
 			return;
 		}
 
@@ -513,14 +700,15 @@ class SSA_Support {
 
 			$end_date = $start_date->add( new DateInterval( 'PT' .$duration. 'M' ) );
 			if ( $end_date->format( 'Y-m-d H:i:s' ) != $appointment['end_date'] ) {
-				echo '<pre>'.print_r($appointment, true).'</pre>'; // phpcs:ignore
+				// htmlspecialchars() over esc_html(): esc_html() returns '' on invalid UTF-8 and would blank the dump.
+				echo '<pre>' . htmlspecialchars( print_r( $appointment, true ), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8' ) . '</pre>'; // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_print_r, Generic.PHP.ForbiddenFunctions.Found, WordPress.Security.EscapeOutput.OutputNotEscaped -- Support-page diagnostic for ssa_manage_site_settings holders, escaped by htmlspecialchars().
 				$appointment['end_date'] = $end_date->format( 'Y-m-d H:i:s' );
 
 				$this->plugin->appointment_model->update( $appointment['id'], $appointment );
 			}
 		}
 
-		wp_redirect( $this->plugin->wp_admin->url(), $status = 302);
+		wp_safe_redirect( $this->plugin->wp_admin->url(), $status = 302);
 		exit;
 	}
 
@@ -533,13 +721,13 @@ class SSA_Support {
 			return;
 		}
 
-		if ( wp_verify_nonce( $_GET['ssa_nonce'], 'ssa-purge-abandoned-appointments' ) === false ) {
+		if ( ! isset( $_GET['ssa_nonce'] ) || wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['ssa_nonce'] ) ), 'ssa-purge-abandoned-appointments' ) === false ) {
 			return;
 		}
 		
 		$this->plugin->appointment_model->delete_abandoned();
 
-		wp_redirect( $this->plugin->wp_admin->url(), $status = 302);
+		wp_safe_redirect( $this->plugin->wp_admin->url(), $status = 302);
 		exit;
 	}
 
@@ -552,14 +740,14 @@ class SSA_Support {
 			return;
 		}
 
-		if ( wp_verify_nonce( $_GET['ssa_nonce'], 'ssa-fix-db-availability-schema' ) === false ) {
+		if ( ! isset( $_GET['ssa_nonce'] ) || wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['ssa_nonce'] ) ), 'ssa-fix-db-availability-schema' ) === false ) {
 			return;
 		}
 
 		$this->plugin->availability_model->drop();
 		$this->plugin->availability_model->create_table();
 
-		wp_redirect( $this->plugin->wp_admin->url(), $status = 302);
+		wp_safe_redirect( $this->plugin->wp_admin->url(), $status = 302);
 		exit;
 	}
 
@@ -572,7 +760,7 @@ class SSA_Support {
 			return;
 		}
 
-		if ( wp_verify_nonce( $_GET['ssa_nonce'], 'ssa-fix-appointment-types' ) === false ) {
+		if ( ! isset( $_GET['ssa_nonce'] ) || wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['ssa_nonce'] ) ), 'ssa-fix-appointment-types' ) === false ) {
 			return;
 		}
 		
@@ -631,7 +819,7 @@ class SSA_Support {
 			);
 		}
 
-		wp_redirect( $this->plugin->wp_admin->url(), $status = 302);
+		wp_safe_redirect( $this->plugin->wp_admin->url(), $status = 302);
 		exit;
 	}
 
@@ -644,13 +832,13 @@ class SSA_Support {
 			return;
 		}
 		
-		if ( wp_verify_nonce( $_GET['ssa_nonce'], 'ssa-fix-missing-appointment-types' ) === false ) {
+		if ( ! isset( $_GET['ssa_nonce'] ) || wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['ssa_nonce'] ) ), 'ssa-fix-missing-appointment-types' ) === false ) {
 			return;
 		}
 
 		$this->plugin->upgrade->maybe_fix_deleted_appointment_types();
 
-		wp_redirect( $this->plugin->wp_admin->url(), $status = 302);
+		wp_safe_redirect( $this->plugin->wp_admin->url(), $status = 302);
 		exit;
 	}
 	public function fix_db_datetime_schema() {
@@ -662,7 +850,7 @@ class SSA_Support {
 			return;
 		}
 		
-		if ( wp_verify_nonce( $_GET['ssa_nonce'], 'ssa-fix-db-datetime-schema' ) === false ) {
+		if ( ! isset( $_GET['ssa_nonce'] ) || wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['ssa_nonce'] ) ), 'ssa-fix-db-datetime-schema' ) === false ) {
 			return;
 		}
 
@@ -708,7 +896,7 @@ class SSA_Support {
 
 		$has_failed = false;
 		foreach ($before_queries as $query) {
-			$result = $wpdb->query( $query );
+			$result = $wpdb->query( $query ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Schema-migration UPDATE built only from internal get_table_name() and SSA_Constants class constants; no user input; write query, not cacheable.
 			if ( false === $result ) {
 				$has_failed = true;
 			}
@@ -718,7 +906,7 @@ class SSA_Support {
 		$this->plugin->appointment_model->create_table();
 
 		foreach ($after_queries as $query) {
-			$result = $wpdb->query( $query );
+			$result = $wpdb->query( $query ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Schema-migration UPDATE built only from internal get_table_name() and SSA_Constants class constants; no user input; write query, not cacheable.
 			if ( false === $result ) {
 				$has_failed = true;
 			}
@@ -726,7 +914,7 @@ class SSA_Support {
 
 		$this->fix_appointment_group_ids( true );
 
-		wp_redirect( $this->plugin->wp_admin->url(), $status = 302);
+		wp_safe_redirect( $this->plugin->wp_admin->url(), $status = 302);
 		exit;
 	}
 
@@ -739,7 +927,7 @@ class SSA_Support {
 			return;
 		}
 		
-		if ( wp_verify_nonce( $_GET['ssa_nonce'], 'ssa-fix-appointment-group-ids' ) === false ) {
+		if ( ! isset( $_GET['ssa_nonce'] ) || wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['ssa_nonce'] ) ), 'ssa-fix-appointment-group-ids' ) === false ) {
 			return;
 		}
 
@@ -795,57 +983,9 @@ class SSA_Support {
 			}
 		}
 
-		wp_redirect( $this->plugin->wp_admin->url(), $status = 302);
+		wp_safe_redirect( $this->plugin->wp_admin->url(), $status = 302);
 		exit;
 	}
-
-	public function reset_settings() {
-		if ( empty( $_GET['ssa-reset-settings'] ) ) {
-			return;
-		}
-
-		if ( ! current_user_can( 'ssa_manage_site_settings' ) ) {
-			return;
-		}
-		
-		if ( wp_verify_nonce( $_GET['ssa_nonce'], 'ssa-reset-settings' ) === false ) {
-			return;
-		}
-		
-		global $wpdb;
-		$table_prefix = $wpdb->prefix;
-
-		$options_to_delete = array(
-			"{$table_prefix}ssa_appointments_db_version",
-			"{$table_prefix}ssa_appointment_meta_db_version",
-			"{$table_prefix}ssa_appointment_types_db_version",
-			"{$table_prefix}ssa_availability_db_version",
-			"{$table_prefix}ssa_async_actions_db_version",
-			"{$table_prefix}ssa_payments_db_version",
-			"ssa_settings_json",
-			"ssa_versions",
-			"{$table_prefix}ssa_resource_appointments_db_version",
-			"{$table_prefix}ssa_resource_group_appointment_types_db_version",
-			"{$table_prefix}ssa_resources_db_version",
-			"{$table_prefix}ssa_resource_groups_db_version",
-			"{$table_prefix}ssa_resource_group_resources_db_version",
-			"{$table_prefix}ssa_appointment_type_labels_db_version",
-			"{$table_prefix}ssa_revisions_db_version",
-			"{$table_prefix}ssa_revision_meta_db_version",
-			"{$table_prefix}ssa_availability_external_db_version",
-			"{$table_prefix}ssa_staff_db_version",
-			"{$table_prefix}ssa_staff_appointments_db_version",
-			"{$table_prefix}ssa_staff_appointment_types_db_version",
-		);
-
-		foreach ($options_to_delete as $option_name) {
-			delete_option( $option_name );
-		}
-
-		wp_redirect( $this->plugin->wp_admin->url(), $status = 302);
-		exit;
-	}
-
 
 	/**
 	 * Deletes all ssa related options from wp_options table and truncate all ssa database tables.
@@ -863,14 +1003,18 @@ class SSA_Support {
 			return;
 		}
 
-		if ( wp_verify_nonce( $_GET['ssa_nonce'], 'ssa-factory-reset' ) === false ) {
+		if ( ! isset( $_GET['ssa_nonce'] ) || wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['ssa_nonce'] ) ), 'ssa-factory-reset' ) === false ) {
 			return;
 		}
 
-		// Finds and delete all rows from the wp_options table that contains "ssa_" in the option_name column.
+		// Deletes every option whose name starts with "ssa_". delete_option() also drops each one from the object cache,
+		// which a raw DELETE skips: with Redis or Memcached the old settings kept being served and the reset did nothing.
 		global $wpdb;
 
-		$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE 'ssa\_%'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$option_names = $wpdb->get_col( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE 'ssa\_%'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		foreach ( $option_names as $option_name ) {
+			delete_option( $option_name );
+		}
 
 		// Truncate all ssa database tables.
 		$this->plugin->appointment_model->truncate();
@@ -891,6 +1035,10 @@ class SSA_Support {
 		$this->plugin->revision_model->truncate();
 		$this->plugin->revision_meta_model->truncate();
 
+		// The cached appointment types and availability are transients the options cleanup above never matches, and
+		// with an object cache they never reach the options table. A new cache version leaves all of them behind.
+		$this->plugin->availability_cache_invalidation->increment_cache_version();
+
 		wp_safe_redirect( $this->plugin->wp_admin->url(), $status = 302 );
 		exit;
 	}
@@ -904,7 +1052,7 @@ class SSA_Support {
 			return;
 		}
 		
-		if ( wp_verify_nonce( $_GET['ssa_nonce'], 'ssa-rebuild-db' ) === false ) {
+		if ( ! isset( $_GET['ssa_nonce'] ) || wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['ssa_nonce'] ) ), 'ssa-rebuild-db' ) === false ) {
 			return;
 		}
 
@@ -927,7 +1075,7 @@ class SSA_Support {
 		$this->plugin->staff_appointment_model->create_table();
 		$this->plugin->staff_appointment_type_model->create_table();
 
-		wp_redirect( $this->plugin->wp_admin->url(), $status = 302);
+		wp_safe_redirect( $this->plugin->wp_admin->url(), $status = 302);
 		exit;
 	}
 
@@ -940,7 +1088,7 @@ class SSA_Support {
 			return;
 		}
 
-		if ( wp_verify_nonce( $_GET['ssa_nonce'], 'ssa-restore-backup' ) === false ) {
+		if ( ! isset( $_GET['ssa_nonce'] ) || wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['ssa_nonce'] ) ), 'ssa-restore-backup' ) === false ) {
 			return;
 		}
 		
@@ -950,10 +1098,16 @@ class SSA_Support {
 		// if something happens, print the errors
 		if( is_wp_error( $restore ) ) {
 			$string = implode("\n", $restore->get_error_messages());
-			wp_die($string);
+			wp_die( esc_html( $string ) );
 		}
 
-		wp_redirect( $this->plugin->wp_admin->url(), $status = 302);
+		$redirect_url = $this->plugin->wp_admin->url();
+
+		if ( 'cleared_quick_connect' === $restore ) {
+			$redirect_url = add_query_arg( 'error', __( 'Google Calendar was disconnected because the import came from a different site. Please reconnect.', 'simply-schedule-appointments' ), $redirect_url );
+		}
+
+		wp_safe_redirect( $redirect_url, 302 );
 		exit;
 	}
 
@@ -973,7 +1127,7 @@ class SSA_Support {
 			return;
 		}
 		
-		if ( wp_verify_nonce( $_GET['ssa_nonce'], 'ssa-resend-booked-notifications' ) === false ) {
+		if ( ! isset( $_GET['ssa_nonce'] ) || wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['ssa_nonce'] ) ), 'ssa-resend-booked-notifications' ) === false ) {
 			return;
 		}
 
@@ -999,7 +1153,7 @@ class SSA_Support {
 				$notifications,
 				function( $notification ) {
 					return (
-						! empty( $notification['active'] ) &&
+						( !isset( $notification['active'] ) || true == $notification['active'] ) &&
 						'appointment_booked' === $notification['trigger'] &&
 						strpos( implode( ';', $notification['sent_to'] ), 'customer_email' ) !== false
 					);

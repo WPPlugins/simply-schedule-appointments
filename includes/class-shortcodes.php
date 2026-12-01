@@ -15,6 +15,48 @@
 class SSA_Shortcodes {
 
 	/**
+	 * Booking shortcodes that render a public booking UI — output any site
+	 * visitor can already reach from an embedded booking page. Safe to render
+	 * for any caller (see SSA_Divi::render_shortcode_is_allowed).
+	 *
+	 * @var string[]
+	 */
+	const PUBLIC_SHORTCODES = array(
+		'ssa_booking',
+		'tec_ssa_booking',
+		'mepr_ssa_booking',
+		'ssa_confirmation',
+	);
+
+	/**
+	 * Shortcodes that can render OTHER people's appointment records. Each returns
+	 * empty / no-access output without ssa_manage_appointments, and the
+	 * render-shortcode route additionally only exposes them to a caller with that
+	 * capability — so a low-privilege caller cannot read the whole booking book
+	 * through the route (WPScan report).
+	 *
+	 * @var string[]
+	 */
+	const SENSITIVE_SHORTCODES = array(
+		'ssa_admin_upcoming_appointments',
+		'ssa_admin',
+	);
+
+	/**
+	 * Shortcodes gated behind a signed-in user: they render the LOGGED-IN user's
+	 * own appointment records, self-scoped by owner and pinned to their own
+	 * customer_id / email (see ssa_upcoming_appointments() / ssa_past_appointments()),
+	 * so they disclose nothing across users. The render-shortcode route offers them
+	 * to any signed-in caller, alongside the public booking shortcodes.
+	 *
+	 * @var string[]
+	 */
+	const USER_GATED_SHORTCODES = array(
+		'ssa_past_appointments',
+		'ssa_upcoming_appointments',
+	);
+
+	/**
 	 * Parent plugin class.
 	 *
 	 * @since 0.0.3
@@ -48,6 +90,7 @@ class SSA_Shortcodes {
 	public function hooks() {
 		add_shortcode( 'ssa_booking', array( $this, 'ssa_booking' ) );
 		add_shortcode( 'tec_ssa_booking', array( $this, 'tec_ssa_booking' ) );
+		add_shortcode( 'mepr_ssa_booking', array( $this, 'mepr_ssa_booking' ) );
 		add_shortcode( 'ssa_past_appointments', array( $this, 'ssa_past_appointments' ) );
 		add_shortcode( 'ssa_upcoming_appointments', array( $this, 'ssa_upcoming_appointments' ) );
 		add_shortcode( 'ssa_admin_upcoming_appointments', array( $this, 'ssa_admin_upcoming_appointments' ) );
@@ -66,6 +109,7 @@ class SSA_Shortcodes {
 		add_action( 'wp_enqueue_scripts', array( $this, 'disable_third_party_styles' ), 9999999 );
 
 		add_action( 'init', array( $this, 'custom_rewrite_basic' ) );
+				add_action('init', array( $this, 'prevent_breakdance_conflict_with_appointment_edit_url' ) );
 		add_action( 'query_vars', array( $this, 'register_query_var' ) );
 		add_filter( 'template_include', array( $this, 'hijack_booking_page_template' ) );
 		add_filter( 'template_include', array( $this, 'hijack_embedded_page' ), 9999999 );
@@ -78,8 +122,22 @@ class SSA_Shortcodes {
 
 	}
 
+	/**
+	 * Withou this, BreakDance would force the appointment edit URL to load the home page.
+	 * 
+	 */
+	public function prevent_breakdance_conflict_with_appointment_edit_url(){
+		if ( empty( $_GET['appointment_action'] ) || 'edit' !== $_GET['appointment_action'] || empty( $_GET['appointment_token'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only render guard for the public appointment-edit link; only removes another plugin's template filter, no state change
+			return;
+		}
+
+		if (has_filter('template_include', 'Breakdance\ActionsFilters\template_include')) {
+			remove_filter('template_include', 'Breakdance\ActionsFilters\template_include', 1000000);
+		}
+	}
+	
 	public function prevent_thrive_themes_conflict_with_appointment_edit_url() {
-		if ( empty( $_GET['appointment_action'] ) || 'edit' !== $_GET['appointment_action'] || empty( $_GET['appointment_token'] ) ) {
+		if ( empty( $_GET['appointment_action'] ) || 'edit' !== $_GET['appointment_action'] || empty( $_GET['appointment_token'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only render guard for the public appointment-edit link; only removes another plugin's template hook, no state change
 			return;
 		}
 
@@ -87,7 +145,7 @@ class SSA_Shortcodes {
 	}
 
 	public function custom_rewrite_basic() {
-		add_rewrite_rule( '^ssa-embed?', 'index.php?ssa_embed=yes', 'top' );
+		add_rewrite_rule( '^ssa-embed/?$', 'index.php?ssa_embed=yes', 'top' );
 	}
 
 	public function register_query_var( $vars ) {
@@ -170,12 +228,12 @@ class SSA_Shortcodes {
 		if ( ! empty( $query_var ) ) {
 			return true;
 		}
-		if ( ! empty( $_GET['ssa_embed'] ) ) {
+		if ( ! empty( $_GET['ssa_embed'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only; only detects the public embed view to pick a template
 			return true;
 		}
 
 		global $wp;
-		if ( ! empty( $wp->matched_rule ) && $wp->matched_rule === '^ssa-embed?' ) {
+		if ( ! empty( $wp->matched_rule ) && $wp->matched_rule === '^ssa-embed/?$' ) {
 			return true;
 		}
 
@@ -191,11 +249,7 @@ class SSA_Shortcodes {
 			return $template;
 		}
 
-		$developer_settings = ssa()->developer_settings->get();
-		if( empty( $developer_settings['old_booking_app'] ) ){
-			return $this->plugin->dir( 'booking-app-new/iframe-inner.php' );}
-		else {
-			return $this->plugin->dir( 'booking-app/iframe-inner.php' );}
+		return $this->plugin->dir( 'booking-app-new/iframe-inner.php' );
 	}
 
 	public function hijack_booking_page_template( $template ) {
@@ -203,7 +257,7 @@ class SSA_Shortcodes {
 			return $template;
 		}
 
-		return $this->plugin->dir( 'booking-app/fullscreen-page.php' );
+		return $this->plugin->dir( 'booking-app-new/fullscreen-page.php' );
 	}
 
 	public function hijack_appointment_edit_page( $template ) {
@@ -228,19 +282,23 @@ class SSA_Shortcodes {
 		}
 
 		add_filter( 'show_admin_bar', '__return_false' );
-		global $ssa_current_appointment_id;
-		$ssa_current_appointment_id = $appointment_id;
-		$developer_settings = ssa()->developer_settings->get();
-        if( empty( $developer_settings['old_booking_app'] ) ){
-            return $this->plugin->dir( 'booking-app-new/page-appointment-edit.php' );
-        }else{
-            return $this->plugin->dir( 'booking-app/page-appointment-edit.php' );
-        }
+		global $ssa_current_appointment_id, $ssa_current_appointment_token;
+		$ssa_current_appointment_id    = $appointment_id;
+		$ssa_current_appointment_token = $provided_hash;
+		return $this->plugin->dir( 'booking-app-new/page-appointment-edit.php' );
 	}
 
 	public function hijack_appointment_edit_url( $template ) {
 		// If Appointment Action is not edit
-		if ( empty( $_GET['appointment_action'] ) || 'edit' !== $_GET['appointment_action'] || empty( $_GET['appointment_token'] ) ) {
+		if ( empty( $_GET['appointment_action'] ) || 'edit' !== $_GET['appointment_action'] || empty( $_GET['appointment_token'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only template_include decision for the token-verified appointment-edit page, no state change
+			return $template;
+		}
+
+		/**
+		 * Prevent hijacking the PAGE if this is a Gravity Forms custom confirmation
+		 * The URL is already hijacked by now
+		 */
+		if( ! empty( $_GET['ssa_gf_custom_confirmation'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only template_include decision on the token-verified appointment-edit page, no state change
 			return $template;
 		}
 
@@ -251,7 +309,14 @@ class SSA_Shortcodes {
 		if ( ! empty ( $edit_appointment_page_id ) && get_queried_object_id() == $edit_appointment_page_id ) {
 			$post = get_post($edit_appointment_page_id);
 			if ($post && has_shortcode( $post->post_content, 'ssa_confirmation' )) {
-				return $template;
+
+				/**
+				 * Allow hijacking the page if the admin is editing as customer from within SSA admin app
+				 * @see admin-app/src/components/Appointment/Appointment.vue
+				 */
+				if ( empty( $_GET['redirect_from'] ) || $_GET['redirect_from'] !== 'ssa_admin' ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only template_include decision on the token-verified appointment-edit page, no state change
+					return $template;
+				}
 			}
 		} else if ( !is_front_page() && ! is_home() ) {
 			return $template;
@@ -259,23 +324,24 @@ class SSA_Shortcodes {
 
 		$this->disable_third_party_scripts = true;
 		$this->disable_third_party_styles  = true;
-		$appointment_token                 = sanitize_text_field( $_GET['appointment_token'] );
+		$appointment_token                 = sanitize_text_field( wp_unslash( $_GET['appointment_token'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only template_include decision on the token-verified appointment-edit page, no state change
 		$provided_hash                     = substr( $appointment_token, 0, 32 );
 		$appointment_id                    = substr( $appointment_token, 32 );
 
 		if ( ! $this->plugin->appointment_model->verify_id_token(  $appointment_id, $provided_hash ) ) {
 			die( 'An error occurred, please check the URL' ); // phpcs:ignore
 		}
+		if ( isset( $_GET['admin'] ) && current_user_can( 'ssa_manage_site_settings' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only capability-gated branch that redirects to the admin edit URL, no state change
+			wp_safe_redirect( ssa()->appointment_model->get_admin_edit_url( $appointment_id ), 302 );
+			exit;
+		}
 
 		add_filter( 'show_admin_bar', '__return_false' );
-		global $ssa_current_appointment_id;
-		$ssa_current_appointment_id = $appointment_id;
-		$developer_settings = ssa()->developer_settings->get();
-        if( empty( $developer_settings['old_booking_app'] ) ){
-            return $this->plugin->dir( 'booking-app-new/page-appointment-edit.php' );
-        }else{
-            return $this->plugin->dir( 'booking-app/page-appointment-edit.php' );
-        }
+		global $ssa_current_appointment_id, $ssa_current_appointment_token;
+		$ssa_current_appointment_id    = $appointment_id;
+		$ssa_current_appointment_token = $provided_hash;
+
+		return $this->plugin->dir( 'booking-app-new/page-appointment-edit.php' );
 	}
 
 	public function body_class( $classes ) {
@@ -286,18 +352,11 @@ class SSA_Shortcodes {
 
 
 	public function register_scripts() {
-		wp_register_script( 'ssa-booking-manifest', $this->plugin->url( 'booking-app/dist/static/js/manifest.js' ), array(), Simply_Schedule_Appointments::VERSION, true );
-		wp_register_script( 'ssa-booking-vendor', $this->plugin->url( 'booking-app/dist/static/js/vendor.js' ), array( 'ssa-booking-manifest' ), Simply_Schedule_Appointments::VERSION, true );
-		wp_register_script( 'ssa-booking-app', $this->plugin->url( 'booking-app/dist/static/js/app.js' ), array( 'ssa-booking-vendor' ), Simply_Schedule_Appointments::VERSION, true );
-		$this->custom_script_handle_whitelist[] = 'ssa-booking-manifest';
-		$this->custom_script_handle_whitelist[] = 'ssa-booking-vendor';
-		$this->custom_script_handle_whitelist[] = 'ssa-booking-app';
-
 		wp_register_script( 'ssa-iframe-inner', $this->plugin->url( 'assets/js/iframe-inner.js' ), array(), Simply_Schedule_Appointments::VERSION, true );
 		wp_register_script( 'ssa-iframe-outer', $this->plugin->url( 'assets/js/iframe-outer.js' ), array(), Simply_Schedule_Appointments::VERSION, true );
 		wp_register_script( 'ssa-tracking', $this->plugin->url( 'assets/js/ssa-tracking.js' ), array(), Simply_Schedule_Appointments::VERSION, true );
 		wp_register_script( 'ssa-form-embed', $this->plugin->url( 'assets/js/ssa-form-embed.js' ), array( 'jquery' ), Simply_Schedule_Appointments::VERSION, true );
-		wp_register_script( 'ssa-unsupported-script', $this->plugin->url( 'assets/js/unsupported.js' ), array(), Simply_Schedule_Appointments::VERSION );
+		wp_register_script( 'ssa-unsupported-script', $this->plugin->url( 'assets/js/unsupported.js' ), array(), Simply_Schedule_Appointments::VERSION, false );
 	}
 
 	public function register_styles() {
@@ -340,6 +399,9 @@ class SSA_Shortcodes {
 	}
 
 	public function tec_ssa_booking( $atts = array() ) {
+		// sanitize all atts
+		$atts = array_map( 'sanitize_text_field', $atts );
+
 		$post_id = get_the_ID();
 		if ( ! function_exists( 'tribe_is_event' ) || ! tribe_is_event( $post_id ) ) {
 			return $this->ssa_booking( $atts );
@@ -393,12 +455,21 @@ class SSA_Shortcodes {
 			'booking_title'           => urlencode( get_the_title() ),
 			'_wpnonce'                => wp_create_nonce( 'wp_rest' ),
 			'redirect_post_id'        => '',
+
+			// Defer initial availability and async queue-drain requests until the iframe becomes visible in the parent viewport.
+			'defer'                   => '',
+
+			// Hide the appointment title and duration in the iframe header (left column). Right-column timezone selector remains visible.
+			'hide_header'             => '',
+
+			// MemberPress Integration
+			'mepr_membership_id' 			=> ''
 		);
 	}
 
 	public function get_passed_args() {
 		$passed_args = array_diff_key(
-			$_GET,
+			$_GET, // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only; collects extra query args to build the public booking iframe URL
 			$this->get_ssa_booking_arg_defaults()
 		);
 
@@ -406,10 +477,10 @@ class SSA_Shortcodes {
 	}
 
 	public function ssa_confirmation() {
-		$appointment_token = isset($_GET['appointment_token']) ? esc_attr($_GET['appointment_token']): (isset($_POST["appointment_token"]) ? esc_attr( $_POST["appointment_token"]): '');
+		$appointment_token = isset($_GET['appointment_token']) ? sanitize_text_field( wp_unslash( $_GET['appointment_token'] ) ): (isset($_POST["appointment_token"]) ? sanitize_text_field( wp_unslash( $_POST["appointment_token"] ) ): ''); // phpcs:ignore WordPress.Security.NonceVerification.Recommended,WordPress.Security.NonceVerification.Missing -- read-only public booking-confirmation render; auth is by signed appointment token, not nonce
 		$error_message = '';
-		$paypal_success = isset($_GET['paypal_success']) ? esc_attr($_GET['paypal_success']): '';
-		$paypal_cancel = isset($_GET['paypal_cancel']) ? esc_attr($_GET['paypal_cancel']): '';
+		$paypal_success = isset($_GET['paypal_success']) ? sanitize_text_field( wp_unslash( $_GET['paypal_success'] ) ): ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only public booking-confirmation render; payment-return flag only selects a display view
+		$paypal_cancel = isset($_GET['paypal_cancel']) ? sanitize_text_field( wp_unslash( $_GET['paypal_cancel'] ) ): ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only public booking-confirmation render; payment-return flag only selects a display view
 
 		if(empty($appointment_token)) {
 			if ( current_user_can( 'ssa_manage_site_settings' ) ) {
@@ -431,7 +502,10 @@ class SSA_Shortcodes {
 		$appointment = new SSA_Appointment_Object( $appointment_id );
 		$customer_locale = $appointment->customer_locale;
 
-		$atts = array( 'edit' => $appointment_id );
+		$atts = array(
+			'edit'  => $appointment_id,
+			'token' => $appointment_token,
+		);
 		
 		if ( ! current_user_can( 'ssa_manage_appointments' ) ) {
 			if ( ! empty( $customer_locale ) ) {
@@ -447,8 +521,8 @@ class SSA_Shortcodes {
 		}
 
 		
-		if( isset( $_GET['stripe_payment'] ) && $_GET['stripe_payment'] === 0 ){
-			if( isset( $_GET['redirect_status'] ) && $_GET['redirect_status'] === "failed" ){
+		if( isset( $_GET['stripe_payment'] ) && $_GET['stripe_payment'] === 0 ){ // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only public booking-confirmation render; only reads a payment-return flag to pick a view
+			if( isset( $_GET['redirect_status'] ) && $_GET['redirect_status'] === "failed" ){ // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only public booking-confirmation render; only reads a payment-return flag to pick a view
 				$atts = array_merge(array( 'view' => "canceled_payment", 'payment_provider' => 'stripe' ), $atts);
 			} else {
 				// Here we assume $_GET['redirect_status'] is "success"
@@ -461,15 +535,118 @@ class SSA_Shortcodes {
 		return $this->ssa_booking( $atts );
 	}
 
+	/**
+	 * Drops `edit` unless the caller can already reach that appointment.
+	 *
+	 * ssa_booking() mints the appointment's id-token from `edit` alone and puts it
+	 * in the iframe URL, and that token authorizes read, update and delete on
+	 * /ssa/v1/appointments/<id>. Without this, any role that can preview a post --
+	 * Contributor by default -- could put [ssa_booking edit="<id>"] in a draft and
+	 * harvest a working token for any appointment id (Patchstack, 2026).
+	 *
+	 * The check sits at the sink, so every caller of ssa_booking() passes through it.
+	 * Open follow-up: https://app.asana.com/1/1992899177764/project/351348922863100/task/1219191850738304
+	 *
+	 * @param array $atts Raw atts, before shortcode_atts() drops `token`.
+	 * @return array
+	 */
+	protected function scope_edit_att( $atts ) {
+		if ( ! is_array( $atts ) || empty( $atts['edit'] ) ) {
+			return $atts;
+		}
+
+		$appointment_id = (int) sanitize_text_field( $atts['edit'] );
+		$supplied_token = isset( $atts['token'] ) ? $atts['token'] : '';
+
+		if ( $appointment_id <= 0 || ! $this->may_load_appointment_for_edit( $appointment_id, $supplied_token ) ) {
+			unset( $atts['edit'], $atts['token'] );
+		}
+
+		return $atts;
+	}
+
+	/**
+	 * Prove the appointment's own token, hold ssa_manage_others_appointments, or be
+	 * the team member assigned to it.
+	 *
+	 * The embed route runs the same check before it renders through here; this is
+	 * the one that binds.
+	 *
+	 * @param int    $appointment_id Appointment being asked for.
+	 * @param string $supplied_token Token the caller presented, if any.
+	 * @return bool
+	 */
+	protected function may_load_appointment_for_edit( $appointment_id, $supplied_token ) {
+		if ( $this->token_proves_appointment( $appointment_id, $supplied_token ) ) {
+			return true;
+		}
+
+		if ( current_user_can( 'ssa_manage_others_appointments' ) ) {
+			return true;
+		}
+
+		if ( ! current_user_can( 'ssa_manage_appointments' ) ) {
+			return false;
+		}
+
+		// staff_appointment_model ships only in Business; elsewhere the SSA_Missing
+		// stub answers null, which this comparison refuses.
+		return true === $this->plugin->staff_appointment_model->user_has_appointment_id( get_current_user_id(), $appointment_id );
+	}
+
+	/**
+	 * Two shapes, and only these two.
+	 *
+	 * With the appointment id appended: the form integrations (class-gravityforms.php,
+	 * formidable/front-end-field.php) and ssa_confirmation(), which forwards the whole
+	 * appointment_token. Tightening this to the bare form alone would break the
+	 * confirmation page for every completed booking.
+	 *
+	 * Bare: the embed route, and the emailed edit-link page via
+	 * $ssa_current_appointment_token.
+	 *
+	 * @param int    $appointment_id Appointment being asked for.
+	 * @param string $supplied_token Token the caller presented, if any.
+	 * @return bool
+	 */
+	protected function token_proves_appointment( $appointment_id, $supplied_token ) {
+		if ( ! is_string( $supplied_token ) || '' === $supplied_token ) {
+			return false;
+		}
+
+		$supplied_token = sanitize_text_field( $supplied_token );
+		$correct_token  = $this->plugin->appointment_model->get_id_token( $appointment_id );
+
+		if ( empty( $correct_token ) ) {
+			return false;
+		}
+
+		// Matched whole rather than by prefix: trailing bytes beyond the id are
+		// not a shape any caller sends, so they are refused rather than ignored.
+		return hash_equals( (string) $correct_token, $supplied_token )
+			|| hash_equals( (string) $correct_token . (string) $appointment_id, $supplied_token );
+	}
+
 	public function ssa_booking( $atts, $is_embedded_page = false ) {
+		// sanitize all atts
+		$atts = array_map( 'sanitize_text_field', $atts );
+		
+		// Support bare `defer` token: [ssa_booking defer] — treat as defer=1.
+		if ( is_array( $atts ) && in_array( 'defer', $atts, true ) ) {
+			$atts['defer'] = '1';
+		}
+
+		// Before shortcode_atts(), which drops `token`: it is not a declared att.
+		$atts = $this->scope_edit_att( $atts );
+
 		$atts = shortcode_atts( $this->get_ssa_booking_arg_defaults(), $atts, 'ssa_booking' );
 		$atts = apply_filters( 'ssa_booking_shortcode_atts', $atts );
 		// escape JS
 		$atts = array_map( 'esc_attr', $atts );
-		$paypal_payment = isset($_GET['paypal_payment']) ? esc_attr($_GET['paypal_payment']): '';
-		$stripe_payment = isset($_GET['stripe_payment']) ? esc_attr($_GET['stripe_payment']): '';
+		$paypal_payment = isset($_GET['paypal_payment']) ? sanitize_text_field( wp_unslash( $_GET['paypal_payment'] ) ): ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only public booking render; payment-return flag only selects a display view
+		$stripe_payment = isset($_GET['stripe_payment']) ? sanitize_text_field( wp_unslash( $_GET['stripe_payment'] ) ): ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only public booking render; payment-return flag only selects a display view
 		
-		if(isset($_GET["paypal_cancel"]) && "1" === $_GET["paypal_cancel"]){
+		if(isset($_GET["paypal_cancel"]) && "1" === $_GET["paypal_cancel"]){ // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only public booking render; only reads a payment-return flag to pick a view
 			$_GET["paypal_cancel"] = true;
 			return $this->ssa_confirmation();
 		}
@@ -484,6 +661,14 @@ class SSA_Shortcodes {
 			return $this->ssa_confirmation();
 		}
 
+		// Override atts types/type/label if mepr_membership_id is set
+		if( ! empty( $atts['mepr_membership_id'] ) ) {
+			$atts = $this->convert_mepr_membership_id_to_appt_types_ids( $atts );
+			if ( ! empty( $atts['error_message'] ) ) {
+				return $atts['error_message'];
+			}
+		}
+
 		// First validate atts['types'] if set
 		if( ! empty( $atts['types'] ) ){
 			$types = sanitize_text_field( esc_attr( $atts['types'] ) );
@@ -494,7 +679,7 @@ class SSA_Shortcodes {
 
 				$error_message = '<h3>' . __('Sorry, no appointment types available, please check back later.', 'simply-schedule-appointments') . '</h3>';
 				if ( current_user_can( 'ssa_manage_site_settings' ) ) {
-					$error_message .= '<code>' . sprintf( __('The specified appointment types \'%1$s\' can\'t be found %2$s (this message is only viewable to site administrators)', 'simply-schedule-appointments'),
+					$error_message .= '<code>' . sprintf( /* translators: 1: requested appointment type list, 2: closing HTML tag */ __('The specified appointment types \'%1$s\' can\'t be found %2$s (this message is only viewable to site administrators)', 'simply-schedule-appointments'),
 														$types,
 														'</code>' );
 				}
@@ -513,7 +698,7 @@ class SSA_Shortcodes {
 
 				$error_message = '<h3>' . __('Sorry, no appointment types available for this label, please check back later.', 'simply-schedule-appointments') . '</h3>';
 				if ( current_user_can( 'ssa_manage_site_settings' ) ) {
-					$error_message .= '<code>' . sprintf( __('The specified appointment type label \'%1$s\' can\'t be found, or has no appointment types available %2$s (this message only viewable to site administrators)', 'simply-schedule-appointments'),
+					$error_message .= '<code>' . sprintf( /* translators: 1: requested appointment type label, 2: closing HTML tag */ __('The specified appointment type label \'%1$s\' can\'t be found, or has no appointment types available %2$s (this message only viewable to site administrators)', 'simply-schedule-appointments'),
 														$label,
 														'</code>' );
 				}
@@ -548,7 +733,7 @@ class SSA_Shortcodes {
 
 					$error_message = '<h3>' . __('Sorry this appointment type isn\'t available, please check back later', 'simply-schedule-appointments') . '</h3>';
 					if ( current_user_can( 'ssa_manage_site_settings' ) ) {
-						$error_message .= '<code>' . sprintf( __('The specified appointment type \'%1$s\' can\'t be found %2$s (this message only viewable to site administrators)', 'simply-schedule-appointments'),
+						$error_message .= '<code>' . sprintf( /* translators: 1: requested appointment type, 2: closing HTML tag */ __('The specified appointment type \'%1$s\' can\'t be found %2$s (this message only viewable to site administrators)', 'simply-schedule-appointments'),
 															$type,
 															'</code>' );
 					}
@@ -673,7 +858,8 @@ class SSA_Shortcodes {
 				$passed_value = preg_replace( '/^(\+)(.*)/', '%2B$2', $passed_value );
 			}
 
-			$escaped_passed_args[ htmlspecialchars( $passed_key ) ] = htmlspecialchars( $passed_value );
+			// Encoded like the value. Left raw, a "&" or "=" in the key would add query keys of its own to the address, such as rest_route.
+			$escaped_passed_args[ rawurlencode( $passed_key ) ] = htmlspecialchars( $passed_value );
 		}
 
 		$link           = add_query_arg( $escaped_passed_args, $link );
@@ -690,8 +876,11 @@ class SSA_Shortcodes {
 	}
 
 	public function ssa_admin_upcoming_appointments( $atts ) {
+		// sanitize - currently the shortcode is hardcoded but sanitize anyway
+		$atts = array_map( 'sanitize_text_field', $atts );
 		$atts = shortcode_atts(
 			array(
+				'recursive'                  => -1, // omit the unneeded details
 				'status'                     => 'booked',
 				'number'                     => 5,
 				'orderby'                    => 'start_date',
@@ -716,6 +905,34 @@ class SSA_Shortcodes {
 			'ssa_admin_upcoming_appointments'
 		);
 
+		// Non-managers are pinned to their own staff scope, recomputed from
+		// capability rather than trusted from $atts. Two traps make the atts
+		// unsafe as a filter:
+		//  (1) shortcode atts are always strings, and the staff WHERE clause is
+		//      only appended when staff_ids_any is an array (see
+		//      SSA_Staff_Appointment_Model::filter_query_by_staff_ids) -- a passed
+		//      value silently drops the filter and the query returns every row;
+		//  (2) staff_appointment_model registers that WHERE-clause filter in its
+		//      hooks(), and its file is stripped from Pro/Plus/Basic, so on those
+		//      editions the filter never runs at all.
+		// When the query cannot be scoped (no staff record, or the model is
+		// absent) return nothing rather than leak the whole appointment book.
+		if ( ! current_user_can( 'ssa_manage_others_appointments' ) ) {
+			$staff_id = $this->plugin->staff_model->get_staff_id_for_user_id( get_current_user_id() );
+
+			if ( ! current_user_can( 'ssa_manage_appointments' )
+				|| empty( $staff_id )
+				|| $this->plugin->staff_appointment_model instanceof SSA_Missing ) {
+				return '';
+			}
+
+			// customer_id is honored as passed rather than cleared: it is only ever ANDed
+			// into the query (SSA_Appointment_Model::filter_where_conditions), so alongside
+			// the staff clause below it can narrow this staff member's own appointments but
+			// never reach outside them.
+			$atts['staff_ids_any'] = array( (int) $staff_id );
+		}
+
 		ob_start();
 		include $this->plugin->dir( 'templates/dashboard/dashboard-upcoming-appointments-widget.php' );
 		$output = ob_get_clean();
@@ -725,6 +942,7 @@ class SSA_Shortcodes {
 
 
 	public function ssa_past_appointments( $atts ) {
+		$atts = array_map( 'sanitize_text_field', $atts );
 		$atts = shortcode_atts(
 			array(
 				'status'                     => 'booked',
@@ -746,7 +964,15 @@ class SSA_Shortcodes {
 			$atts,
 			'ssa_upcoming_appointments'
 		);
-	
+
+		// IDOR guard: customer_id is an overridable shortcode att. Only a user
+		// allowed to manage others' appointments may read another customer's
+		// data; everyone else is pinned to their own ID regardless of the
+		// supplied value.
+		if ( ! current_user_can( 'ssa_manage_others_appointments' ) ) {
+			$atts['customer_id'] = get_current_user_id();
+		}
+
 		ob_start();
 		include $this->plugin->dir( 'templates/customer/past-appointments.php' );
 		$output = ob_get_clean();
@@ -755,7 +981,25 @@ class SSA_Shortcodes {
 	}
 
 	public function ssa_upcoming_appointments( $atts ) {
-		$block_settings = isset($atts['block_settings']) ? $atts['block_settings'] : array();
+		// Extract block_settings before running array_map sanitization: sanitize_text_field()
+		// returns an empty string when passed a non-scalar, which would wipe out the nested
+		// block_settings array (memberInformation, resourceTypes, etc.) used by the block render.
+		// We then sanitize block_settings with a recursive walker that only touches strings,
+		// so boolean flags like `checked => true/false` survive unchanged (map_deep +
+		// sanitize_text_field would cast them to "1"/"" and break the template comparisons).
+		$block_settings = isset( $atts['block_settings'] ) ? $atts['block_settings'] : array();
+		unset( $atts['block_settings'] );
+		$atts = array_map( 'sanitize_text_field', $atts );
+		$sanitize_block_settings = static function ( $value ) use ( &$sanitize_block_settings ) {
+			if ( is_array( $value ) ) {
+				return array_map( $sanitize_block_settings, $value );
+			}
+			if ( is_string( $value ) ) {
+				return sanitize_text_field( $value );
+			}
+			return $value;
+		};
+		$block_settings = $sanitize_block_settings( $block_settings );
 		
 		$atts = shortcode_atts(
 			array(
@@ -780,6 +1024,26 @@ class SSA_Shortcodes {
 			$atts,
 			'ssa_upcoming_appointments'
 		);
+
+		// IDOR guard: customer_id and customer_information (email) are both
+		// overridable atts, and appointment_model->query() ORs them together, so
+		// either lever could read another customer's appointments. Only a user
+		// allowed to manage others' appointments may do so; everyone else is
+		// pinned to their own ID and email.
+		if ( ! current_user_can( 'ssa_manage_others_appointments' ) ) {
+			$atts['customer_id']          = get_current_user_id();
+			$atts['customer_information'] = wp_get_current_user()->user_email;
+		}
+
+		// The account's own email matches bookings only while SSA_Trusted_Email
+		// trusts it: any user can change their account email without confirming
+		// it. Until then the template asks the customer to verify the address.
+		$customer        = wp_get_current_user();
+		$untrusted_email = '';
+		if ( $customer->exists() && $atts['customer_information'] === $customer->user_email && ! $this->plugin->trusted_email->is_trusted( $customer ) ) {
+			$untrusted_email              = $customer->user_email;
+			$atts['customer_information'] = '';
+		}
 
 		ob_start();
 		include $this->plugin->dir( 'templates/customer/upcoming-appointments.php' );
@@ -813,7 +1077,7 @@ class SSA_Shortcodes {
 		);
 
 		// Check if we have a 'ssa_state' url parameter on the current page. If so, we need to add it to the iframe src as a url hash.
-		$ssa_state = isset( $_GET['ssa_state'] ) ? sanitize_text_field( esc_attr( $_GET['ssa_state'] ) ) : '';
+		$ssa_state = isset( $_GET['ssa_state'] ) ? sanitize_text_field( wp_unslash( $_GET['ssa_state'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only admin display; the ssa_admin shortcode is gated by current_user_can( 'ssa_manage_appointments' )
 		if ( ! empty( $ssa_state ) ) {
 			// sanitize to avoid reflected xss
 			$link = $link . '#' . $ssa_state;
@@ -821,7 +1085,7 @@ class SSA_Shortcodes {
 
 		$link = SSA_Bootstrap::maybe_fix_protocol( $link );
 
-		return '<iframe src="' . $link . '" height="400px" width="100%" name="ssa_admin" loading="eager" frameborder="0" data-skip-lazy="1" class="ssa_booking_iframe skip-lazy"></iframe>';
+		return '<iframe src="' . esc_url( $link ) . '" height="400px" width="100%" name="ssa_admin" loading="eager" frameborder="0" data-skip-lazy="1" class="ssa_booking_iframe skip-lazy"></iframe>';
 	}
 
 	public function get_translations() {
@@ -869,11 +1133,15 @@ class SSA_Shortcodes {
 				array(
 					'methods'             => WP_REST_Server::READABLE,
 					'callback'            => array( $this, 'get_embed_inner_admin_output' ),
-					'permission_callback' => '__return_true',
+					'permission_callback' => array( $this, 'current_user_can_manage_appointments' ),
 					'args'                => array(),
 				),
 			)
 		);
+	}
+	
+	public function current_user_can_manage_appointments() {
+		return current_user_can( 'ssa_manage_appointments' );
 	}
 
 	/**
@@ -891,6 +1159,10 @@ class SSA_Shortcodes {
 
 		if ( ! empty( $params['appointment_type'] ) ) {
 			$args['type'] = esc_attr( $params['appointment_type'] );
+		}
+
+		if ( ! empty( $params['mepr_membership_id'] ) ) {
+			$args['mepr_membership_id'] = esc_attr( $params['mepr_membership_id'] );
 		}
 
 		if ( ! empty( $params['accent_color'] ) ) {
@@ -923,40 +1195,9 @@ class SSA_Shortcodes {
 	 * @return WP_REST_Response
 	 */
 	public function get_embed_inner_output( WP_REST_Request $request ) {
-		$params = $request->get_params();
-
 		header( 'Content-Type: text/html' );
-
-		$developer_settings      = ssa()->developer_settings->get();
-		$include_new_booking_app = false;
-
-		// unless old_booking_app feature is enabled, we include the new booking app by default.
-		if ( empty( $developer_settings['old_booking_app'] ) ) {
-			$include_new_booking_app = true;
-		}
-
-		// If the setting is not enabled, BUT "SSA_BOOKING_APP_NEW" constant is set, we need to include the new booking app.
-		if ( defined( 'SSA_BOOKING_APP_NEW' ) && SSA_BOOKING_APP_NEW ) {
-			$include_new_booking_app = true;
-		}
-
-		// If 'version' parameter is set to 1, enforce the old booking app.
-		if ( isset( $params['version'] ) && '1' === $params['version'] ) {
-			$include_new_booking_app = false;
-		}
-
-		// If 'version' parameter is set to 2, enforce the new booking app.
-		if ( isset( $params['version'] ) && '2' === $params['version'] ) {
-			$include_new_booking_app = true;
-		}
-
-		// Include new booking app instead of the old one UNLESS the old_booking_app feature is enabled.
-		if ( $include_new_booking_app ) {
-			include $this->plugin->dir( 'booking-app-new/iframe-inner.php' );
-		} else {
-			include $this->plugin->dir( 'booking-app/iframe-inner.php' );
-		}
-
+		// Include new booking app always
+		include $this->plugin->dir( 'booking-app-new/iframe-inner.php' );
 		exit;
 	}
 
@@ -1055,6 +1296,135 @@ class SSA_Shortcodes {
 			}
 		}
 		return false;
+	}
+
+	/**
+	 * Override atts types/type/label if mepr_membership_id is set
+	 * Handle any issue or error.
+	 *
+	 * @param array $atts
+	 * @return array
+	 */
+	public function convert_mepr_membership_id_to_appt_types_ids( $atts ) {
+
+		if ( empty( $atts['mepr_membership_id'] ) || empty( sanitize_text_field( esc_attr( $atts['mepr_membership_id'] ) ) ) ) {
+			return $atts;
+		}
+
+		$membership_id = sanitize_text_field( esc_attr( $atts['mepr_membership_id'] ) );
+		$is_admin      = current_user_can( 'ssa_manage_site_settings' );
+		$error_message = '';
+		
+		// MemberPress is not installed or active
+		if ( ! class_exists( 'SSA_Memberpress') || ! $this->plugin->memberpress->is_ssa_mepr_integration_active() ) {
+			$error_message .= '<h3 style="text-align: center">' . __('Sorry, no appointment types available, please check back later.', 'simply-schedule-appointments') . '</h3>';
+			if ( $is_admin ) {
+				$error_message .= '<code>' . __('The MemberPress plugin is not available or not activated. Please ensure that the plugin is installed and activated.', 'simply-schedule-appointments') . '</code>';
+				$error_message .= '<code>' . __('(this message is only viewable to site administrators)', 'simply-schedule-appointments') . '</code>';
+			}
+			$atts['error_message'] = $error_message;
+			return $atts;
+		}
+
+		// Invalid input membership_id
+		if ( is_numeric( $membership_id ) ) {
+			$membership_id = (int) $membership_id;
+		} else {
+			$error_message .= '<h3 style="text-align: center">' . __('Sorry, no appointment types available, please check back later.', 'simply-schedule-appointments') . '</h3>';
+			if ( $is_admin ) {
+				$error_message .= '<code>' . __('The membership ID provided is not valid.', 'simply-schedule-appointments') . '</code>';
+				$error_message .= '<code>' . __('(this message is only viewable to site administrators)', 'simply-schedule-appointments') . '</code>';
+			}
+			$atts['error_message'] = $error_message;
+			return $atts;
+		}
+
+		$current_user = wp_get_current_user();
+
+		// We don't have a logged in user
+		if ( empty( $current_user ) || empty( $current_user->ID ) ) {
+			$must_login_err_msg = apply_filters( 'ssa/mepr/shortcode/must_login_msg', __( 'You must be logged in to schedule an appointment. Please log in or register.', 'simply-schedule-appointments' ) );
+			$error_message .= '<h3 class="ssa_mepr_shortcode_msg ssa_mepr_shortcode__must_login_msg">' . $must_login_err_msg . '</h3>';
+			$atts['error_message'] = $error_message;
+			return $atts;
+		}
+
+		$user = new SSA_Mepr_User( $current_user->ID );
+		$appointment_type_ids = $user->get_bookable_types_for_membership( $membership_id );
+
+		if ( empty( $appointment_type_ids ) ) {
+			$error_message .= '<h3 style="text-align: center">' . __('Sorry, no appointment types available, please check back later.', 'simply-schedule-appointments') . '</h3>';
+			if ( $is_admin ) {
+				$error_message .= '<code>' . __('The provided membership ID does not have any associated appointment types. Please ensure that the membership ID is correct and associated with valid appointment types.', 'simply-schedule-appointments') . '</code>';
+				$error_message .= '<code>' . __('(this message is only viewable to site administrators)', 'simply-schedule-appointments') . '</code>';
+			}
+			$atts['error_message'] = $error_message;
+			return $atts;
+		}
+
+		if ( empty( $atts['types'] ) && empty( $atts['type'] ) ) {
+			$atts['types'] = implode( ',', $appointment_type_ids );
+		}
+
+		return $atts;
+		
+	}
+
+	/**
+	 * MemberPress Integration
+	 * The SSA - mepr shortcode wrapper [mepr_ssa_booking]
+	 *
+	 * @return string
+	 */
+	public function mepr_ssa_booking() {
+
+		$is_admin = current_user_can( 'ssa_manage_site_settings' );
+		$error_message = '';
+
+		if (  ! class_exists( 'SSA_Memberpress') || ! $this->plugin->memberpress->is_ssa_mepr_integration_active() ) {
+			$error_message .= '<h3 style="text-align: center">' . __('Sorry, no appointment types available, please check back later.', 'simply-schedule-appointments') . '</h3>';
+			if ( $is_admin ) {
+				$error_message .= '<code>' . __('The MemberPress plugin is not available or not activated. Please ensure that the plugin is installed and activated.', 'simply-schedule-appointments') . '</code>';
+				$error_message .= '<code>' . __('(this message is only viewable to site administrators)', 'simply-schedule-appointments') . '</code>';
+			}
+			return $error_message;
+		}
+
+		$current_user = wp_get_current_user();
+
+		// We don't have a logged in user
+		if ( empty( $current_user ) || empty( $current_user->ID ) ) {
+			$must_login_err_msg = apply_filters( 'ssa/mepr/shortcode/must_login_msg', __( 'You must be logged in to schedule an appointment. Please log in or register.', 'simply-schedule-appointments' ) );
+			return '<h3 class="ssa_mepr_shortcode_msg ssa_mepr_shortcode__must_login_msg">' . $must_login_err_msg . '</h3>';
+		}
+
+		$user = new SSA_Mepr_User( $current_user->ID );
+		$bookable_memberships = $user->get_bookable_memberships();
+
+		if ( empty( $bookable_memberships ) ) {
+			$no_bookable_err_msg = apply_filters( 'ssa/mepr/shortcode/no_bookable_err_msg', __( 'You do not have any memberships that allow booking.', 'simply-schedule-appointments' ) );
+			return '<h3 class="ssa_mepr_shortcode_msg ssa_mepr_shortcode__no_bookable_msg">' . $no_bookable_err_msg . '</h3>';
+		}
+
+		$output = '';
+		if ( count( $bookable_memberships ) > 1 ) {
+			// Let add a title in this case so users can tell which iframe for which 
+			$booking_title = apply_filters( 'ssa/mepr/shortcode/booking_title', /* translators: %s: membership name */ __('Booking for %s Membership', 'simply-schedule-appointments' ) );
+			foreach ($bookable_memberships as $membership) {
+        $output .= '<h3 class="ssa_mepr_shortcode_msg ssa_mepr_shortcode__booking_title" >' . sprintf( $booking_title, $membership->get_title() ) . '</h3>';
+        $atts = array(
+					'mepr_membership_id' => $membership->get_product_id()
+				);
+				$output .= $this->ssa_booking( $atts );
+    	}
+		} elseif ( count( $bookable_memberships ) === 1 ) {
+			$atts = array(
+				'mepr_membership_id' => $bookable_memberships[0]->get_product_id()
+			);
+			$output .= $this->ssa_booking( $atts );
+		}
+
+		return $output;
 	}
 
 }

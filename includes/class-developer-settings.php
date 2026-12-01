@@ -55,8 +55,8 @@ class SSA_Developer_Settings extends SSA_Settings_Schema {
 		// Caution: When schema modified, please modify usage in ssa_uninstall function in simply-schedule-appointments.php
 		$this->schema = array(
 			// YYYY-MM-DD
-			'version' => '2024-04-09',
-			'fields' => array(				
+			'version' => '2026-07-17',
+			'fields' => array(
 				'enabled' => array(
 					'name' => 'enabled',
 					'default_value' => true,
@@ -64,6 +64,11 @@ class SSA_Developer_Settings extends SSA_Settings_Schema {
 
 				'enqueue_everywhere' => array(
 					'name' => 'enqueue_everywhere',
+					'default_value' => false,
+				),
+
+				'require_proof_token' => array(
+					'name' => 'require_proof_token',
 					'default_value' => false,
 				),
 
@@ -77,12 +82,6 @@ class SSA_Developer_Settings extends SSA_Settings_Schema {
 					'default_value' => false
 				),
 				// Beta Features
-
-				// Old Booking App V1
-				'old_booking_app' => array(
-					'name' => 'old_booking_app',
-					'default_value' => false
-				),
 
 				'quick_connect_gcal_mode' => array (
 					'name' => 'quick_connect_gcal_mode',
@@ -108,6 +107,11 @@ class SSA_Developer_Settings extends SSA_Settings_Schema {
 				'disable_availability_caching' => array(
 					'name' => 'disable_availability_caching',
 					'default_value' => false
+				),
+
+				'rate_limiting' => array(
+					'name' => 'rate_limiting',
+					'default_value' => false,
 				),
 				
 				'object_cache' => array(
@@ -223,14 +227,5 @@ class SSA_Developer_Settings extends SSA_Settings_Schema {
 		}
 
 		$this->plugin->availability_cache_invalidation->invalidate_everything();
-	}
-
-	public function is_in_dev_quick_connect_gcal_mode(){
-		$settings = $this->get();
-		
-		if( empty($settings['quick_connect_gcal_mode'] ) ) {
-			return false;
-		}
-		return true;
 	}
 }

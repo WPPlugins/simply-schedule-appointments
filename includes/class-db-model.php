@@ -41,14 +41,37 @@ abstract class SSA_Db_Model extends TD_DB_Model {
 	}
 
 	public function whitelist_ssa_rest_api( $result ) {
-		if ( isset( $GLOBALS['wp']->query_vars['rest_route'] ) ) {
-			$route = untrailingslashit( $GLOBALS['wp']->query_vars['rest_route'] );
-			if ( 0 === strpos( $route, '/ssa/' ) ) {
-				return true;
+		if ( ! isset( $GLOBALS['wp']->query_vars['rest_route'] ) ) {
+			return $result;
+		}
+
+		$route = untrailingslashit( $GLOBALS['wp']->query_vars['rest_route'] );
+		if ( 0 !== strpos( $route, '/ssa/' ) ) {
+			return $result;
+		}
+
+		// This filter keeps SSA's endpoints reachable when another plugin disables
+		// the REST API from this same hook. It must NOT also discard core's
+		// cookie-nonce check, or every /ssa/ route gated on a bare current_user_can()
+		// becomes CSRF-forgeable with an invalid nonce. So we re-run core's own check
+		// (rest_cookie_check_errors): on a cookie-authenticated request whose wp_rest
+		// nonce is missing or invalid, drop to anonymous before whitelisting — exactly
+		// as core does for a missing nonce. A valid nonce keeps the user's identity.
+		global $wp_rest_auth_cookie;
+		if ( true === $wp_rest_auth_cookie || ! is_user_logged_in() ) {
+			$nonce = '';
+			if ( isset( $_REQUEST['_wpnonce'] ) ) {
+				$nonce = sanitize_text_field( wp_unslash( $_REQUEST['_wpnonce'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- This IS the nonce verification, mirroring core's rest_cookie_check_errors().
+			} elseif ( isset( $_SERVER['HTTP_X_WP_NONCE'] ) ) {
+				$nonce = sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_WP_NONCE'] ) );
+			}
+
+			if ( '' === $nonce || ! wp_verify_nonce( $nonce, 'wp_rest' ) ) {
+				wp_set_current_user( 0 );
 			}
 		}
 
-		return $result;
+		return true;
 	}
 
 	/**
@@ -78,7 +101,7 @@ abstract class SSA_Db_Model extends TD_DB_Model {
 				$where .= " AND `".$this->primary_key."` IN( $ids ) ";
 			} else {
 				$ids = intval( $args['id'] );
-				$where .= $wpdb->prepare( " AND `".$this->primary_key."` = %d ", $ids );
+				$where .= $wpdb->prepare( " AND `".$this->primary_key."` = %d ", $ids ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- primary_key is an internal, hardcoded model column name (never user input); the value is bound via prepare().
 			}
 
 
@@ -110,10 +133,10 @@ abstract class SSA_Db_Model extends TD_DB_Model {
 			if( ! empty( $args['author_id'] ) ) {
 				if( is_array( $args['author_id'] ) ) {
 					$author_ids = implode( ',', array_map('intval', $args['author_id'] ) );
-					$where .= $wpdb->prepare( " AND `%i` IN( SELECT ID FROM $wpdb->posts WHERE post_author IN ( $author_ids ) ) ", $this->post_id_field );
+					$where .= $wpdb->prepare( " AND %i IN( SELECT ID FROM $wpdb->posts WHERE post_author IN ( $author_ids ) ) ", $this->post_id_field ); // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.UnsupportedIdentifierPlaceholder,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- %i targets the internal schema column name $this->post_id_field (not user input); %i requires WP 6.2, above the declared minimum 5.1, accepted per project decision; $author_ids is an integer-only list (implode of array_map intval) and $wpdb->posts is a core table name.
 				} else {
 					$author_ids = intval( $args['author_id'] );
-					$where .= $wpdb->prepare( " AND `%i` IN( SELECT ID FROM $wpdb->posts WHERE post_author = $author_ids ) ", $this->post_id_field);
+					$where .= $wpdb->prepare( " AND %i IN( SELECT ID FROM $wpdb->posts WHERE post_author = $author_ids ) ", $this->post_id_field); // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.UnsupportedIdentifierPlaceholder,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- %i targets the internal schema column name $this->post_id_field (not user input); %i requires WP 6.2, above the declared minimum 5.1, accepted per project decision; $author_ids is intval()-cast to a single integer and $wpdb->posts is a core table name.
 				}
 				
 			}
@@ -122,9 +145,9 @@ abstract class SSA_Db_Model extends TD_DB_Model {
 			if( ! empty( $args[$this->post_id_field] ) ) {
 				if ( is_array( $args[$this->post_id_field] ) ) {
 					$post_ids = implode( ',', array_map('intval', $args[$this->post_id_field] ) );
-					$where .= $wpdb->prepare( " AND `%i` IN( $post_ids ) ", $this->post_id_field );
+					$where .= $wpdb->prepare( " AND %i IN( $post_ids ) ", $this->post_id_field ); // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.UnsupportedIdentifierPlaceholder,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- %i targets the internal schema column name $this->post_id_field (not user input); %i requires WP 6.2, above the declared minimum 5.1, accepted per project decision; $post_ids is an integer-only list (implode of array_map intval).
 				} else {
-					$where .= $wpdb->prepare( " AND `%i` = %d ", $this->post_id_field, $args[$this->post_id_field] );
+					$where .= $wpdb->prepare( " AND %i = %d ", $this->post_id_field, $args[$this->post_id_field] ); // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.UnsupportedIdentifierPlaceholder -- %i targets the internal schema column name $this->post_id_field (not user input); %i requires WP 6.2, above the declared minimum 5.1, accepted per project decision; the value is bound via the %d placeholder.
 				}
 			}
 		}
@@ -201,9 +224,9 @@ abstract class SSA_Db_Model extends TD_DB_Model {
 
 				if( !is_array( $args['date_modified'] ) ) {
 
-					$year  = date( 'Y', strtotime( $args['date_modified'] ) );
-					$month = date( 'm', strtotime( $args['date_modified'] ) );
-					$day   = date( 'd', strtotime( $args['date_modified'] ) );
+					$year  = gmdate( 'Y', strtotime( $args['date_modified'] ) );
+					$month = gmdate( 'm', strtotime( $args['date_modified'] ) );
+					$day   = gmdate( 'd', strtotime( $args['date_modified'] ) );
 
 					$where .= " AND $year = YEAR ( date_modified ) AND $month = MONTH ( date_modified ) AND $day = DAY ( date_modified )";
 				}
@@ -224,23 +247,39 @@ abstract class SSA_Db_Model extends TD_DB_Model {
 		return $where;
 	}
 
-	private function extract_id_from_input( $input ) {
-		if ( is_numeric( $input ) ) {
-				return $input;
-		} elseif ( is_array( $input ) && isset( $input['id'] ) ) {
-				return $input['id'];
-		} elseif ( $input instanceof WP_REST_Request ) {
-				return $input->get_param('id');
-		} elseif ( is_object( $input ) && property_exists( $input, 'id' ) ) {
-				return $input->id;
-		}
-		return false;
-	}
-
 	/**
-	 * New get_id_token that uses the id alongside the date_created field
+	 * The one id a token is minted for and verified against: the positive
+	 * integer the rest of the stack reads.
+	 *
+	 * The row is looked up by this value while the queries that return the row
+	 * cast theirs with %d, and the two readings have to agree: "1.9" as a
+	 * string matches nothing (the primary key is BIGINT), date_created never
+	 * joins the hashed string, and the token collapses to a hash of the id
+	 * alone — forgeable without knowing anything about the row. A list, an
+	 * object or a non-number is no id at all: `id[]=` on the listing route must
+	 * not verify against the token of whichever row an integer cast of the list
+	 * would name.
+	 *
+	 * @return int|false
 	 */
-	public function get_id_token( $input ) {
+	private function extract_id_from_input( $input ) {
+		if ( is_array( $input ) && isset( $input['id'] ) ) {
+			$id = $input['id'];
+		} elseif ( $input instanceof WP_REST_Request ) {
+			$id = $input->get_param( 'id' );
+		} elseif ( is_object( $input ) && property_exists( $input, 'id' ) ) {
+			$id = $input->id;
+		} else {
+			$id = $input;
+		}
+
+		if ( ! is_numeric( $id ) || (int) $id <= 0 ) {
+			return false;
+		}
+
+		return (int) $id;
+	}
+	public function get_string_to_tokenize( $input ) {
 		$id = $this->extract_id_from_input( $input );
 		if ( empty( $id ) ) {
 			return false;
@@ -254,47 +293,18 @@ abstract class SSA_Db_Model extends TD_DB_Model {
 			$string_to_tokenize .= $model_entity['date_created'];
 		}
 
-		return SSA_Utils::hash( $string_to_tokenize );
+		return $string_to_tokenize;
 	}
 
 	/**
-	 * Deprecated get_id_token that existed in class SSA_Db_Model
-	 * Consider removing this code after 2025-06-01
-	 *
+	 * New get_id_token that uses the id alongside the date_created field
 	 */
-	public function deprecated_get_id_token( $request ) {
-		if ( empty( $request['id'] ) ) {
+	public function get_id_token( $input ) {
+		$string_to_tokenize = $this->get_string_to_tokenize( $input );
+		if ( empty( $string_to_tokenize ) ) {
 			return false;
 		}
-		return SSA_Utils::hash( sanitize_text_field( $request['id'] ) );
-	}
-
-	/**
-	 * Deprecated get_id_token that existed in class SSA_Appointment_Model
-	 * Consider removing this code after 2025-06-01
-	 *
-	 */
-	public function deprecated_appointment_get_id_token( $appointment ) {
-		if ( ! is_array( $appointment ) && ! is_a( $appointment, 'WP_REST_Request' ) && (int) $appointment == $appointment && $appointment > 0 ) {
-			$appointment = array( 'id' => $appointment );
-		}
-
-		if ( empty( $appointment['id'] ) ) {
-			return false;
-		}
-
-		$appointment_id     = sanitize_text_field( $appointment['id'] );
-		$string_to_tokenize = $appointment_id;
-
-		if ( empty( $appointment['appointment_type_id'] ) ) {
-			$appointment = $this->get( $appointment['id'], -1 );
-		}
-
-		if ( ! empty( $appointment['id'] ) && ! empty( $appointment['appointment_type_id'] ) ) {
-			$string_to_tokenize .= $appointment['appointment_type_id'];
-		}
-
-		return SSA_Utils::hash( $string_to_tokenize );
+		return SSA_Utils::site_unique_hash( $string_to_tokenize );
 	}
 
 	/**
@@ -309,27 +319,7 @@ abstract class SSA_Db_Model extends TD_DB_Model {
 		}
 
 		$correct_token = $this->get_id_token( $input );
-		if ( ! empty( $correct_token ) && $correct_token == $token_to_verify ) {
-			return true;
-		}
-
-		/**
-		 * Maintain backward compatibility
-		 * First call to deprecated_get_id_token
-		 * Consider removing this code after 2025-06-01
-		 */
-		$deprecated_correct_token = $this->deprecated_get_id_token( $input );
-		if ( ! empty( $deprecated_correct_token ) && $deprecated_correct_token == $token_to_verify ) {
-			return true;
-		}
-
-		/**
-		 * Maintain backward compatibility
-		 * Call to deprecated_appointment_get_id_token
-		 * Consider removing this code after 2025-06-01
-		 */
-		$deprecated_appointment_correct_token = $this->deprecated_appointment_get_id_token( $input );
-		if ( ! empty( $deprecated_appointment_correct_token ) && $deprecated_appointment_correct_token == $token_to_verify ) {
+		if ( ! empty( $correct_token ) && hash_equals( (string) $correct_token, (string) $token_to_verify ) ) {
 			return true;
 		}
 
@@ -378,7 +368,7 @@ abstract class SSA_Db_Model extends TD_DB_Model {
 			return false;
 		}
 
-		if ( sanitize_text_field( $params['token'] ) === $correct_token ) {
+		if ( hash_equals( (string) $correct_token, (string) sanitize_text_field( $params['token'] ) ) ) {
 			return true;
 		}
 

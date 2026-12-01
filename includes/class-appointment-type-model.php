@@ -50,6 +50,8 @@ class SSA_Appointment_Type_Model extends SSA_Db_Model {
 		add_action( 'ssa/appointment_type/after_delete', array( $this, 'invalidate_appointment_type_cache'), 1000 );
 		add_filter( 'ssa/appointment_type/prepare_item_for_response', array( $this, 'set_default_attributes' ), 100);
 		
+		add_filter( 'ssa/appointment_type/before_update', array( $this, 'recheck_capacity_settings'), 10, 3 );
+		add_filter( 'ssa/appointment_type/before_update', array( $this, 'keep_stored_calendar_on_masked_update'), 10, 3 );
 		add_action( 'ssa/settings/staff/updated', array( $this, 'recheck_appointment_types_capacity_staff_toggled' ), 10, 2 );
 		add_action( 'ssa/settings/resources/updated', array( $this, 'recheck_appointment_types_capacity_resources_toggled' ), 10, 2 );
 		add_action( 'ssa/staff/after_update', array( $this, 'invalidate_appointment_type_cache'), 1000 );
@@ -108,13 +110,25 @@ class SSA_Appointment_Type_Model extends SSA_Db_Model {
 					continue;
 				}
 
+				// Check Staff is enabled and not empty and required for this appt type 
+				$appointment_type_staff_settings = $appointment_type['staff'];
+				if ( 
+					! empty( $all_settings['staff']['enabled'] ) && 
+					! empty( $appointment_type_staff_settings ) && 
+					! empty( $appointment_type_staff_settings['required'] ) 
+					) {
+						$appointment_type_update_data = array(
+							'resource_capacity' => $appointment_type['staff_capacity'],
+						);
+				}
+
 				// Check capacity for appointment type
 				if ( $appointment_type['capacity'] == 1 ) {
 					$appointment_type_update_data = array(
 						'capacity' => SSA_Constants::CAPACITY_MAX,
 					);
-					$this->update( $appointment_type['id'], $appointment_type_update_data );
 				}
+				$this->update( $appointment_type['id'], $appointment_type_update_data );
 			}
 		}
 	}
@@ -162,11 +176,21 @@ class SSA_Appointment_Type_Model extends SSA_Db_Model {
 					continue;
 				}
 
+				// Check Resources is enabled and not empty for this appt type
+				if ( ! empty( $all_settings['resources']['enabled'] ) && ! empty( $appointment_type_resource_settings ) ) {
+					$appointment_type_update_data = array(
+						'staff_capacity' => $appointment_type['resource_capacity'],
+					);
+				}
+
 				// Check capacity for appointment type
 				if ( $appointment_type['capacity'] == 1 ) {
 					$appointment_type_update_data = array(
 						'capacity' => SSA_Constants::CAPACITY_MAX,
 					);
+				}
+				
+				if ( !empty( $appointment_type_update_data ) ) {
 					$this->update( $appointment_type['id'], $appointment_type_update_data );
 				}
 			}
@@ -188,9 +212,9 @@ class SSA_Appointment_Type_Model extends SSA_Db_Model {
 			$item["booking_flow_settings"] = $default_booking_flow_settings;
 		}
 
-		// If Edition is Downgraded to Basic or Plus (or using old booking app)
+		// If Edition is Downgraded to Basic or Plus
 		$developer_settings = $this->plugin->developer_settings->get();
-		if ( !empty( $developer_settings['old_booking_app'] ) ||  !$this->plugin->settings_installed->is_installed( 'booking_flows' ) ) {
+		if ( !$this->plugin->settings_installed->is_installed( 'booking_flows' ) ) {
 			$item["booking_flow_settings"] = $default_booking_flow_settings;
 			// If Booking Layout is Not Week or Month
 			if ($item['booking_layout'] !== 'week' && $item['booking_layout'] !== 'month' ) {
@@ -200,6 +224,10 @@ class SSA_Appointment_Type_Model extends SSA_Db_Model {
 		
 		if( ! empty( $item[ 'label_id' ] ) ) {
 			$label = $this->plugin->appointment_type_label_model->get( $item[ 'label_id' ] );
+			if ( empty( $label ) ) {
+				// should never happen
+				$label = $this->plugin->appointment_type_label_model->query()[0];
+			}
 			$item[ 'label_name' ] = $label[ 'name' ];
 			$item[ 'label_color' ] = $label[ 'color' ];
 		}
@@ -875,6 +903,60 @@ class SSA_Appointment_Type_Model extends SSA_Db_Model {
 				),
 			),
 		) );
+
+		register_rest_route( $namespace, '/' . $base . '/reorder', array(
+			array(
+				'methods'             => WP_REST_Server::EDITABLE,
+				'callback'            => array( $this, 'reorder_items' ),
+				'permission_callback' => array( $this, 'create_item_permissions_check' ),
+				'args'                => array(),
+			),
+		) );
+	}
+
+	/**
+	 * Update only display_order from a lightweight { id, display_order } payload.
+	 *
+	 * @param WP_REST_Request $request Full data about the request.
+	 * @return WP_REST_Response
+	 */
+	public function reorder_items( $request ) {
+		$params = $request->get_params();
+		$items  = isset( $params['items'] ) ? $params['items'] : array();
+
+		if ( empty( $items ) || ! is_array( $items ) ) {
+			return new WP_REST_Response( array(
+				'response_code' => 400,
+				'error'         => 'Please specify data: { items: [{ id: 1, display_order: 0 }, ...] }',
+				'data'          => '',
+			), 400 );
+		}
+
+		$updated = array();
+		foreach ( $items as $item ) {
+			if ( ! is_array( $item ) || empty( $item['id'] ) ) {
+				continue;
+			}
+
+			$id    = absint( $item['id'] );
+			$order = isset( $item['display_order'] ) ? (int) $item['display_order'] : 0;
+			if ( ! $id ) {
+				continue;
+			}
+
+			$this->raw_update( $id, array( 'display_order' => $order ) );
+			$updated[] = array( 'id' => $id, 'display_order' => $order );
+		}
+
+		if ( ! empty( $updated ) ) {
+			$this->invalidate_appointment_type_cache();
+		}
+
+		return new WP_REST_Response( array(
+			'response_code' => 200,
+			'error'         => '',
+			'data'          => $updated,
+		), 200 );
 	}
 
 	public function get_items_permissions_check( $request ) {
@@ -882,14 +964,7 @@ class SSA_Appointment_Type_Model extends SSA_Db_Model {
 			return true;
 		}
 		
-		$granted = $this->nonce_permissions_check( $request );
-		if ( $granted ) {
-			return $granted;
-		}
-
-		// TODO: implement ssa_nonce check as a fallback
-
-		return false;
+		return $this->public_booking_permissions_check( $request );
 	}
 
 	/**
@@ -958,6 +1033,36 @@ class SSA_Appointment_Type_Model extends SSA_Db_Model {
 	}
 
 	/**
+	 * Booking-page visitors read this model through the listing. Three values
+	 * name the owner's accounts: the Google calendar ids, the web-meeting
+	 * settings, and google_calendar_booking, usually the owner's Gmail address,
+	 * of which the booking app only asks whether one is set. They stay with
+	 * callers who manage appointments or edit appointment types; editors need
+	 * the stored values because the type editor saves the whole type back, and
+	 * a redacted read would be written over the real one. The hydrated Author
+	 * row is a WP user record the booking app never reads.
+	 */
+	public function prepare_item_for_api_response( $item, $recursive = 0, $request = null ) {
+		$item = parent::prepare_item_for_api_response( $item, $recursive, $request );
+		if ( null === $item ) {
+			return $item;
+		}
+
+		if ( ! current_user_can( 'ssa_manage_appointments' ) && ! current_user_can( 'ssa_manage_others_appointments' ) && ! current_user_can( 'ssa_manage_appointment_types' ) ) {
+			unset( $item['google_calendars_availability'], $item['web_meetings'] );
+			if ( ! empty( $item['google_calendar_booking'] ) ) {
+				$item['google_calendar_booking'] = 'connected';
+			}
+		}
+
+		if ( ! current_user_can( 'ssa_manage_others_appointments' ) ) {
+			unset( $item['Author'] );
+		}
+
+		return $item;
+	}
+
+	/**
 	 * Get a collection of items
 	 *
 	 * @param WP_REST_Request $request Full data about the request.
@@ -965,6 +1070,17 @@ class SSA_Appointment_Type_Model extends SSA_Db_Model {
 	 */
 	public function get_items( $request ) {
 		$params = $request->get_params();
+
+		// This endpoint is reachable unauthenticated by booking-page visitors
+		// (public_booking_permissions_check accepts the static site-wide booking
+		// nonce). recursive would hydrate each type's has_many Appointment rows —
+		// customer PII and every appointment's public_token — into that public
+		// response, so a caller without a real manage-appointments capability may
+		// never trigger it. Managers keep the recursive behavior for the admin app.
+		if ( ! current_user_can( 'ssa_manage_appointments' ) && ! current_user_can( 'ssa_manage_others_appointments' ) ) {
+			unset( $params['recursive'] );
+		}
+
 		$data = $this->query( $params );
 
 		// Set staff_ids and resource_group_ids
@@ -984,10 +1100,12 @@ class SSA_Appointment_Type_Model extends SSA_Db_Model {
 			}
 		}
 	
+		// Type rows cross this model's REST boundary here, and appointment rows
+		// hydrated under a type by `recursive` cross the appointment model's.
 		$response = array(
 			'response_code' => 200,
 			'error' => '',
-			'data' => $data,
+			'data' => $this->prepare_collection_for_api_response( $data, 0, $request ),
 		);
 
 		return new WP_REST_Response( $response, 200 );
@@ -1076,7 +1194,7 @@ class SSA_Appointment_Type_Model extends SSA_Db_Model {
 
 		if ( ! empty( $appointment_type['has_max_capacity'] )
 			&& ! empty( $appointment_type['has_max_capacity'] )
-			&& 100000 == $appointment_type['capacity']
+			&& SSA_Constants::CAPACITY_MAX == $appointment_type['capacity']
 		) {
 			$appointment_type['has_max_capacity'] = 0;
 		}
@@ -1103,64 +1221,6 @@ class SSA_Appointment_Type_Model extends SSA_Db_Model {
 		return $appointment_type;
 	}
 
-	public function DEPRECATED_get_availability( $request ) {
-		$params = $request->get_params();
-		if ( empty( $params['id'] ) ) {
-			return false;
-		}
-		$appointment_type_id = (int)sanitize_text_field( $params['id'] );
-
-		$params = shortcode_atts( array(
-			'start_date_min' => '',
-			'start_date_max' => '',
-			'end_date_min' => '',
-			'end_date_max' => '',
-			'refresh' => '',
-
-			'excluded_appointment_ids' => array(),
-		), $params );
-
-		$transient_key = 'ssa_api_availability_'.$appointment_type_id.'_'.md5( json_encode( $params ) );
-		// $response = get_transient( $transient_key ); // TODO: Implement cache
-		if ( empty( $params['refresh'] ) && !empty( $response ) ) {
-			$response['cached'] = true;
-			return $response;
-		}
-
-		$this->plugin->google_calendar->maybe_queue_refresh_check( $appointment_type_id );
-
-		if ( empty( $params['start_date_min'] ) ) {
-			$params['start_date_min'] = $params['start_date_max'];
-		}
-		if ( empty( $params['end_date_max'] ) ) {
-			$params['end_date_max'] = $params['end_date_min'];
-		}
-		if ( empty( $params['start_date_min'] ) ) {
-			$params['start_date_min'] = gmdate('Y-m-d H:i:s');
-		}
-		if ( empty( $params['start_date_max'] ) && empty( $params['end_date_max'] ) ) {
-			$params['start_date_max'] = gmdate('Y-m-d', strtotime( $params['start_date_min'] ) + 3600*24*29 );
-		}
-
-		$params = array_filter( $params );
-
-		$bookable_appointments = $this->plugin->availability_functions->get_bookable_appointments( $appointment_type_id, $params );
-		$data = array();
-		foreach ($bookable_appointments as $key => $bookable_appointment) {
-			$data[] = array(
-				'start_date' => $bookable_appointment['period']->getStartDate()->format('Y-m-d H:i:s'),
-			);
-		}
-
-		$response = array(
-			'response_code' => 200,
-			'error' => '',
-			'data' => $data,
-		);
-
-		return $response;
-	}
-
 	// only used for testing availability data in CI - invalidates cache
 	public function get_availability_refreshed( $request ) {
 		// invalidate caches
@@ -1177,7 +1237,13 @@ class SSA_Appointment_Type_Model extends SSA_Db_Model {
 				'staff_ids_all_required' => array(),
 				'staff_ids_any_required' => array(),
 				'resources_required' => array(),
+				'mepr_membership_id' => 0,
+				'user_id' => 0,
 			), $params['query_args'] );
+		}
+
+		if( isset( $params['excluded_appointment_ids'] ) ) {
+			$args['excluded_appointment_ids'] = is_array( $params['excluded_appointment_ids'] ) ? $params['excluded_appointment_ids'] : array( $params['excluded_appointment_ids'] );
 		}
 
 		if( isset( $args['staff_ids_all_required'] ) ) {
@@ -1267,15 +1333,35 @@ class SSA_Appointment_Type_Model extends SSA_Db_Model {
 			sleep( 4 ); // avoid the stampede on this specific query
 		}
 		$bookable_start_datetime_strings = $availability_query->get_bookable_appointment_start_datetime_strings();
-		$booking_app_availability_cache = ssa_cache_get( 'booking_app_availability_edge_cache' );
-		if ( empty( $booking_app_availability_cache ) ) {
-			$booking_app_availability_cache = array();
+		$edge_cache_max_age = $this->get_booking_app_availability_edge_cache_max_age();
+		// Member-specific availability is never read from the edge cache by the booking app, so keep it out of the
+		// shared cache that's printed on every booking page
+		if ( empty( $args['mepr_membership_id'] ) && $edge_cache_max_age > 0 ) {
+			// Not the old name: plugin code from before {time, slots} entries prints anything stored there as plain slots
+			$booking_app_availability_cache = ssa_cache_get( 'booking_app_availability_edge_cache_v2' );
+			if ( ! is_array( $booking_app_availability_cache ) ) {
+				$booking_app_availability_cache = array();
+			}
+			$query_hash = $availability_query->get_query_hash();
+			$stored_entry = isset( $booking_app_availability_cache[ $query_hash ] ) ? $booking_app_availability_cache[ $query_hash ] : null;
+			// Saving rewrites the whole cache, so an entry that still holds these slots is only saved again once it's
+			// halfway to max age. Keeping its older time can only make it expire sooner.
+			$is_stored_entry_current = isset( $stored_entry['time'], $stored_entry['slots'] )
+				&& $stored_entry['slots'] === $bookable_start_datetime_strings
+				// Not dated in the future either, as after the server clock was set back
+				&& time() >= $stored_entry['time']
+				&& time() - $stored_entry['time'] < $edge_cache_max_age / 2;
+			if ( ! $is_stored_entry_current ) {
+				// Moved to the end, so the oldest entry is always first
+				unset( $booking_app_availability_cache[ $query_hash ] );
+				$booking_app_availability_cache[ $query_hash ] = array(
+					'time' => time(),
+					'slots' => $bookable_start_datetime_strings,
+					'bytes' => strlen( wp_json_encode( $bookable_start_datetime_strings ) ),
+				);
+				ssa_cache_set( 'booking_app_availability_edge_cache_v2', $this->trim_booking_app_availability_edge_cache( $booking_app_availability_cache ) );
+			}
 		}
-		if ( count( $booking_app_availability_cache ) > 100 ) {
-			array_shift( $booking_app_availability_cache );
-		}
-		$booking_app_availability_cache[$availability_query->get_query_hash()] = $bookable_start_datetime_strings;
-		ssa_cache_set( 'booking_app_availability_edge_cache', $booking_app_availability_cache  );
 		// ssa_debug_log( microtime( true ) - $time_start, 10, 'get_availability_query', 'query_time' );
 		// $min_booking_notice = $appointment_type->__get( 'min_booking_notice' );
 		// $max_booking_notice = $appointment_type->__get( 'max_booking_notice' );
@@ -1305,10 +1391,115 @@ class SSA_Appointment_Type_Model extends SSA_Db_Model {
 		$response = array(
 			'response_code' => 200,
 			'error' => '',
+			'message' => apply_filters('ssa/appointment_type/availability/display_message', '' ),
 			'data' => $bookable_start_datetime_strings,
+			// Proof-of-browser token for the booking flow. Stateless (no expiry,
+			// no single-use), so it stays valid even when the availability
+			// response is served from cache to many visitors. Verified on create.
+			'booking_token' => $this->plugin->appointment_model->mint_booking_token( $appointment_type_id ),
 		);
 
 		return $response;
+	}
+
+	/**
+	 * How old (seconds) an availability result in the edge cache may be when a booking page prints it.
+	 * The page then uses it for up to get_booking_app_availability_edge_cache_page_max_age() more.
+	 * Bookings are re-validated on insert, so a stale slot leads to a time conflict message, not a double booking.
+	 *
+	 * @return int 0 disables the edge cache (also when availability caching is disabled in developer settings)
+	 */
+	public function get_booking_app_availability_edge_cache_max_age() {
+		// Settings -> Developer -> Disable availability caching turns the edge cache off too, e.g. while working on availability
+		if ( ! $this->plugin->availability_cache->is_enabled() ) {
+			return 0;
+		}
+
+		return (int) apply_filters( 'ssa/booking_app/availability_edge_cache/max_age', 5 * MINUTE_IN_SECONDS );
+	}
+
+	/**
+	 * How long (seconds) after a booking page was printed the booking app may keep using its edge cache, as before 6.8.3.
+	 *
+	 * @return int never more than the max age, so 0 when the edge cache is off
+	 */
+	public function get_booking_app_availability_edge_cache_page_max_age() {
+		return min( MINUTE_IN_SECONDS, $this->get_booking_app_availability_edge_cache_max_age() );
+	}
+
+	/**
+	 * Whether a booking page may print the availability edge cache for whoever is loading it.
+	 *
+	 * Withheld from staff, who book from Appointments > Book an Appointment -- the same page in a dialog. The
+	 * cache is shared and keyed per availability query, so it can hold a picked team member's times from before
+	 * someone else booked that member, and the dialog would offer a slot create_item() then refuses, in the
+	 * middle of an admin's task. A customer keeps the instant times whether or not they are logged in: they are
+	 * refused the same way either way, so a stale entry costs them one click and nothing more.
+	 *
+	 * @return bool
+	 */
+	public function should_print_booking_app_availability_edge_cache() {
+		return (bool) apply_filters(
+			'ssa/booking_app/availability_edge_cache/print',
+			! $this->plugin->appointment_model->is_privileged_appointment_request()
+		);
+	}
+
+	/**
+	 * Recent availability results for the booking app, keyed by SSA_Availability_Query::get_query_hash(),
+	 * leaving out entries computed longer than max age ago or dated in the future.
+	 *
+	 * @return array query hash => bookable start datetime strings
+	 */
+	public function get_booking_app_availability_edge_cache() {
+		$max_age = $this->get_booking_app_availability_edge_cache_max_age();
+		$cache = ssa_cache_get( 'booking_app_availability_edge_cache_v2' );
+		if ( $max_age <= 0 || empty( $cache ) || ! is_array( $cache ) ) {
+			return array();
+		}
+
+		$fresh = array();
+		foreach ( $cache as $hash => $entry ) {
+			// Entries written before entries carried a time are treated as expired, and so are entries dated in the
+			// future, as after the server clock was set back
+			if ( ! isset( $entry['time'], $entry['slots'] ) || time() < $entry['time'] || time() - $entry['time'] >= $max_age ) {
+				continue;
+			}
+			$fresh[ $hash ] = $entry['slots'];
+		}
+
+		return $fresh;
+	}
+
+	/**
+	 * Keeps the edge cache small enough to store and to print on every booking page: drops entries older than
+	 * max age or dated in the future, then the oldest ones, until at most 100 entries and the size limit are left.
+	 *
+	 * @param array $cache query hash => entry, oldest first
+	 * @return array
+	 */
+	private function trim_booking_app_availability_edge_cache( $cache ) {
+		$max_age = $this->get_booking_app_availability_edge_cache_max_age();
+		$max_bytes = (int) apply_filters( 'ssa/booking_app/availability_edge_cache/max_bytes', 512 * KB_IN_BYTES );
+
+		$bytes = 0;
+		foreach ( $cache as $hash => $entry ) {
+			// An entry too big to print on its own is dropped by itself, so it can't push every other entry out first
+			if ( ! isset( $entry['time'], $entry['bytes'] ) || time() < $entry['time'] || time() - $entry['time'] >= $max_age || $entry['bytes'] > $max_bytes ) {
+				unset( $cache[ $hash ] );
+				continue;
+			}
+			$bytes += $entry['bytes'];
+		}
+
+		while ( ! empty( $cache ) && ( count( $cache ) > 100 || $bytes > $max_bytes ) ) {
+			reset( $cache );
+			$oldest = key( $cache );
+			$bytes -= $cache[ $oldest ]['bytes'];
+			unset( $cache[ $oldest ] );
+		}
+
+		return $cache;
 	}
 
 	public function get_all_appointment_types() {
@@ -1415,47 +1606,98 @@ class SSA_Appointment_Type_Model extends SSA_Db_Model {
 			return;
 		}
 		
-		$client = $this->plugin->google_calendar_client->client_init()->service_init( 0 );
-		$calendar_list = $client->get_calendar_list();
-		// should never be empty unless something failed
-		if( empty( $calendar_list ) ) {
-			return;
-		}
-		
-		$calendar_list_ids = array_column( $calendar_list, 'id' );
-		$invalid_calendar_ids = array();
-		
-		$all_appointment_types = $this->plugin->appointment_type_model->get_all_appointment_types();
-		foreach( $all_appointment_types as $appointment_type ) {
-			if( empty( $appointment_type['google_calendars_availability'] ) ) {
-				continue;
+		try {
+			$client = $this->plugin->google_calendar_client->service_init( 0 );
+			$calendar_list = $client->get_calendar_list();
+			
+			// should never be empty unless something failed
+			if( empty( $calendar_list ) ) {
+				$this->plugin->error_notices->add_error_notice( 'google_calendar_get_events');
+				return;
 			}
 			
-			$excluded_calendars = $appointment_type['google_calendars_availability'];
-			// filter, if not in array $calendar_list remove it
-			$valid_excluded_calendars = array_filter( $excluded_calendars, function (string $calendar_id) use ( $calendar_list_ids, &$invalid_calendar_ids ) { 
-				if( in_array( $calendar_id, $calendar_list_ids ) ) {
-					return true;
+			$calendar_list_ids = array_column( $calendar_list, 'id' );
+			$invalid_calendar_ids = array();
+			
+			$all_appointment_types = $this->plugin->appointment_type_model->get_all_appointment_types();
+			foreach( $all_appointment_types as $appointment_type ) {
+				if( empty( $appointment_type['google_calendars_availability'] ) ) {
+					continue;
 				}
-				$invalid_calendar_ids[] = $calendar_id;
-				return false;
-			} );
-			
-			if( count( $valid_excluded_calendars ) === count( $excluded_calendars ) ) {
-				continue;
+				
+				$excluded_calendars = $appointment_type['google_calendars_availability'];
+				// filter, if not in array $calendar_list remove it
+				$valid_excluded_calendars = array_filter( $excluded_calendars, function (string $calendar_id) use ( $calendar_list_ids, &$invalid_calendar_ids ) { 
+					if( in_array( $calendar_id, $calendar_list_ids ) ) {
+						return true;
+					}
+					$invalid_calendar_ids[] = $calendar_id;
+					return false;
+				} );
+				
+				if( count( $valid_excluded_calendars ) === count( $excluded_calendars ) ) {
+					continue;
+				}
+				
+				$appointment_type['google_calendars_availability'] = $valid_excluded_calendars;
+				
+				$this->plugin->appointment_type_model->update( $appointment_type['id'], $appointment_type );
 			}
 			
-			$appointment_type['google_calendars_availability'] = $valid_excluded_calendars;
+			$invalid_calendar_ids = array_unique( $invalid_calendar_ids );
+			foreach( $invalid_calendar_ids as $invalid_calendar_id ) {
+				$deleted_count = $this->plugin->availability_external_model->bulk_delete( array(
+					'calendar_id_hash' => ssa_int_hash( $invalid_calendar_id ),
+					'service' => 'google',
+				) );
+			}
 			
-			$this->plugin->appointment_type_model->update( $appointment_type['id'], $appointment_type );
+		} catch (\Throwable $th) {
+			// do nothing
+			// this cleanup is not critical
+		}
+	}
+	
+	/**
+	 * Prevents and edge case where availability would be incorrectly limited by the capacity setting when teams or resources are enabled
+	 * 
+	 */
+	public function recheck_capacity_settings ( $data, $data_before, $appointment_type_id ) {
+		// if has_max_capacity is truthy → capacity stays at the set value
+		if( ! isset( $data['has_max_capacity'] ) || ! empty( $data['has_max_capacity'] ) ) {
+			return $data;
 		}
 		
-		$invalid_calendar_ids = array_unique( $invalid_calendar_ids );
-		foreach( $invalid_calendar_ids as $invalid_calendar_id ) {
-			$deleted_count = $this->plugin->availability_external_model->bulk_delete( array(
-				'calendar_id_hash' => ssa_int_hash( $invalid_calendar_id ),
-				'service' => 'google',
-			) );
+		$teams_feature_enabled = $this->plugin->settings_installed->is_enabled( 'staff' );
+		$resources_feature_enabled = $this->plugin->settings_installed->is_enabled( 'resources' );
+		
+		// if no team & no resources → capacity stays at the set value
+		if( ! $teams_feature_enabled && ! $resources_feature_enabled ){
+			return $data;
 		}
+		
+		if( ( ! empty( $data['staff']['required'] ) && ! empty( $data['staff_ids'] ) ) || ! empty( $data['resource_group_ids'] ) ){
+			// teams or resources enabled on type & has_max_capacity is 0 → set capacity to CAPACITY_MAX
+			$data['capacity'] = SSA_Constants::CAPACITY_MAX;
+		}
+		// else - do nothing
+		// if no team & no resources (on the type itself) → capacity stays at the set value
+
+		return $data;
+	}
+
+	/**
+	 * Callers who neither manage appointments nor edit types receive
+	 * google_calendar_booking as the masked literal 'connected'
+	 * (prepare_item_for_api_response above). If a save carries that mask back,
+	 * treat it as "unchanged" and keep the stored calendar id instead of
+	 * overwriting it with the placeholder.
+	 */
+	public function keep_stored_calendar_on_masked_update( $data, $data_before, $appointment_type_id ) {
+		if ( isset( $data['google_calendar_booking'] ) && 'connected' === $data['google_calendar_booking'] ) {
+			unset( $data['google_calendar_booking'] );
+		}
+
+		return $data;
 	}
 }

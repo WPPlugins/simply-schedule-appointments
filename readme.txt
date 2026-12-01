@@ -1,10 +1,10 @@
-=== Appointment Booking Calendar — Simply Schedule Appointments Booking Plugin ===
+=== Simply Schedule Appointments ===
 Contributors:      croixhaug, nataliemac, simplyscheduleappointments
 Donate link:       https://simplyscheduleappointments.com
 Tags:              booking system, appointments, booking, scheduling, appointment booking
 Requires at least: 5.1
-Tested up to:      6.5
-Stable tag:        1.6.7.30
+Tested up to:      7.2
+Stable tag:        1.6.13.11
 Requires PHP:      7.4
 License:           GPLv2
 License URI:       http://www.gnu.org/licenses/gpl-2.0.html
@@ -13,7 +13,7 @@ Unlimited appointments, booking calendars, and notifications. Powerful appointme
 
 == Description ==
 
-**Simply Schedule Appointments® is an easy-to-use WordPress appointment booking plugin.** It's an automated appointment booking system loved by 30,000+ businesses, with a 5-star review average.
+**Simply Schedule Appointments® is an easy-to-use WordPress appointment booking plugin.** It's an automated appointment booking system loved by 70,000+ businesses, with a 5-star review average.
 
 The Simply Schedule Appointments booking calendars are easy and fast to set up. And enjoyable for your customers and clients to book and schedule appointments. **You can set up the appointment scheduling calendars to take your first booking in less than 5 minutes!**
 
@@ -25,15 +25,15 @@ Features included with the Simply Schedule Appointments Free Basic Edition for b
 
 * [Unlimited Booking Calendars](https://simplyscheduleappointments.com/guides/appointment-type-settings/?utm_source=website&utm_medium=promo-link&utm_campaign=wordpress-org&utm_content=unlimited-booking-calendars) and [Customizable Notifications](https://simplyscheduleappointments.com/guides/email-notifications/?utm_source=website&utm_medium=promo-link&utm_campaign=wordpress-org&utm_content=customizable-notifications)
 * Use [Advanced Scheduling Options](https://simplyscheduleappointments.com/guides/advanced-scheduling-options/?utm_source=website&utm_medium=promo-link&utm_campaign=wordpress-org&utm_content=advanced-scheduling-options) and [Blackout Dates](https://simplyscheduleappointments.com/guides/blackout-dates/?utm_source=website&utm_medium=promo-link&utm_campaign=wordpress-org&utm_content=blackout-dates) to highly tailor your schedule
-* Embed the appointment booking calendars using the Block editor, [Elementor widgets](https://simplyscheduleappointments.com/elementor-appointment-booking/?utm_source=website&utm_medium=promo-link&utm_campaign=wordpress-org&utm_content=elementor), [Beaver Builder modules](https://simplyscheduleappointments.com/beaver-builder-appointment-scheduling/?utm_source=website&utm_medium=promo-link&utm_campaign=wordpress-org&utm_content=beaver-builder), and [Divi modules](https://simplyscheduleappointments.com/integrations/divi-booking-widgets/?utm_source=website&utm_medium=promo-link&utm_campaign=wordpress-org&utm_content=divi)
+* Embed the appointment booking calendars using the Block Editor, [Elementor widgets](https://simplyscheduleappointments.com/elementor-appointment-booking/?utm_source=website&utm_medium=promo-link&utm_campaign=wordpress-org&utm_content=elementor), [Beaver Builder modules](https://simplyscheduleappointments.com/beaver-builder-appointment-scheduling/?utm_source=website&utm_medium=promo-link&utm_campaign=wordpress-org&utm_content=beaver-builder), and [Divi modules](https://simplyscheduleappointments.com/integrations/divi-booking-widgets/?utm_source=website&utm_medium=promo-link&utm_campaign=wordpress-org&utm_content=divi)
 * [Style and Customize the Booking Calendars](https://simplyscheduleappointments.com/guides/custom-styles?utm_source=website&utm_medium=promo-link&utm_campaign=wordpress-org&utm_content=custom-styles) to match your brand and website
 * [Translation-ready](https://simplyscheduleappointments.com/guides/translating-simply-schedule-appointments/?utm_source=website&utm_medium=promo-link&utm_campaign=wordpress-org&utm_content=translating-ssa) - including Spanish, German, French, and more!
-* Deeply connected with WordPress including integrations for the [The Events Calendar](https://simplyscheduleappointments.com/guides/the-events-calendar-setup/?utm_source=website&utm_medium=promo-link&utm_campaign=wordpress-org&utm_content=the-events-calendar) plugin, [WP Fusion Automations](https://simplyscheduleappointments.com/guides/wp-fusion-automations/?utm_source=website&utm_medium=promo-link&utm_campaign=wordpress-org&utm_content=wp-fusion), and more!
+* Deeply connected with WordPress, including integrations for the [The Events Calendar](https://simplyscheduleappointments.com/guides/the-events-calendar-setup/?utm_source=website&utm_medium=promo-link&utm_campaign=wordpress-org&utm_content=the-events-calendar) plugin, [WP Fusion Automations](https://simplyscheduleappointments.com/guides/wp-fusion-automations/?utm_source=website&utm_medium=promo-link&utm_campaign=wordpress-org&utm_content=wp-fusion), and more!
 
 Features included with the Simply Schedule Appointments Paid Premium Editions for booking appointments:
 
 * [Group or class event booking](https://simplyscheduleappointments.com/guides/capacity-and-group-bookings/?utm_source=website&utm_medium=promo-link&utm_campaign=wordpress-org&utm_content=capacity-and-group-booking) - Book time slots up to a certain capacity
-* [Booking Flows](https://simplyscheduleappointments.com/guides/booking-flows/?utm_source=website&utm_medium=promo-link&utm_campaign=wordpress-org&utm_content=booking-flows) - Choose from a selection of booking steps and layouts.
+* [Booking Flows](https://simplyscheduleappointments.com/guides/booking-flows/?utm_source=website&utm_medium=promo-link&utm_campaign=wordpress-org&utm_content=booking-flows) - Choose from a selection of booking steps and layouts
 * [Google Calendar Sync](https://simplyscheduleappointments.com/guides/syncing-google-calendar/?utm_source=website&utm_medium=promo-link&utm_campaign=wordpress-org&utm_content=google-calendar) - Allow your site's booking system to check your personal calendar for conflicts and customize those [calendar events](https://simplyscheduleappointments.com/guides/customize-calendar-events/?utm_source=website&utm_medium=promo-link&utm_campaign=wordpress-org&utm_content=customize-calendar-events)
 * [Team booking](https://simplyscheduleappointments.com/guides/setup-team-booking/?utm_source=website&utm_medium=promo-link&utm_campaign=wordpress-org&utm_content=team-booking) - Allow your staff to receive bookings and customize their own schedules
 * [Resource booking](https://simplyscheduleappointments.com/guides/start-here-resource-booking/?utm_source=website&utm_medium=promo-link&utm_campaign=wordpress-org&utm_content=resource-booking) - Schedule meeting rooms, rental items and things such as bikes or tables, or set max occupancies
@@ -222,6 +222,10 @@ Yes of course! The majority of our customers are not developers — setup is rea
 
 See our guide on [how to get started](https://simplyscheduleappointments.com/guides/after-the-setup-wizard/?utm_source=website&utm_medium=promo-link&utm_campaign=wordpress-org&utm_content=after-the-setup-wizard).
 
+= Where do I report security bugs found in this plugin? =
+
+Please report security bugs found in the source code of the Simply Schedule Appointments plugin through the [Patchstack Vulnerability Disclosure Program](https://patchstack.com/database/vdp/9e5fb8e3-c7bc-4c3a-9b5f-58af20e9c260). The Patchstack team will assist you with verification, CVE assignment, and notify the developers of this plugin.
+
 == Screenshots ==
 
 1. The Appointments Dashboard When You First Open the Plugin - Initialize the Setup Wizard.
@@ -235,75 +239,74 @@ See our guide on [how to get started](https://simplyscheduleappointments.com/gui
 9. Schedule an Appointment using the built-in Booking Form.
 10. Final Confirmation on the Booking Form.
 
-=== Changelog ===
+== Changelog ==
 
-== 1.6.7.30 - 2024-06-25 ==
+= 1.6.13.11 - 2026-11-24 =
 
-= Fixes =
+- Admin app: stop screen readers reading icon names aloud
+- Stop crafted appointment links from acting on your site when an admin opens them
 
-- Fix Booking Flow ShortCode
-- Fix revisions to be consistent with notifications
-- Fix staff meeting url not passed to appointment when user preference
-- Display all team members assigned to appointment
-- Fix twig template customer information summary
-- Hide appointment actions until appointment information is ready
-- Google Calendar is blocking timeslots incorrectly
-- Replace fallback IP to country API with a working API
+= 1.6.13.9 - 2026-11-18 =
 
-= Features and Improvements =
+- Keep paid bookings as their hold expires, and record why a booking email goes unsent
+- Stop users from reaching other customers' appointments or team member records by changing their account email
 
-- Removed standard timezones.
-- Added missing actions to revisions model.
+= 1.6.13.4 - 2026-11-09 =
 
-== 1.6.7.28 - 2024-06-18 ==
+- Stop the booking app's checkbox and radio from crashing, and give them a focus ring
+- Admin and booking form text boxes keep the id they are given, so Chrome stops flagging them
+- Require a meeting link when an appointment type uses a custom web meeting
+- Move keyboard focus into the booking refusal screen
+- Booking app: keep the picked team member when a booking is refused
+- Scope the Gravity Forms / Formidable appointment fields to an in-progress booking
 
-= Fixes =
+= 1.6.13.3 - 2026-11-06 =
 
-- Upcoming appointments module previous appointments bug
-- Avoid adding multiple payment records with same payment ID
-- Fix round robin assignment to staff with zero appointments
-- Fix notification template rendering non valid tags
-- Fix | Team reassignment not working on rescheduling
+- Keep the owner's calendar and meeting details off the public booking page
+- Contact Support no longer sends staff Google Calendar tokens or webhook signing tokens with the settings export
+- Raise the admin app's error text and section subtitles to AA contrast
+- Never book a team member who is already busy from a booking page
+- Stop admin-page requests that load every revision or appointment on busy sites
+- Tell site owners what the Contact Support checkbox sends, and read checkbox notes to screen readers
+- Make the factory reset and uninstall take effect on sites with a persistent object cache
+- Security: a public booking can no longer plant markup or a mismatched start date
 
-= Features and Improvements =
+= 1.6.13.2 - 2026-11-03 =
 
-- Fixing translation strings
-- Updated the author and author URI.
-- Added unique ids and classes to the input fields.
+- Booking app: post tracking messages with '*' so cross-origin embeds receive them
+- License screen stuck on "Validating..." after 400 rest_missing_callback_param (license key not sent)
 
-== 1.6.7.26 - 2024-06-13 ==
+= 1.6.13.0 - 2026-10-29 =
 
-= Fixes =
+- Booking pages show available times instantly again, and visitors can't book a team member who's already booked
 
-- update visibleLast for only_available view
-- Translate customer information field names based on customer locale
+= 1.6.12.37 - 2026-10-13 =
 
-= Features and Improvements =
+- Use add_block() when building the Google Calendar blocked schedule
+- Stop scripts planted in the debug log from running when the log is viewed
+- Return a zero rectangle from the checkbox and radio ripple adapters
+- Prevent saving customer information fields with an empty label or no values
+- Stop the booking shortcode minting an appointment edit token for anyone who can preview a draft
+- Check availability when a resource or team member is swapped without changing the time
+- Tighten who can read and change booking data over the REST API, and fix PayPal and Zoom errors, WooCommerce double bookings, the admin not loading, and field settings lost on downgrade
+- Sort Google Calendar blocks by start time before building the schedule
+- Stop the Contact Support form failing on PHP 7.4 and 8.0, and send the chosen time slot with Availability Detective tickets
 
-- Adding appointment type views formidable integration
-- Add padding to formidable forms
-- Add preview to SSA Modules
-- Fixing booking views colors
+= 1.6.12.35 - 2026-09-29 =
 
-== 1.6.7.24 - 2024-06-04 ==
+- Fix google calendar events with same start time
 
-= Fixes =
+= 1.6.12.33 - 2026-09-22 =
 
-- Avoid calls to external APIs when country code is set
-- Fix Duplicate Blocks in Debug Logs
-- Support translating dates with Twig `date` filter
-- Stripe modal placement fix
-- Fixed deprecated twig date format function.
-- Holiday calendars not being checked for conflicts in Google Calendar
+- Update moment-timezone dependency to version 0.6.3 across all relevant packages
+- Team Booking: re-check the newly selected team member's availability when rescheduling as a client
+- Keep Google Calendar blocks in place while SSA refreshes its copy of the calendar
+- Add a REST read boundary for appointment rows
 
-= Features and Improvements =
+= 1.6.12.29 - 2026-09-08 =
 
-- Updated the button styles for availability time picker option component.
-- Fixed availability button styles on Old Admin App.
-
-== 1.6.7.22 - 2024-05-28 ==
-
-= Fixes =
+- Security audit: lock down staff REST reads, rate-limit license key checks, sanitize GCal OAuth error param
+- Support URL: detach orphaned payments and recalculate appointment totals (#255434)
 
 
 For older changelog entries, please see the [additional CHANGELOG.md file](https://plugins.svn.wordpress.org/simply-schedule-appointments/trunk/CHANGELOG.md) delivered with the plugin.

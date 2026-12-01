@@ -20,6 +20,11 @@ class SSA_Appointment_Type_Object {
 	protected $status;
 	protected $timezone;
 
+	public $appointments_fixture = array();
+	// Left uninitialized on purpose: SSA_Resources::get_schedule() gates on isset(),
+	// which an array default would make unconditionally true.
+	public $resource_groups;
+
 	/**
 	 * Parent plugin class.
 	 *
@@ -144,7 +149,7 @@ class SSA_Appointment_Type_Object {
 				}
 
 				ssa_debug_log( 10, 'Appointment Type Object (ID '. $this->id .') Invalid field: ' . $field );
-				throw new Exception( 'Invalid ' . __CLASS__ . ' property: ' . $field );
+				throw new Exception( 'Invalid ' . __CLASS__ . ' property: ' . esc_html( $field ) );
 		}
 	}
 
@@ -211,7 +216,7 @@ class SSA_Appointment_Type_Object {
 			$appointment_periods_by_start_date = array();
 			foreach ($appointments as $appointment) {
 				$appointment = SSA_Appointment_Object::instance( $appointment );
-				if ( ! empty( $args['skip_appointment_id'] ) && $args['skip_appointment_id'] === $appointment->id ) {
+				if ( ! empty( $args['skip_appointment_id'] ) && (string) $args['skip_appointment_id'] === (string) $appointment->id ) {
 					continue;
 				}
 
@@ -329,7 +334,7 @@ class SSA_Appointment_Type_Object {
 		return max( $buffer_before, $buffer_after );
 	}
 
-	public function get_min_booking_notice_schedule( Period $period = null, $args = array() ) {
+	public function get_min_booking_notice_schedule( ?Period $period = null, $args = array() ) {
 		if ( empty( $args['appointment_type.min_booking_notice'] ) ) {
 			return new SSA_Availability_Schedule();
 		}
@@ -356,7 +361,7 @@ class SSA_Appointment_Type_Object {
 		return $schedule;
 	}
 
-	public function get_max_booking_notice_schedule( Period $period = null, $args = array() ) {
+	public function get_max_booking_notice_schedule( ?Period $period = null, $args = array() ) {
 		if ( empty( $args['appointment_type.max_booking_notice'] ) ) {
 			return new SSA_Availability_Schedule();
 		}
@@ -383,7 +388,7 @@ class SSA_Appointment_Type_Object {
 		return $schedule;
 	}
 
-	public function get_availability_window_schedule( Period $period = null, $args = array() ) {
+	public function get_availability_window_schedule( ?Period $period = null, $args = array() ) {
 		if ( empty( $args['appointment_type.availability_window'] ) ) {
 			return new SSA_Availability_Schedule();
 		}
@@ -479,7 +484,7 @@ class SSA_Appointment_Type_Object {
 		$detect_pending_payment = ! empty($args['appointment_type.appointments.pending_payment']) && empty($args['appointment_type.appointments.booked']) && empty($args['appointment_type.appointments.pending_form']);
 		foreach ($appointments as $key => $appointment) {
 			$appointment = SSA_Appointment_Object::instance( $appointment );
-			if ( ! empty( $args['skip_appointment_id'] ) && $args['skip_appointment_id'] === $appointment->id ) {
+			if ( ! empty( $args['skip_appointment_id'] ) && (string) $args['skip_appointment_id'] === (string) $appointment->id ) {
 				continue;
 			}
 
@@ -521,11 +526,10 @@ class SSA_Appointment_Type_Object {
 			return false;
 		}
 
-		$buffer_before = '-' . absint( $buffer_before ) . ' MIN';
-		$calculated_period = new Period( $appointment_period->getStartDate(), $appointment_period->getStartDate() );
-		$calculated_period = $calculated_period->moveStartDate( $buffer_before );
-		
-		return $calculated_period;
+		$start_date = $appointment_period->getStartDate();
+		$buffer_start = $start_date->sub( new DateInterval( 'PT' . absint( $buffer_before ) . 'M' ) );
+
+		return new Period( $buffer_start, $start_date );
 	}
 
 	public function get_buffer_after_period( Period $appointment_period ) {
@@ -534,11 +538,10 @@ class SSA_Appointment_Type_Object {
 			return false;
 		}
 
-		$buffer_after = '+' . absint( $buffer_after ) . ' MIN';
-		$calculated_period = new Period( $appointment_period->getEndDate(), $appointment_period->getEndDate() );
-		$calculated_period = $calculated_period->moveEndDate( $buffer_after );
-		
-		return $calculated_period;
+		$end_date = $appointment_period->getEndDate();
+		$buffer_end = $end_date->add( new DateInterval( 'PT' . absint( $buffer_after ) . 'M' ) );
+
+		return new Period( $end_date, $buffer_end );
 	}
 
 	public function get_buffered_appointment_period( Period $appointment_period ) {
@@ -646,7 +649,7 @@ class SSA_Appointment_Type_Object {
 		return $schedule;
 	}
 
-	public function get_appointments( Period $period=null, $args = array() ) {
+	public function get_appointments( ?Period $period=null, $args = array() ) {
 		if ( ! empty( $this->appointments_fixture ) ) {
 			return $this->appointments_fixture;
 		}
@@ -675,7 +678,7 @@ class SSA_Appointment_Type_Object {
 		return $appointments;
 	}
 
-	public function get_appointment_objects( Period $period=null, $args = array() ) {
+	public function get_appointment_objects( ?Period $period=null, $args = array() ) {
 		$appointments = $this->get_appointments( $period, $args );
 		$appointment_objects = array();
 		foreach ( $appointments as $appointment ) {
@@ -734,6 +737,7 @@ class SSA_Appointment_Type_Object {
 				}
 
 				$current_hour = 0;
+				$current_minute = 0;
 				$current_datetime = $today_tz;
 
 				foreach ( $availability[$day_of_week] as $time_window_key => $time_window ) {
@@ -743,7 +747,10 @@ class SSA_Appointment_Type_Object {
 					$time_end_pieces = explode( ':', $time_window['time_end'] );
 					$block_end = $current_datetime->setTime( (int)$time_end_pieces[0], (int)$time_end_pieces[1] );
 
-					if ( $current_hour < $time_start_pieces[0] ) {					
+					if ( 
+						$current_hour < $time_start_pieces[0] ||
+						($current_hour === ( int ) $time_start_pieces[0] && $current_minute < ( int ) $time_start_pieces[1])
+					) {				
 						$blocks[] = SSA_Availability_Block_Factory::available_for_period(
 							new Period(
 								$current_datetime->setTimezone( new DateTimezone( 'UTC' ) ),
@@ -786,6 +793,14 @@ class SSA_Appointment_Type_Object {
 		}
 
 		return $schedule;
+	}
+
+	/**
+	 * Is notifications optin option enabled for this appointment type?
+	 */
+	public function is_notifications_optin_enabled() {
+		$settings = $this->__get( 'notifications' );
+		return ! empty( $settings['notifications_opt_in']['enabled'] );
 	}
 
 	public function is_group_event() {

@@ -83,7 +83,7 @@ class SSA_Appointment_Meta_Model extends SSA_Db_Model {
 			'mysql_extra' => '',
 			'cache_key' => false,
 		),
-		'meta_key' => array(
+		'meta_key' => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- array key naming a column in this custom appointment_meta table's schema definition, not a WP_Query meta_key parameter
 			'field' => 'meta_key',
 			'label' => 'Meta Key',
 			'default_value' => false,
@@ -95,7 +95,7 @@ class SSA_Appointment_Meta_Model extends SSA_Db_Model {
 			'mysql_extra' => '',
 			'cache_key' => false,
 		),
-		'meta_value' => array(
+		'meta_value' => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- array key naming a column in this custom appointment_meta table's schema definition, not a WP_Query meta_value parameter
 			'field' => 'meta_value',
 			'label' => 'Meta Value',
 			'default_value' => false,
@@ -112,41 +112,52 @@ class SSA_Appointment_Meta_Model extends SSA_Db_Model {
 
 	public $indexes = array(
 		'appointment_id' => [ 'appointment_id' ],
-		'meta_key' => [ 'meta_key' ],
+		'meta_key' => [ 'meta_key' ], // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- index definition for this custom appointment_meta table's meta_key column, not a WP_Query meta_key parameter
 	);
 
 	public function filter_where_conditions( $where, $args ) {
-		global $wpdb;
-		
-		if ( !empty( $args['appointment_id'] ) ) {
-			$where .= $wpdb->prepare( ' AND appointment_id=%d', sanitize_text_field( $args['appointment_id'] ) );
+    global $wpdb;
+
+		if ( ! empty( $args['appointment_id'] ) ) {
+			// Check if appointment_id is an array
+			if ( is_array( $args['appointment_id'] ) ) {
+				$ids = array_map('sanitize_text_field', $args['appointment_id']);
+				$ids = array_map('esc_sql', $ids);
+				$placeholders = implode(',', array_fill(0, count($ids), '%d'));
+				$where .= call_user_func_array(array($wpdb, 'prepare'), array_merge(array(" AND appointment_id IN ($placeholders)"), $ids));
+			} else {
+				$where .= $wpdb->prepare( ' AND appointment_id=%d', sanitize_text_field( $args['appointment_id'] ) );
+			}
 		}
-		if ( !empty( $args['meta_key'] ) ) {
+		if ( ! empty( $args['meta_key'] ) ) {
 			$where .= $wpdb->prepare( ' AND meta_key=%s', sanitize_text_field( $args['meta_key'] ) );
 		}
 
 		if ( ! empty( $args['meta_value'] ) ) {
 			$where .= $wpdb->prepare( ' AND meta_value=%s', sanitize_text_field( $args['meta_value'] ) );
-		  }
-
+    }
+    
 		return $where;
 	}
 
+	/**
+	 * No REST routes are registered for this model — rest_api_init() above is a
+	 * no-op and the inherited register_routes() call is commented out. All
+	 * appointment-meta mutations go through the parent Appointment model, which
+	 * carries its own gate. These permission methods exist only to satisfy the
+	 * inherited shape and are never invoked at runtime; keep them on the strict
+	 * gate so that if someone uncomments register_routes() they get a deliberate
+	 * admin-floor failure rather than a silent public-write surface.
+	 */
 	public function create_item_permissions_check( $request ) {
 		return $this->nonce_permissions_check( $request );
 	}
 
-	/**
-	 * Check if a given request has access to update a specific item
-	 *
-	 * @param WP_REST_Request $request Full data about the request.
-	 * @return WP_Error|bool
-	 */
 	public function update_item_permissions_check( $request ) {
 		if ( true === $this->get_item_permissions_check( $request ) ) {
 			return true;
 		}
-		
+
 		return false;
 	}
 

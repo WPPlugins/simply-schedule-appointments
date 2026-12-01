@@ -37,6 +37,11 @@ class SSA_Upgrade {
 		'6.6.19', // Handle displaying new booking app banners
 		'6.6.21', // Remove public_edit_url from event_type_group_admin type
 		'6.7.13', // Disable old booking app if enabled with resources enabled at the same time
+		'6.7.45', // Disable old booking app for all users
+		'6.8.1', // Update Google Calendar Quick Connect mode from saved dev settings
+		'6.8.6', // Notifications: update notification column schema in appointment types table
+		'6.12.35', // Rebuild rewrite rules so the anchored ssa-embed rule replaces the unanchored one
+		'6.12.39', // Empty the availability cache once, so schedules saved by earlier versions are rebuilt
 	);
 
 	/**
@@ -71,6 +76,25 @@ class SSA_Upgrade {
 		add_action( 'ssa_upgrade_free_to_paid', array( $this, 'migrate_free_to_paid_customer_info' ), 30 );
 		add_action( 'ssa_downgrade_paid_to_free', array( $this, 'migrate_paid_to_free_customer_info' ), 30 );
 	}
+	
+	public function record_version_change( $current_version, $stored_version ) {
+		$ssa_version_changes = get_option('ssa_version_changes', []);
+		if( ! isset( $ssa_version_changes[ $stored_version . '--' . $current_version ] ) ) {
+			$utc_timezone = new DateTimeZone( 'UTC' );
+			$utc_datetime = new DateTimeImmutable( 'now', $utc_timezone );
+			
+			$record = [
+				'home_url' => home_url(),
+				'wordpress_version' => get_bloginfo('version'),
+				'php_version' => phpversion(),
+				'current_version' => $current_version,
+				'previous_version' => $stored_version,
+				'timestamp' => $utc_datetime
+			];
+			$ssa_version_changes[ $stored_version . '--' .$current_version ] = $record;
+			update_option('ssa_version_changes', $ssa_version_changes);
+		}
+	}
 
 	/**
 	 * Helper function to check version changes - when the user upgrades or downgrades - and to run migration logic when necessary.
@@ -88,8 +112,8 @@ class SSA_Upgrade {
 		if ( $current_version_num > 1 && ! empty( $stored_version ) ) {
 
 			if ( $current_version !== $stored_version ) {
-
 				$this->reset_beta_option();
+				$this->record_version_change( $current_version, $stored_version );
 			}
 		}
 
@@ -270,11 +294,12 @@ class SSA_Upgrade {
 			$appointment_types[ $appointment_type_key ]['customer_information'] = array();
 			if ( ! empty( $appointment_type['custom_customer_information']['0']['field'] ) ) {
 				$schema = $appointment_type['custom_customer_information']['0'];
+				// keyed by field name, because stored paid lists can have gaps in their keys.
+				$paid_fields = array_column( $appointment_type['custom_customer_information'], null, 'field' );
 				foreach ( $field_conversion_map as $field_key => $field_value ) {
 					// check if we have this field set before so we can verify if it's set to display / require.
-					$existing_field_key = array_search( $field_value, array_column( $appointment_type['custom_customer_information'], 'field' ), true );
-					if ( false !== $existing_field_key ) {
-						$field = $appointment_type['custom_customer_information'][ $existing_field_key ];
+					if ( isset( $paid_fields[ $field_key ] ) ) {
+						$field = $paid_fields[ $field_key ];
 					} else {
 						$field = $field_conversion_map[ $field_key ];
 					}
@@ -331,13 +356,6 @@ class SSA_Upgrade {
 			$this->$method_name( $this->last_version_seen );
 		}
 	}
-
-	// public function migrate_to_version_0_0_3( $from_version ) {
-	// 	$post_id = $this->plugin->wp_admin->maybe_create_booking_page();
-	// 	if ( !empty( $post_id ) ) {
-	// 		$this->record_version( '0.0.3' );
-	// 	}
-	// }
 
 	public function migrate_to_version_1_2_3( $from_version ) {
 		if ( $from_version === '0.0.0' ) {
@@ -523,6 +541,9 @@ class SSA_Upgrade {
 				}
 
 				foreach ($appointment_type['notifications'] as $notification_key => $notification ) {
+					if ( empty( $notification['field'] ) ) {
+						continue;
+					}
 					if ( $notification['field'] === 'admin' ) {
 						if ( empty( $notification['send'] ) ) {
 							$should_enable_admin_notification_for_all_appointment_types = false;
@@ -838,6 +859,10 @@ class SSA_Upgrade {
 	 * @return void
 	 */
 	public function migrate_appointment_type_labels(){
+		
+		if( ! empty( $GLOBALS["_COOKIE"]["__cypress_initial"] ) ) {
+			return;
+		}
 
 		// First let's make sure we have a fresh appt type labels tabel for the IDs to be reset
 		$this->plugin->appointment_type_label_model->truncate();
@@ -1276,4 +1301,120 @@ class SSA_Upgrade {
 		}
 		$this->record_version( '6.7.13' );
 	}
+	
+	
+	/**
+	 * Disable old booking app for all users
+	 * 
+	 */
+	public function migrate_to_version_6_7_45() {
+		$developer_settings = $this->plugin->developer_settings->get();
+		if ( !empty( $developer_settings['old_booking_app'] ) ) {
+			$developer_settings['old_booking_app'] = false;
+			$this->plugin->developer_settings->update( $developer_settings );
+		}
+		$this->record_version( '6.7.45' );
+	}
+	
+	/**
+	 * Update Google Calendar Quick Connect mode from saved dev settings
+	 *
+	 * @param string $from_version
+	 * @return void
+	 */
+	public function migrate_to_version_6_8_1() {
+		// global variable skip token invalidation
+		global $ssa_skip_token_invalidation;
+		$ssa_skip_token_invalidation = true;
+		$developer_settings = $this->plugin->developer_settings->get();
+		// if quick connect was on - keep it on
+		if ( ! empty( $developer_settings['quick_connect_gcal_mode'] ) ) {
+			$this->plugin->google_calendar_settings->update( array(
+				'quick_connect_gcal_mode' => true,
+			) );
+		} else {
+			// if quick connect was off
+			$settings = $this->plugin->settings->get();
+			if ( ! empty( $settings[ 'google_calendar' ]['access_token'] ) ) {
+				// and gcal is connected - do nothing
+			} else {
+				// but if gcal is not connected - switch to quick connect mode
+				$this->plugin->google_calendar_settings->update( array(
+					'quick_connect_gcal_mode' => true,
+				) );
+			}
+		}
+		
+		$this->record_version( '6.8.1' );
+	}
+
+	public function migrate_to_version_6_8_6() {
+		$appointment_types = $this->plugin->appointment_type_model->query();
+
+		$old_schema = array (
+		    0 => 
+		    array (
+		      'field' => 'admin',
+		      'send' => true,
+		    ),
+		    1 => 
+		    array (
+		      'field' => 'customer',
+		      'send' => true,
+		    ),
+		);
+		
+		if ( ! empty( $appointment_types ) ) {
+
+			foreach ( $appointment_types as $key => $appointment_type ) {
+
+				if( ! empty( $appointment_type['notifications']['notifications_opt_in'] ) ) {
+					continue;
+				}
+
+				if ( ! empty( $appointment_type['notifications'] ) && is_array( $appointment_type['notifications'] ) && ! empty( $appointment_type['notifications'][0]['field'] ) ) {
+					$old_schema = $appointment_type['notifications'];
+				}
+				
+				$updated_notifications = [
+						"fields" => $old_schema,
+						"notifications_opt_in" => [
+							"enabled"     => false,
+							"label"       => "Receive notifications",
+							"description" => "Check this box to receive appointment notifications."
+						]
+				];
+
+				$this->plugin->appointment_type_model->update( $appointment_type['id'], array(
+					'notifications' => $updated_notifications,
+				));
+			}
+		}
+
+		$this->record_version( '6.8.6' );
+	}
+
+	/**
+	 * Drop the stored rewrite rules so WordPress rebuilds them with the
+	 * anchored ssa-embed rule. The old rule matched any address starting with
+	 * "ssa-embe". Deleting, rather than flushing here, lets WordPress rebuild
+	 * after every plugin has registered its rules.
+	 */
+	public function migrate_to_version_6_12_35() {
+		delete_option( 'rewrite_rules' );
+
+		$this->record_version( '6.12.35' );
+	}
+
+	/**
+	 * Empty the availability cache once. The cache table isn't keyed by plugin version, so schedules saved by
+	 * earlier versions would otherwise be served by this one until something invalidates them.
+	 */
+	public function migrate_to_version_6_12_39() {
+		$this->plugin->availability_cache_invalidation->invalidate_everything();
+
+		$this->record_version( '6.12.39' );
+	}
+
 }
+
